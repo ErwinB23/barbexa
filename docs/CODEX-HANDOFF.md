@@ -7,6 +7,20 @@ para repetir operaciones sensibles. El bloque vigente distingue cambios de códi
 
 ## 1. Proyecto y prioridades
 
+30 nov —P009 publicado7c48c6d/CIbuildCD46521979145success. PagesIDf487c9e1-
+a7df-4a70-9b08-78e61d6e681b/SHAexacto;barbexastyle.onlineywwwactivosTLS.
+ResponsableconfiguróambosCNAMEytokenPagesseparadoDPAPI;SecretsentornoGitHub
+pages-production/mainexclusivo instalados. RutasSPA/callbacks200/BootstrapJS200,
+HTMLno-cache/Authno-store yCDNJSimmutableMISS→HIT/304observados. Mapcacheintacta.
+Pendienteúnico depublicación:redirecciónwww200envez301. _redirectsabsolutonoefectivo;
+docsoficialesBulkRedirects,Rules403sinampliar. Preguntaasíncronapendiente:
+crearlista/reglabarbexa_canonical(2hosts:wwwybarbexa.pages.dev→canónico301,
+preservarquery/path;noIncludesubdomains). Retirarsintaxisnoefectiva,regresión
+yCI/CDdelcorrectivo antesdecierre. NoaccionesSupabase/Worker/DNS/correoextra.
+TLSWindowsavastintercepta:validaciónTLS1.3normal, noafirmaremidorpúblicoAvast.
+NoP010todavía, responsableaceptaciónmanual. Últimopasoquedóbloqueadoantespor
+cuotaderevisiónautomática;usuarioreanudóyconsultasahoraejecutadassinrechazo.
+
 30 nov —P009 autorizada/en curso. Pagesbarbexa/main creado, dominio canónico ywww
 asociados;zonaFreeactiva. DNSread403:responsable configura solo dosCNAME@/www
 abarbexa.pages.dev,proxied, preservandoResend/correo. TokenCD separadoPagesEdit

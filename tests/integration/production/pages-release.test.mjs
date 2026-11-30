@@ -57,14 +57,9 @@ test('release has SHA provenance, SPA fallback, revalidable HTML and immutable h
     /\/auth\/\*\n\s+! Cache-Control\n\s+Cache-Control: no-store/,
   );
   const redirects = fs.readFileSync(path.join(root, '_redirects'), 'utf8');
-  assert.match(
-    redirects,
-    /https:\/\/www\.barbexastyle\.online\/\* https:\/\/barbexastyle\.online\/:splat 301/,
-  );
-  assert.match(
-    redirects,
-    /https:\/\/barbexa\.pages\.dev\/\* https:\/\/barbexastyle\.online\/:splat 301/,
-  );
+  assert.doesNotMatch(redirects, /^https?:\/\//m);
+  assert.match(redirects, /Cloudflare Bulk Redirects/);
+  assert.match(redirects, /Preserve query string/);
 });
 test('reject unsafe release IDs, plaintext credentials, server code and nonversioned immutable assets', (t) => {
   for (const [name, content] of [

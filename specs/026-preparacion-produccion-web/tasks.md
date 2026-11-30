@@ -24,8 +24,9 @@
   - [x] Credencial Cloudflare DPAPI reutilizada; despliegue inicial sin trigger, dos Workers Secrets y cron único5min. Primer intento falló antes de enviar HTTP por redirect:error no soportado; conservado y cron suspendido hasta correctivo42f72d7/CI46515856621 success. Versión d4bce008-69b6-4c59-8beb-3e791b6db6c9: evento real30/11/2026 16:40:05Lima outcomeok,completed0/failed0,CPU1ms/wall1151ms,0excepciones.12huellas antes/después intactas,36migraciones/8reservas;Cron/pg_net inactivos,Vault0. Sin rutas/workers.dev/previews/dominios públicos, sin activar plan de pago. P008 cerrada.
 - [ ] P009 Publicar Pages Free o alternativa justificada, configurar dominio/HTTPS/rutas/caché y CD protegido, sin gastos adicionales (FR-006/008, SC-005).
   - [x] Autorización recibida; Pagesbarbexa/main creado, dominios asociados y entornoGitHub pages-production limitado amain. Buildpúblico local e inspección de32assets versionados aprobados; sin secretos ni cambios deproducto.
-  - [ ] TokenexclusivoPages y dosCNAME manuales (DNS403) pendientes delresponsable; instrucciones únicas en [P009](P009.md). No ampliar token administrativo.
-  - [ ] Publicar candidato autorizado, verificarCI/CDreal/SHA, DNS/HTTPS, rutasSPA/callbacks y cabecerasCDNantes de cerrar.
+  - [x] TokenexclusivoPages separado y dosCNAME confirmados porresponsable;SecretsGitHubpages-production configurados/mainexclusivo. Sin ampliartokenadministrativo.
+  - [x] Primerdespliegue7c48c6d/run46521979145:quality/build/CDsuccess;PagesIDf487c9e1-a7df-4a70-9b08-78e61d6e681b/SHAidéntico. Dominiosactivos/HTTPS/SPA200,Authno-store,JSimmutableHIT/304 yHTMLactualverificados.
+  - [ ] Activar/verificar BulkRedirectscanónicos (Rules403):wwwtodavía200,_redirectsconhostnoefectivo. Regresión/correcciónpuntual,conservarintento;no cerrarP009antesde301conpath/querypreservados ySHAfinalCI/CDaprobado. Ver[P009](P009.md).
 - [ ] P010 Aceptación pública acotada y documentación final en ambos repositorios. Registrar límites EQ y objetivo de 1.000 VU; conservar resultados históricos (FR-009/010, SC-006).
 
 [Hallazgos](research.md) · [Procedimiento](quickstart.md). Sin staging, commits, push ni cambios Cloud en esta fase.

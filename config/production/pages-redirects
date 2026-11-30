@@ -1,2 +1,4 @@
-https://www.barbexastyle.online/* https://barbexastyle.online/:splat 301
-https://barbexa.pages.dev/* https://barbexastyle.online/:splat 301
+# Domain-level redirects belong to Cloudflare Bulk Redirects, not this path file.
+# www.barbexastyle.online and barbexa.pages.dev -> https://barbexastyle.online (301).
+# Preserve query string, Subpath matching and Preserve path suffix enabled.
+# Include subdomains disabled: exact source hosts only. Verify actual HTTP Location.

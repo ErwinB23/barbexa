@@ -1,5 +1,11 @@
 # Estado de desarrollo — App Barbería
 
+30 nov —P009primera publicaciónreal7c48c6d/CIbuildCD46521979145success.
+https://barbexastyle.online responde;ambosdominiosactivosHTTPS;SPA/callbacks200,
+HTMLactual,Authno-store,JSimmutable/CDNHIT/304. TokenPagesseparadoconfigurado.
+Únicopendientedepublicación:redireccióncanónicawwwtodavía200;requiereBulkRedirects
+manual(Rules403), correcciónconfig/regresiónyverificaciónfinal.No cerrarP009todavía.
+
 30 nov —P009 en curso autorizada:Pagesbarbexa creado y dominios asociados;
 buildCloudinspeccionado,32JSconhash. GitHubenvironment mainexclusivo yCDposteriorCI
 preparados. Pendientes:tokenPagesCDseparado,CNAMEmanuales(DNS403),publicaciónreal
