@@ -7,6 +7,38 @@ para repetir operaciones sensibles. El bloque vigente distingue cambios de códi
 
 ## 1. Proyecto y prioridades
 
+30 nov —P009 autorizada/en curso. Pagesbarbexa/main creado, dominio canónico ywww
+asociados;zonaFreeactiva. DNSread403:responsable configura solo dosCNAME@/www
+abarbexa.pages.dev,proxied, preservandoResend/correo. TokenCD separadoPagesEdit
+pendiente vía scripts/cloudflare-pages-auth.ps1 (DPAPIcloudflare-pages-deploy).
+GitHubenvironment pages-production creado/mainexclusivo. Workflow conservaCI y
+prepara buildpúblicosinsecretos→artefactoSHA→CDmain;sin credencialesWorker/Supabase.
+Exportlocal/inspección32JSversionados aprobados;Mapcache intacta. No cerrarP009
+antes deCI/CDreal,DNS/HTTPS,SPA/callbacks/cabeceras. Ver specs/026-preparacion-
+produccion-web/P009.md. No modificaciones debackend/Worker/repositorioacadémico.
+
+30 nov —P008 CERRADA. Acceso Cloudflare DPAPI recibido/reutilizado sin ampliar
+permisos. Worker barbexa-maintenance desplegado con Secrets; exactamente un cron
+*/5 * * * *, solo scheduled, cero rutas/dominios/workers.dev/previews públicos.
+Primer evento falló0ms antes de HTTP:redirect:error incompatible con runtime.
+Se conservó evidencia y suspendió cron; correctivo42f72d78a716b9c64eb5e3318044917ba8ebaf45
+publicado,CI46515856621 success antes de despliegue. redirect:manual rechaza
+todo no200 sin seguir Location;12focalizadas y reproducción local aprobadas.
+VersiónWorker d4bce008-69b6-4c59-8beb-3e791b6db6c9. Cron real16:40:05Lima
+30/11/2026:outcomeok,0excepciones,completed0/failed0,CPU1ms/wall1151ms.
+12huellas reservas/pagos/imágenes antes/después idénticas;36migraciones,
+3usuarios/8reservas,Storageprivado;Cron/pg_net ausentes,Vault0. No se modificó
+Supabase,Auth,Edge,DNS,frontend ni datos de negocio. JWTservice_role y secreto
+solo WorkersSecrets,riesgo residual amplio si se filtraJWT permanece documentado.
+No activar pagado:plan/cuotasFree conservados por diseño/autorización,consulta
+subscriptions403 por faltaBillingRead;no se amplió token ni cambió facturación.
+SiguienteP009:PagesFree,dominio/HTTPS/caché/CDprotegido,requiere autorización
+de ese bloque. CredencialCloudflare ya sirve para Pages;no solicitar otro token.
+Evidencia privada worker-real-cron-success.json,worker-real-cron-sanitized.ndjson,
+worker-integrity-after.json y worker-redirect-ci.json en.artifacts/026-production.
+Cierre documental local, no nueva publicaciónGit de estos cambios de estado.
+Antecedentes siguientes ya superados cuando indiquen P008abierta o faltaacceso.
+
 30 nov —Decisión vigente: descartar invocación HTTP Supabase Cron/pg_net/Vault
 (ACL administradas no revocables individualmente). Worker Free autorizado
 barbexa-maintenance, scheduled5min sin rutas/workers.dev/previews, HTTPS fijo,

@@ -1,5 +1,21 @@
 # Estado de desarrollo — App Barbería
 
+30 nov —P009 en curso autorizada:Pagesbarbexa creado y dominios asociados;
+buildCloudinspeccionado,32JSconhash. GitHubenvironment mainexclusivo yCDposteriorCI
+preparados. Pendientes:tokenPagesCDseparado,CNAMEmanuales(DNS403),publicaciónreal
+yvalidaciones. CachéMapconservada,HTMLrevalidable/JSversionadoimmutable/Authno-store.
+No cerrarP009 antes de evidenciareal. Ver specs/026-preparacion-produccion-web/P009.md.
+
+30 nov —026 P008 cerrada:Worker barbexa-maintenance operativo con dos Secrets,
+cron único5min y sin rutas públicas. Correctivo42f72d7/CI46515856621 aprobada
+resolvió redirect:error incompatible;intento fallido preservado. Evento automático
+16:40:05Lima:outcomeok,completed0/failed0,0excepciones,CPU1ms/wall1151ms.
+12huellas reservas/pagos/imágenes conservadas,36migraciones/8reservas intactas.
+Sin cambiosSupabase/DNS/frontend, sin activaciónCron/pg_net/Vault ni serviciospagados.
+SiguienteP009 PagesFree/dominio/HTTPS/caché/CDprotegido, aún no ejecutada.
+Detalles:specs/026-preparacion-produccion-web/P008-CLOUD.md.
+Los apartados siguientes conservan los antecedentes de preparación y bloqueo.
+
 30 nov —026: sustitución autorizada del scheduler por Cloudflare Worker Free
 `barbexa-maintenance`, sin rutas públicas, Secrets, timeout100s y cron5min.
 Pruebas focalizadas offline y bundle Wrangler aprobados; image-command no cambia.

@@ -1,5 +1,6 @@
 // Safe, non-mutating integration suites shared by the quality runners.
 export const integration = [
+  'tests/integration/production/pages-release.test.mjs',
   'tests/integration/production/maintenance-worker.test.mjs',
   'tests/integration/production/adapters.test.mjs',
   'tests/integration/production/build.test.mjs',

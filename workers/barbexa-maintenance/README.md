@@ -2,7 +2,9 @@
 
 Worker Free `barbexa-maintenance`; solo `scheduled()`, cada cinco minutos UTC
 (`*/5 * * * *`). Sin `fetch`, rutas, previews ni `workers.dev`. No publica el
-frontend ni cambia DNS. P008 permanece abierta hasta observar ejecución real.
+frontend ni cambia DNS. **P008 cerrada30/11/2026:** evento programado real16:40:05
+Lima, outcomeok,completed0/failed0,0excepciones,CPU1ms/wall1151ms e integridad
+posterior aprobada. [Resultado y trazabilidad](../../specs/026-preparacion-produccion-web/P008-CLOUD.md).
 
 ## Contrato y riesgo residual
 

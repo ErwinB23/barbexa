@@ -1,5 +1,51 @@
 # P008 — Resultado de intervención Cloud
 
+## Cierre P008: ejecución programada real (30/11/2026)
+
+**P008 completada.** Credencial Cloudflare existente DPAPI reutilizada; Worker
+`barbexa-maintenance` desplegado primero sin trigger, luego dos Workers Secrets
+y exactamente un `*/5 * * * *`. Solo handler `scheduled`; `workers.dev` y previews
+deshabilitados, sin dominios ni rutas públicos. No DNS/Pages/Supabase modificados.
+
+Primer evento real falló con `MAINTENANCE_TRANSPORT_FAILED`/CPU0ms/wall1ms antes
+de HTTP. Causa reproducida sin secretos: runtime rechaza `redirect:error`.
+El flag de compatibilidad descrito por la documentación no existe en el runtime
+instalado; no adelantar fecha ni aumentar límites. Se suspendió cron, preservó
+intento y corrigió a `redirect:manual` + rechazo de todo HTTP distinto de200.
+No seguir Location, reenviar secretos ni reintentar. Regresión301/302/303/307/308,
+12comprobaciones focalizadas y reproducción local aprobadas.
+
+Correctivo [42f72d7](https://github.com/ErwinB23/barbexa/commit/42f72d78a716b9c64eb5e3318044917ba8ebaf45),
+[CI46515856621 aprobada](https://github.com/ErwinB23/barbexa/actions/runs/46515856621)
+antes del despliegue. Versión activa `d4bce008-69b6-4c59-8beb-3e791b6db6c9`.
+Evento programado real **30/11/2026 16:40:05 Lima /21:40:05 UTC**:
+outcome `ok`, completed0, failed0, excepciones0, CPU1ms, wall1151ms.
+No hubo trabajos elegibles; cero completados es resultado real, no prueba de borrado
+nueva. Se reutiliza la limpieza/leases/referencias activas acreditada previamente.
+
+Consulta `read-only` posterior:12huellas de reservas/items/pagos/referencias/objetos
+idénticas al estado previo;36migraciones,3usuarios,3perfiles,2barberías,4membresías,
+8reservas. Dos buckets privados;Cron/pg_net ausentes,Vault0. La primera comparación
+local con el manifiesto histórico trató siete tablas ausentes como diferencias;
+se conservó esa salida, se acreditó que estaban vacías y se compararon sus huellas
+antes/después. Cinco tablas comparables históricas también idénticas.
+
+JWTservice_role existente + secreto adicional solo WorkersSecrets, sin archivos en
+claro ni credenciales en Git/Pages/navegador/logs. Riesgo residual de privilegios
+globales del JWT y rotación compartida conservado en contrato/README del Worker.
+Timeout100s/lote20/leases120s/verify_jwt sin cambios. No se activaron servicios
+pagados ni se modificó facturación. `usage_model:standard` es un dato de modelo,
+no una prueba del plan de facturación; la consulta de suscripciones devuelve403
+por el token limitado, sin ampliarlo. Presupuesto previsto288invocaciones/día;
+CPU observada bajo10ms y consumo compatible con Free, sin acreditar carga futura.
+
+Evidencia privada `.artifacts/026-production/worker-real-cron-success.json`,
+`worker-real-cron-sanitized.ndjson` (incluye fallo), `worker-redirect-before.json`,
+`worker-redirect-after.json`, `worker-integrity-before-reviewed.json`,
+`worker-integrity-after.json`, `worker-cloudflare-*.json`, `worker-redirect-ci.json`.
+Los párrafos siguientes conservan antecedentes ya superados. Siguiente:P009PagesFree,
+dominio canónico/HTTPS/caché/CDprotegido, no ejecutada en este bloque.
+
 ## Decisión posterior: Worker Free (30/11/2026)
 
 Responsable acepta146ec31/CI y descarta Cron/pg_net/Vault tras confirmar la

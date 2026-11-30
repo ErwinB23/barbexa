@@ -2,6 +2,10 @@
 
 Fecha: 30/11/2026. [Especificación](spec.md). Rama de trabajo real main; no se creó rama. Estado: preparación, no ejecución de despliegue.
 
+Estado vigente: P008 aceptada/cerrada; P009 autorizada y en ejecución. Proyecto
+Pagesbarbexa creado, dominios asociados; flujoCI→buildpúblico→CDmain protegido y
+contrato de caché/rollback en [P009](P009.md). No modificar backend niWorker.
+
 ## Contexto técnico
 
 Expo58/React19/TypeScript, SPA con rutas asíncronas; Supabase Auth/Edge/PostgREST/PostgreSQL/Storage. Sin API Node ni backend adicional. Cloud PostgreSQL17.11, proyecto sa-east-1 saludable. Hosting prioritario Cloudflare Pages Free; Workers Static Assets solo ante limitación real. Dominio raíz barbexastyle.online, www redirigido al principal.

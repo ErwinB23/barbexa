@@ -1,6 +1,6 @@
 # 026 — Preparación y despliegue de BARBEXA Web
 
-30/11/2026, Lima. Estado inicial: especificado y planificado; implementación/publicación no autorizadas en fase1. Estado vigente: P001–P007 completas, backend P008 publicado y corregido146ec31/CI aprobada; programación real pendiente. Autorizado sustituir invocación HTTP mediante Supabase Cron/pg_net/Vault por Worker Free independiente; código/publicación permitidos, acceso Cloudflare por configurar. Rama real: main.
+30/11/2026, Lima. Estado inicial: especificado y planificado; implementación/publicación no autorizadas en fase1. Estado vigente: P001–P008 completadas; mantenimiento programado Worker acreditado tras correctivo42f72d7/CI46515856621 aprobada. Supabase Cron/pg_net/Vault descartados. P009 y P010 pendientes; frontend/DNS no intervenidos. Rama real: main.
 
 ## Alcance y escenarios
 
@@ -27,7 +27,7 @@
 - SC-001 Inventario remoto con columnas reales, destino probado, 26 aplicadas y diez pendientes cotejadas; formato vacío no se acepta como evidencia.
 - SC-002 Restauración autorizada íntegra y diez migraciones ensayadas: datos previos conservados, constraints/RLS/RPC válidos y objetos reconciliados. Acreditada en [P007](P007.md), conservando la restricción heredada de Realtime sin nuevas inconsistencias.
 - SC-003 QR, fotografía única, identidad/portada/galería, favoritos, reseñas y ubicación funcionan en configuración productiva; regresiones de permisos y reservas aprobadas. Actualmente pendiente.
-- SC-004 Limpieza productiva rechaza usuario, preserva referencias, limita lote/tiempo y registra fallos recuperables; sin exposición de secretos. Actualmente pendiente.
+- SC-004 Limpieza productiva rechaza usuario, preserva referencias, limita lote/tiempo y registra fallos recuperables; sin exposición de secretos. Acreditada por correctivo146ec31 y evento Worker real30/11/2026; integridad y evidencia en [P008-CLOUD](P008-CLOUD.md). No constituye medición prolongada de disponibilidad.
 - SC-005 Exportación pública reproduce rutas directas/F5/Auth y dominio canónico; www redirige sin alterar parámetros de Auth. Actualmente pendiente.
 - SC-006 Commit, backend, build, CI y URL quedan relacionados; evidencia sintética y aceptación manual se distinguen. Actualmente pendiente.
 
