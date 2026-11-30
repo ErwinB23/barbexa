@@ -14,6 +14,8 @@ module.exports = defineConfig([
     'dist/**',
     'build/**',
     'coverage/**',
+    'workers/**/.wrangler/**',
+    'workers/**/.artifacts/**',
     'supabase/functions/_shared/image-assets/infrastructure/vendor/**',
   ]),
   expoConfig,
