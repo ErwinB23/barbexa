@@ -9,6 +9,12 @@ begin
 end $guard$;
 create extension if not exists pg_cron;
 create extension if not exists pg_net with schema extensions;
+-- The queue contains Authorization headers. Only the administrative scheduler
+-- may enqueue/read requests or decrypt Vault; application roles need neither.
+revoke all on schema vault,net from public,anon,authenticated,service_role;
+revoke all on all tables in schema vault,net from public,anon,authenticated,service_role;
+revoke all on all sequences in schema vault,net from public,anon,authenticated,service_role;
+revoke execute on all functions in schema vault,net from public,anon,authenticated,service_role;
 -- Create the secrets privately before running this operation. Never paste values here.
 do $guard$
 begin
@@ -17,6 +23,9 @@ begin
   end if;
   if not exists(select 1 from vault.decrypted_secrets where name='barbexa_image_maintenance_secret' and length(decrypted_secret) between 32 and 128) then
     raise exception 'MAINTENANCE_SECRET_INVALID';
+  end if;
+  if exists(select 1 from cron.job where jobname='barbexa-image-cleanup' and username<>current_user) then
+    raise exception 'MAINTENANCE_JOB_OWNERSHIP_CONFLICT';
   end if;
 end $guard$;
 select cron.schedule('barbexa-image-cleanup','*/5 * * * *',$job$

@@ -1,11 +1,77 @@
-import { imageRuntimeConfiguration } from '../../../supabase/functions/_shared/image-assets/infrastructure/runtime-configuration.ts';
+import * as runtime from '../../../supabase/functions/_shared/image-assets/infrastructure/runtime-configuration.ts';
 import { createImageMaintenanceHandler } from '../../../supabase/functions/_shared/image-assets/presentation/maintenance-handler.ts';
 import { createImageCleanup } from '../../../supabase/functions/_shared/image-assets/application/image-cleanup.ts';
 function equal(a: unknown, b: unknown) {
   if (JSON.stringify(a) !== JSON.stringify(b))
     throw Error('NOT_EQUAL: ' + JSON.stringify([a, b]));
 }
+const { imageRuntimeConfiguration } = runtime;
 const cloud = 'https://vuoncrtkkkquvddunrxx.supabase.co';
+Deno.test(
+  'Cloud maintenance selects only its explicit project service JWT and fails closed',
+  () => {
+    const select = (
+      runtime as unknown as {
+        imageMaintenanceToken: (
+          get: (name: string) => string | undefined,
+          cloud: boolean,
+        ) => string | undefined;
+      }
+    ).imageMaintenanceToken;
+    equal(typeof select, 'function');
+    // Unsigned test strings exercise configuration only; never usable as credentials.
+    const claims = {
+      iss: 'supabase',
+      ref: 'vuoncrtkkkquvddunrxx',
+      role: 'service_role',
+      exp: 4102444800,
+    };
+    const token = (value: unknown) =>
+      'synthetic.' + btoa(JSON.stringify(value)) + '.not-a-signature';
+    const valid = token(claims);
+    const get = (value: string | undefined) => (name: string) =>
+      ({
+        SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_synthetic_runtime',
+        BARBEXA_IMAGE_MAINTENANCE_JWT: value,
+      })[name as 'SUPABASE_SERVICE_ROLE_KEY' | 'BARBEXA_IMAGE_MAINTENANCE_JWT'];
+    equal(select(get(valid), true), valid);
+    for (const value of [
+      undefined,
+      '',
+      'sb_secret_synthetic',
+      'bad.!.signature',
+      token(null),
+      token([]),
+      token('text'),
+      token({}),
+      token({ iss: 'supabase' }),
+      token({ iss: 'supabase', ref: claims.ref }),
+      token({ iss: 'supabase', ref: claims.ref, role: 'service_role' }),
+      token({ ...claims, iss: 'other' }),
+      token({ ...claims, ref: 'another-project' }),
+      token({ ...claims, role: 'authenticated' }),
+      token({ ...claims, exp: '4102444800' }),
+      token({ ...claims, exp: 0 }),
+      token({ ...claims, exp: 1.5 }),
+    ])
+      equal(select(get(value), true), undefined);
+    equal(select(get(valid), false), 'sb_secret_synthetic_runtime');
+    equal(
+      select(
+        (name) =>
+          name === 'BARBERIA_SERVICE_SECRET_KEY'
+            ? 'local-operator-key'
+            : undefined,
+        false,
+      ),
+      'local-operator-key',
+    );
+    equal(
+      select(() => undefined, false),
+      undefined,
+    );
+  },
+);
 Deno.test(
   'image runtime keeps LOCAL and pins Cloud without accepting another project',
   () => {
@@ -33,6 +99,10 @@ Deno.test(
     ])
       equal(config(base), null);
     equal(config(cloud, 'false'), null);
+    equal(
+      imageRuntimeConfiguration(() => undefined),
+      null,
+    );
   },
 );
 Deno.test(

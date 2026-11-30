@@ -1,4 +1,7 @@
-import { imageRuntimeConfiguration } from './infrastructure/runtime-configuration.ts';
+import {
+  imageRuntimeConfiguration,
+  imageMaintenanceToken,
+} from './infrastructure/runtime-configuration.ts';
 import { createImageMaintenanceHandler } from './presentation/maintenance-handler.ts';
 import { createImageReplacement } from './application/lifecycle.ts';
 import { ImageError } from './domain/types.ts';
@@ -139,9 +142,10 @@ export function createImageService(
   );
   const maintenance = createImageMaintenanceHandler({
     cloud: config.cloud,
-    serviceToken: config.cloud
-      ? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-      : key,
+    serviceToken: imageMaintenanceToken(
+      (name) => Deno.env.get(name),
+      config.cloud,
+    ),
     secret: Deno.env.get('BARBEXA_IMAGE_MAINTENANCE_SECRET'),
     run: () => {
       const started = performance.now();
