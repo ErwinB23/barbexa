@@ -7,7 +7,10 @@ frontend ni cambia DNS. P008 permanece abierta hasta observar ejecución real.
 ## Contrato y riesgo residual
 
 Destino HTTPS fijo de `image-command` del proyecto `vuoncrtkkkquvddunrxx`.
-POST cleanup sin Origin, sin redirecciones ni reintentos. Workers Secrets:
+POST cleanup sin Origin, `redirect: manual` y rechazo de todo HTTP distinto de200:
+no seguir Location ni reenviar credenciales; sin reintentos. `redirect: error`
+no es compatible con el runtime desplegado y fallaba antes de enviar la petición.
+Workers Secrets:
 `BARBEXA_IMAGE_MAINTENANCE_JWT` y `BARBEXA_IMAGE_MAINTENANCE_SECRET`.
 Se reutilizan las credenciales existentes; no PAT Supabase ni clave moderna
 `sb_secret_*` para Authorization. `verify_jwt` permanece activo.

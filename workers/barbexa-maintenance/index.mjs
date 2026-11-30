@@ -58,7 +58,8 @@ export async function runMaintenance(env, runtime = {}) {
     code = 'MAINTENANCE_TRANSPORT_FAILED';
     const response = await send(ENDPOINT, {
       method: 'POST',
-      redirect: 'error',
+      // Cloudflare runtime supports manual; reject every non-200 below, including redirects.
+      redirect: 'manual',
       signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',

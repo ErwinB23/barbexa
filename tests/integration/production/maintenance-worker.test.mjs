@@ -67,7 +67,7 @@ test('fixed HTTPS POST, exact contract, redirect rejection, one request and boun
       'https://vuoncrtkkkquvddunrxx.supabase.co/functions/v1/image-command',
     );
     assert.equal(init.method, 'POST');
-    assert.equal(init.redirect, 'error');
+    assert.equal(init.redirect, 'manual');
     assert.equal(init.body, '{"action":"cleanup"}');
     assert.equal(
       init.headers.Authorization,
@@ -123,6 +123,27 @@ test('HTTP rejection never logs its body, credentials or retries', async () => {
   assert.ok(
     !JSON.stringify(h.logs).includes(env.BARBEXA_IMAGE_MAINTENANCE_SECRET),
   );
+});
+
+test('all redirect responses fail without following Location or forwarding credentials', async () => {
+  for (const status of [301, 302, 303, 307, 308]) {
+    let requests = 0;
+    const h = harness(async (_url, init) => {
+      requests++;
+      assert.equal(init.redirect, 'manual');
+      return new Response('sensitive response not retained', {
+        status,
+        headers: { Location: 'https://untrusted.invalid/' },
+      });
+    });
+    await assert.rejects(
+      runMaintenance(env, h.runtime),
+      /MAINTENANCE_HTTP_REJECTED/,
+    );
+    assert.equal(requests, 1);
+    assert.equal(h.logs[0].http_status, status);
+    assert.ok(!JSON.stringify(h.logs).includes('sensitive response'));
+  }
 });
 test('transport errors are sanitized and never retried', async () => {
   let requests = 0;
