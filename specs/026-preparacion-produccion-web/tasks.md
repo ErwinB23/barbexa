@@ -1,0 +1,25 @@
+# Tareas 026 — orden y autorizaciones
+
+## Fase 1: cotejo y planificación autorizados
+
+- [x] P001 Verificar token, destino y lecturas remotas con columnas reales (FR-001/SC-001). API de solo lectura acreditada; el origen interno de la salida CLI [{}] no pudo reproducirse.
+- [x] P002 Comparar migraciones, esquema, Edge, Auth, Storage y CORS; definir respaldo y recuperación (FR-003/005/006). Plan Free y cuotas confirmados por el responsable desde el Dashboard; acceso a organización continúa acotado.
+- [x] P003 Preparar especificación, contratos, cambios mínimos, limpieza y estrategia Git (FR-002/004/007–010). No acredita implementación.
+
+## Implementación local autorizada y verificada
+
+- [x] P004 Configurar destinos y capacidades productivas explícitas en adaptadores/composición. Probar hosts inválidos, credenciales cruzadas y separación de sesiones; conservar LOCAL (FR-003/004/006, SC-003).
+- [x] P005 Preparar ImageService, empaquetado WASM y mantenimiento autenticado con límites. Probar rechazo de usuarios, preservación de referencias, idempotencia y recuperación; no activar Cron en Cloud (FR-003/007, SC-004).
+- [x] P006 Validar candidato completo: pruebas pertinentes, tipos, lint, formato, checkers, OpenAPI y exportación. Revisar diff, licencias, cobertura y selección de publicación (FR-008/009, SC-006).
+
+## Operaciones posteriores: autorización explícita
+
+- [x] P007 Plan Free/cuotas confirmados; respaldo lógico completo privado de 67 tablas, roles sin contraseñas, configuración DPAPI y Storage vacío; restauración PostgreSQL17.11.0.019 aislada y diez migraciones ensayadas. Datos originales, objetos, roles/membresías, 276 default ACL y permisos efectivos verificados. Dry-run explícito con --skip-vault exit0, Cloud26 sin cambios. Bloqueo inicial de conexión resuelto con CA Supabase y Session pooler verify-full. Ver [P007](P007.md); no acredita actualización real de Cloud (FR-005, SC-002).
+- [ ] P008 Versionar/publicar candidato autorizado; aplicar pendientes y desplegar Edge/configuración compatibles solo tras P007 (FR-001/003/005–008).
+  - [x] Preparación local: selección exacta y propuesta de dos commits en [P008](P008.md) y [lista de archivos](publicacion-p008.json). Reutilizar validaciones P006 por igualdad de hashes; P007 aceptada.
+  - [ ] Crear commits/push después de aprobación de la agrupación; no ejecutados.
+  - [ ] Actualización remota de migraciones/Edge/configuración: expresamente no autorizada en este bloque.
+- [ ] P009 Publicar Pages Free o alternativa justificada, configurar dominio/HTTPS/rutas/caché y CD protegido, sin gastos adicionales (FR-006/008, SC-005).
+- [ ] P010 Aceptación pública acotada y documentación final en ambos repositorios. Registrar límites EQ y objetivo de 1.000 VU; conservar resultados históricos (FR-009/010, SC-006).
+
+[Hallazgos](research.md) · [Procedimiento](quickstart.md). Sin staging, commits, push ni cambios Cloud en esta fase.

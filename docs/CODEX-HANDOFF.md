@@ -1,11 +1,377 @@
 # App Barbería — transferencia de contexto
 
-**Actualizado: 26/11/2026, America/Lima.** Rutas relativas a la raíz.
+**Actualizado: 30/11/2026, America/Lima.** Rutas relativas a la raíz.
 Documento único para continuidad entre sesiones; no sustituye especificaciones/evidencias.
 Actualizar solo las secciones afectadas. No interpretar antecedentes como autorización
 para repetir operaciones sensibles. El bloque vigente distingue cambios de código preparados de operaciones reales autorizadas.
 
 ## 1. Proyecto y prioridades
+
+30 nov —026 P008 preparación local autorizada, sin autorización de commits/push
+hasta revisar agrupación ni de cambios reales Cloud/DNS/despliegues. Selección
+exacta en specs/026-preparacion-produccion-web/publicacion-p008.json y P008.md.
+Dos commits propuestos: implementación/pruebas/configuración019–026 y documentos.
+Tres vistas PNG auxiliaresEQ05 preservadas fuera de selección. Código/lockfile/
+SQL/pruebas idénticos por hash aP006: no repetir validaciones. SupabaseFree y
+PagesFree/dominio canónico barbexastyle.online. P008 parcial; siguiente aprobación
+de selección/commits antes de publicar solo main en repositorio producto.
+
+30 nov —026 P007 completada. Credencial existente DPAPI, sin ampliar token.
+Conexión Docker directa sin rutaIPv6; Session pooler5432 con CA Supabase y TLS
+verify-full verificado. BEGIN READ ONLY explícito; pg_stat_ssl detrás del pooler
+describe su tramo interno (false preexistente), no TLS cliente. Cloud sin cambios.
+Respaldo privado completo67tablas/839604bytes, roles sin contraseñas, configuración
+cifradaDPAPI, Storage0buckets/0objetos. Ruta privada .artifacts/026-production/
+p007-backup-location.private.json. Restauración imagen17.11.0.019/Vault0.3.2,
+clon sin red/puertos256MiB; datos/roles/membresías/276defaultACL/permisos verificados.
+Diez migraciones ensayadas36solo clon. Dry-run remoto skip-vault exit0/Cloud26.
+Restricción NOT VALID de realtime.messages_payload_exclusive heredada de Cloud,
+sin nuevas restricciones no validadas ni índices inválidos. Dos contenedores de
+ensayo detenidos y volumen conservado; habitual/k6 intactos. Ver specs/026-
+preparacion-produccion-web/P007.md. P008 sigue pendiente de autorización específica.
+
+30 nov —026 P004–P006 completadas LOCAL: adaptadores admiten proyecto Cloud exacto
+con opt-in de revisión, JWT de usuario/emisor y separación de sesiones; LOCAL conservado.
+ImageService y mantenimiento autenticado preparados, secreto adicional servidor, lote20
+y presupuesto45s entre objetos, leases recuperables. SQL Cron/Vault preparado fuera de
+migraciones, NO ejecutado. WASM empaquetado localmente con bytes/hash idénticos; lectura
+en Cloud pendiente de despliegue autorizado. Exportación production65archivos aprobada;
+config/production y exportador sin despliegue. Plan Free/cuotas confirmados por responsable.
+Check completo exit0:635runner/728cliente/162Deno+30decoder; no sumar runners solapados.
+Cliente100%líneas/funciones/93,96%ramas; servidor100%tras caso negativo de galería.
+OpenAPI y4pruebas aprobadas. Primer check EPERM por junction sandbox, repetido fuera
+18/18 ycheck completo0; no omisiones ni umbrales reducidos. Conteos locales36migraciones/
+14usuarios/47reservas/83objetos preservados. Evidencia privada.artifacts/026-production;
+resumen specs/026-preparacion-produccion-web/IMPLEMENTACION.md. Sin Cloud/DNS/Auth/
+Cron/Actions/instalaciones/commits/push; datos intactos. Siguiente P007 requiere respaldo
+y ensayo autorizados, sin usar este cierre como permiso remoto.
+
+30 nov — Sprint3 fase1: token limitado DPAPI y API remota de solo lectura verificados.
+Cloud vuoncrtkkkquvddunrxx saludable/PostgreSQL17.11/26 migraciones; local36.
+Objetos comunes coinciden (26 tablas/201 columnas/113 funciones/ACL/RLS); diez
+migraciones019–025 pendientes. Historial SQL de Yape/categorías guarda solo notas;
+no reparar ni editar. Cuatro Edge activas, image-command ausente; buckets/objetos0.
+Google/SMTP Resend presentes; redirects localhost y CORS rechaza dominio productivo.
+Plan/cuotas organización403; no ampliar permisos automáticamente. Backups listados0,
+PITRfalse; respaldo/restauración Cloud aún no realizados. Preparado specs/026-
+preparacion-produccion-web (spec/plan/tasks y contratos). Solo documentos y evidencia
+privada .artifacts/026-production; sin producto, Cloud/DNS/servicios, commits ni push.
+Siguiente: confirmar plan/cuotas y autorizar implementación local P004–P006; operaciones
+Cloud posteriores siguen requiriendo autorización. La salidaCLI [{}] no acredita datos;
+API devuelve columnas reales, fallo interno original CLI no reproducido.
+
+30 nov — Incidente local de carga: Edge Runtime habitual estaba Exited255,
+OOMKilledfalse, mientras DB/Storage/Kong/Auth seguían activos. Responsable autorizó
+iniciar solo supabase_edge_runtime_app-barberia-002-local; recuperado sin recrear
+contenedores, cambiar configuración ni datos. OPTIONS permisos/image-command/
+reservation-command204 con CORS8081; petición sin sesión401. Lectura SQL confirma
+MVP Local A publicada, portada1/identidad1/galería6/ubicación1; portada y seis fotos
+con objetos existentes. Storage83objetos/83archivos en volumen/mnt;47reservas.
+Sin modificaciones de producto/Cloud/k6. Responsable debe recargar Web para
+renovar consultas fallidas. No se determinó la causa histórica del exit255.
+
+30 nov — Corrección del acceso administrativo: UserMenu mantiene «Administrar
+barbería» para membresía administrativa propia seleccionada o pendiente de elegir,
+independientemente de la carga/error de facultades. canOpenAdministration solo
+permite descubrir navegación; administrator/manageTeam y autorización servidor
+conservan sus verificaciones. Ruta reutiliza selector filtrado a membresías propias
+activas administrativas; no deriva a creación al denegar permisos de administración.
+720pruebas cliente, tipos/lint/formato/arquitectura aprobados. Aceptación manual
+pendiente: recargar, abrir menú y seleccionar barbería si corresponde. Sin Cloud,
+DB, servicios, dependencias, commits ni push.
+
+30 nov — Iconos Web unificados con Lucide React1.84.0 (React19/Expo58), importaciones
+por icono y UiIcon compartido, trazo1.8/tamaños contextuales/accesibilidad decorativa.
+Logo, emblemas y marcas externas conservados; licencia en public/vendor/lucide.
+Adaptadores existentes mantienen nombres/acciones. Excepción import/no-duplicates
+limitada al bloque de importaciones: distintos módulos comparten declaración d.mts.
+Menú lateral sin Reservar; desde ficha se navega a /booking?shop=… (profesional
+opcional), se conserva solo la tarjeta del establecimiento y el formulario existente.
+Accesos sin selección van a Explorar; recarga usa URL, oculta oferta anterior,
+mantiene validación del motor, bloqueo pendiente y recuperación de confirmación.
+717pruebas cliente/627núcleo aprobadas (líneas/funciones100%, ramas94%); tipos,
+lint/formato/arquitectura/exportWeb aprobados. Aceptación visual por responsable.
+Sin DB/Cloud/servicios/commits/push; únicamente dependencia UI instalada.
+
+29 nov — Ordenación de galería administrativa: destino resaltado con posición,
+origen atenuado, transición de180ms respetando movimiento reducido, orden inmediato
+y confirmación con revisión devuelta; conserva URLs/miniaturas sin recarga al ordenar
+o retirar. Error recupera orden previo; recibos/reintento pendiente existentes intactos.
+Bloquea órdenes simultáneas y arrastres externos/cancelados. Controles de galería40px
+y botones compartidos privados compactados.712pruebas cliente, tipos/lint/formato/
+arquitectura aprobados. Sin DB/Cloud/servicios/paquetes/commits/push; aceptación
+visual por responsable pendiente.
+
+29 nov — Calendarios Web nativos sustituidos en seis campos por WebDateInput
+compacto (300px), panel en portal, límites/validación/eventos conservados,
+Escape/flechas/foco; calendario de reserva acotado a340px. Miniaturas de galería
+administrativa usan cover, originales/visor conservados. Confirmación retira
+acciones rápidas y línea de tiempo; al salir/volver a Reservar limpia únicamente
+resultado terminado, selección y bookmark, conservando reserva persistida e
+intentos inciertos/en curso.627pruebas núcleo/709cliente, tipos/lint/formato,
+arquitectura/exportWeb aprobados; aceptación visual por responsable pendiente.
+Sin DB/Cloud/servicios/paquetes/commits/push.
+
+29 nov — Todas las listas de selección Web usan WebSelect compartido:16 puntos
+en horarios/agenda/servicios/bloqueos/administración/membresía. Panel compacto en
+portal ajustado a viewport (sin recorte), marcas, foco/Escape/flechas/Tab y búsqueda
+por escritura, opciones deshabilitadas y movimiento reducido. Select nativo oculto
+conserva eventos reales/formulario; valores numéricos/vacíos/categorías implícitas
+preservados.706pruebas cliente, tipos/lint/formato/arquitectura/exportWeb aprobados.
+Pruebas de contenedores actualizadas para nuevo selector y fixture de dashboard
+completa useContext faltante de cambios previos. Sin DB/Cloud/paquetes/commits/push.
+Aceptación visual integral a cargo del responsable.
+
+29 nov — Equipo: selector de membresía profesional Web sustituido por lista compacta
+con selección marcada, Escape/flechas/foco/cierre exterior. Campos membresía/nombre
+en dos columnas (apilados móvil), botón de activación compacto y resumen con chevron.
+Mismos datos/callbacks/permisos;7pruebas de componentes, tipos/lint/formato aprobados.
+Sin DB/Cloud/commits/push. Aceptación visual pendiente.
+
+29 nov — Refinamiento perfil personal autorizado: editor fotográfico compacto con
+avatar circular/alternativa, selector nativo estilizado, texto reducido y guardado
+primario; adaptable. Reutilizado por perfil profesional, rama comercial intacta.
+8pruebas de componentes/regresión aprobadas, tipos/lint/formato correctos.
+Solo presentación; sin Storage/DB/Cloud/commits/push. Aceptación visual pendiente.
+
+29 nov — Galería pública adopta arrastre con clic izquierdo a ambos lados,
+captura tras5px y supresión de clic accidental; retoma automático al soltar,
+hover no pausa y barra oculta. Clic normal/visor/flechas/pausa/teclado/movimiento
+reducido conservados.10pruebas galería/carrusel aprobadas; tipos/lint/formato correctos.
+Sin Storage/DB/Cloud/commits/push. Aceptación visual por responsable pendiente.
+
+29 nov — Ajuste carrusel: arrastre con botón izquierdo a ambos lados, umbral5px,
+captura durante arrastre y bloqueo del clic accidental, clic normal/teclado conservado.
+Al soltar reanuda desde desplazamiento real; hover ya no pausa por solicitud expresa.
+Foco visible de teclado, pestaña oculta y movimiento reducido conservados.14pruebas
+focalizadas aprobadas; tipos/lint/formato correctos. Sin DB/Cloud/commits/push.
+
+29 nov — Responsable acepta visualmente refinamiento025. Inicio renombra encabezado
+a «Barberías» y muestra todas las tarjetas cargadas (retira límite visual de3).
+Carrusel compartido con favoritos cuando hay>3:18px/s hacia siguientes y regreso
+suave al extremo, sin barra/flechas/copias de tarjetas; pausa hover/foco/tacto/pestaña
+oculta, movimiento reducido respetado. Favoritos solo anima desplegado; Explorar
+conserva grid.12pruebas focalizadas aprobadas; aceptación visual carrusel pendiente.
+
+29 nov — Refinamiento025 autorizado: Liberty sustituye Positron por paleta natural;
+Bright alternativo ante error inicial. Ambos estilos oficiales HTTP200. Estilos del
+modal limitados a acciones header/footer; controles MapLibre aislados, iconos nativos
+con tamaño explícito, créditos compactos de la fuente sin customAttribution duplicada.
+10pruebas focalizadas aprobadas, tipos/lint/formato verificados. Sin cambios de DB,
+coordenadas, geolocalización, permisos ni navegación. Aceptación visual025 pendiente.
+
+29 nov —025 mapa Web local: pestaña tras Galería, dirección existente, clic/arrastre/
+geo voluntaria solo propuesta, guardar/cancelar/retirar. Tarjeta Ubicación86px con
+preview y modal dialog, Escape/fondo/foco y Google Maps destino exacto sin origen.
+MapLibre6.20.0 BSD instalado; Positron centralizado OpenFreeMap, HTTPestilo/fuente/
+tesela200, worker/CSS oficiales locales hashverificado; motor inyectado y liberación.
+MigraciónCLI20261130014942 solo54422:36locales; respaldo restaurado, SQLrollback/
+dry-run/HTTPsintético aprobados.53tablas originales/46reservas conservadas.616Node,
+41componentes/regresiones,tipos/lint/formato/arquitectura/OpenAPI/exportWeb aprobados.
+P001–P006 técnicos; P007manual pendiente, WebGL visual no acreditado por HTTP.
+Informe025-mapa-ubicacion/README.md en evidencias, crudos.artifacts/025-location.
+Clon detenido/volumen conservado; habitual activo. Inicio: iniciador privado existente
+.artifacts/local-prestorage/INICIAR-WEB-LOCAL.ps1. Sin Cloud/Android/k6/Playwright/
+OAuth/Resend/commits/push; Explorar y módulos anteriores intactos.
+
+29 nov —024 reseñas Web local implementadas en tarjeta existente: una vigente por
+cuenta/barbería, 1–5 estrellas y comentario, atención propia completada obligatoria.
+Autor por inicial, promedio/conteo reales, paginación20, edición CAS/recibos y guardas
+de sesión. Invitación desde Mis reservas atendidas. Módulo reviews + composición/
+slot compartido; sin paquetes ni Edge Functions. MigraciónCLI20261130001146 solo
+54422:35locales; respaldo restaurado, dos contratos SQL/rollback y HTTP sintético
+aprobados.51tablas originales/46reservas conservadas; fixtures del operador retirados.
+601Node,38componentes/regresiones;tipos/lint/formato/arquitectura/OpenAPI/exportWeb
+aprobados. R001–R005 técnicos completos; R006manual pendiente. Informe024-resenas-
+barberias/README.md en evidencias; crudos privados .artifacts/024-reviews.
+Clon detenido/volumen conservado; habitual activo; sin Cloud/k6/Android/Playwright/
+commits/push. No cambiar pruebas previas ni abrir otros módulos sin solicitud.
+
+29 nov — Ajustes visuales023 autorizados: caja compacta, flecha SVG junto al título,
+padding8×12px y títulos de Inicio reducidos uniformemente; pruebas focalizadas aprobadas.
+
+29 nov —023 favoritos Web local implementados: corazón junto a Reservar,
+sección plegada en Inicio, misma ShopCardWeb extraída del catálogo y fotos vigentes.
+Estado compartido, intención idempotente/recibos, sesión/RLS por cuenta; solo agrega
+publicadas. Migración20261129234402 solo54422:34locales. Respaldo restaurado,
+ensayo SQL/rollback y HTTP sintético aprobados;49tablas originales/46reservas
+conservadas (read_at de una notificación leído por usuario preservado; Auth metadatos
+de login excluidos).584Node;7componentes focalizados;tipos/lint/formato/arquitectura/
+OpenAPI/exportWeb aprobados. F001–F005 técnicos completos; F006 manual pendiente.
+Informe docs/evaluacion/evidencias/023-favoritos-barberias/README.md, crudos privados
+.artifacts/023-favorites. Clon detenido/volumen conservado, habitual activo.
+Sin Cloud/Android/Playwright/paquetes/commits/push; k6 intacto.
+
+29 nov — Corrección de relleno de perfil: object-fit:cover centrado en el recuadro;
+se retira el margen transparente solo de la representación Web antes de rellenar.
+No cambia el archivo guardado, procesamiento, editor ni permisos. Reintento visual
+manual pendiente;8pruebas de encuadre/componentes aprobadas, tipos/lint correctos.
+Esta instrucción sustituye contain del ajuste anterior. Sin DB/Cloud/commits/push.
+
+
+29 nov — Ajuste visual autorizado021: el perfil ocupa todo el recuadro cuadrado
+de cabecera, sin nombre dentro, sin fondo/padding adicional de miniatura. El nombre
+sigue en el h1 exterior. Imagen contain y tijeras de respaldo; tamaños adaptables.
+14 pruebas de componentes/regresión aprobadas; tipos/lint correctos. Sin DB/Cloud.
+
+
+29 nov —021 ampliada: Identidad visual con portada existente y nuevo perfil
+shop-profile independientes. Dos editores en columnas (verticales en pantalla pequeña),
+indicadores y controles propios. Perfil contextual reemplaza tijeras sin cambiar
+nombre/dimensiones del recuadro; contain y alternativa tras error. Portada mantiene
+recurso, contratos y recorte16:9. Perfil512cuadrado con margen transparente, sin
+recorte/ampliación,WebPsin pérdida hasta1MiB; píxeles logo sin reducción verificados.
+MigraciónCLI20261129225735 solo54422:33locales; tabla vínculo privada, propósito,
+recibos/CAS/GC/autorización vigente reutilizados. Respaldo actual restaurado,
+ocho contratos SQL/rollback y cuatro combinaciones verificadas.48tablas originales/
+46reservas conservadas. HTTPen barbería sintética nueva(dejada en borrador):
+guardar/recargar/reemplazar/retirar ambos sin interferencia; respuesta perdida sin
+otroPUT; archivo inválido conserva vigente; QR/personal/portada/galería anteriores
+idénticos.569Nodeunitrunner,62Deno/30decoder,16componentes/transporte,OpenAPI30
+variantes imagen,tipos/lint/formato/arquitectura aprobados. Crudos021-visual-identity,
+informe identidad-visual.md. C008–C012 técnicos completos; C013manual pendiente.
+SoloWeblocal; sin Cloud/Android/Playwright/paquetes/commits/push. Exportación Web aprobada. Clon temporal detenido/volumen conservado; habitual
+activo; k6 intacto.
+
+
+29 nov —022 galería de barbería implementada Web local: pestaña Galería tras
+Pagos y reglas, hasta12 fotos, selección múltiple y progreso por etapa/archivo,
+reintentos, retirada y orden por arrastre/flechas. Carrusel compacto entre Barberos
+y Reseñas, desplazamiento continuo/manual/táctil y pausa/movimiento reducido;
+visor modal nativo con transiciones, teclado y restauración de foco.
+Mismos buckets privados/ciclo019–021, nuevo propósito shop-gallery y dos tablas
+privadas de revisión/entradas ordenadas. Solo administración vigente; lectura
+comercial contextual. Portada/foto personal/QR conservados, sin copias por contexto.
+WebP proporcional sin recorte ni ampliación,1280×1280/1MiB/calidad80.
+WorkerCPU916ms, pico observado73,74MiB/conservador116,62MiB; límites intactos.
+MigraciónCLI20261129215731 aplicada solo54422:32locales; respaldo restaurado,
+siete contratos SQL y seis repeticiones focalizadas de orden con rollback.
+Todas las filas originales de46tablas y46reservas preservadas. HTTPsintético:
+fallo individual conserva otras fotos, recibos tras respuestas perdidas de agregar/
+ordenar sin duplicar, CAS/lectura/retirada.568Nodeunitrunner,59Deno/23decoder,
+13componentes-transporte, OpenAPI/tipos/lint/formato/arquitectura y exportWeb aprobados.
+Informe022 y crudos .artifacts/022-gallery. Clon detenido/volumen conservado,
+habitual activo. G001–G007 técnicos completos; G008 manual pendiente. Sin Cloud,
+Android, Playwright, nuevas dependencias, commits/push; k6 intacto.
+
+
+29 nov —021 portada principal de barbería implementada Web local. Propósito shop-cover,
+misma infraestructura privada019/020 y coordinador de recibos; vínculo shop_main_image.
+Gestión de barbería permite seleccionar/previsualizar/guardar/sustituir/retirar;
+catálogo y detalle leen por contexto publicado/pausado con alternativa, sin bucket público.
+Solo propietario/administrador vigente gestiona; revocación al publicar y CAS verificados.
+WebP16:9 central sin ampliar,1280×720/1MiB/calidad80. WorkerCPU583ms,
+pico observado97,48MiB/conservador104,66MiB; límites256MiB/2s intactos.
+MigraciónCLI20261129210801 aplicada solo54422;31migraciones locales. Respaldo
+actual restaurado sin red, seis contratos SQL/rollback,45tablas originales y46reservas
+preservadas. HTTPreal sintético: recibo tras respuesta perdida sin otroPUT/save,
+aislamiento, archivo inválido conserva imagen, reemplazo/retirada; QR/foto personal
+mismos bytes.560Nodeunitrunner,55Denoimágenes/16decoder, componentes/OpenAPI/tipos/
+lint/formato/arquitectura aprobados. Crudos .artifacts/021-shop-photo; informe021.
+C001–C006 técnicos completos; C007 aceptación manual pendiente. Sin Cloud,
+Android, Playwright, dependencias nuevas, commits ni push. No galerías.
+
+
+29 nov — Ampliación020 foto única en contexto profesional implementada Web local.
+Mi cuenta y Perfil profesional editan mismo PersonalPhotoContext/recurso; avatar
+profesional propio usa su URL. Clientes ven misma foto en profesional visible del
+detalle de barbería mediante read-professional-photo(shop,barber), no userId.
+RPC nueva solo service_role revalida publicación published/paused, perfil/membresía
+activos y horario igual que catálogo. Gestión sigue siendo exclusiva del titular.
+Migraciónfunción/ACL20261129181659:30locales; respaldo privado/ensayoSQL/rollback y
+44tablas negocio idénticas antes/después. Authsolo updated_at sesión activa.
+52Deno/14Nodecomponentes-transporte/OpenAPI4 y tipos/lint/arquitectura/formato
+aprobados. HTTPreal propio/cliente devuelve mismos bytes, ajenos401/400/404;
+QRPNG intacto. Clon detenido; Edge recargado, sin Cloud. Evidencia nueva en
+docs/evaluacion/evidencias/020-fotografia-perfil-personal/profesional-compartida.md;
+crudos .artifacts/020-professional-photo/. Aceptación manual pendienteP012.
+No otrobucket/registro de foto; no Android/Playwright/commits/push. Pendiente
+comprobar ambos editores y lectura cliente; otra sesión se actualiza al recargar.
+Esta decisión sustituye las restricciones de lectura titular únicamente de abajo.
+
+29 nov —020 fotografía personal Web implementada localmente (P001–P008 técnicos).
+Mi perfil permite elegir/previsualizar/guardar/sustituir/retirar; avatar de cabecera
+privado, vuelve a iniciales al retirar. Proveedor desmontado por identidad/generación;
+no foto pública profesional/comercial. Reusa Storage/decoder/recibos/cola019.
+MigraciónCLI20261129173426 aplicada solo54422:29locales, una tabla de vínculo,
+ámbito personal con actor/propósito/FK e idempotencia para tenant null. Respaldo
+privado actual020/backup restaurado y verificado, cuatro contratos SQL aprobados,
+dry-run local previo. Datos originales/QR y46reservas presentes antes020 intactos;
+Auth última conexión/updated_at separados por sesiones sintéticas de prueba.
+WebP calidad80/caja512/sin ampliar/512KiB; entrada5MiB/4.194.304píxeles/128–4096.
+Worker final CPUmáx1050ms, pico observado121,63MiB, conservador151,14MiB;
+presupuestos256MiB/CPU2s sin cambios. Pared2,17s separada de CPU.
+556unitrunner con cobertura100líneas/funciones y93,38ramas;50Denoimágenes,
+11decoderQR/foto,14perfil/transporte, OpenAPI4, tipos/lint/formato/checkers aprobados.
+HTTP real A/B y cliente sin administración: persistencia, recibo tras respuesta
+perdida sin repetir PUT/save, archivo inválido415, sustitución y retirada aprobados.
+Crudos .artifacts/020-personal; informe docs/evaluacion/evidencias/020-fotografia-perfil-personal/README.md.
+Clon/probes020 detenidos, volúmenes conservados; Edge habitual recargado, activo.
+Pendiente aceptación visual del responsable. No Playwright, Android, paquetes nuevos,
+Cloud, OAuth, Resend, k6, staging, commits ni push. Siguiente: comprobación manual
+020 y especificar fotos profesionales antes de ampliar permisos. Antecedentes abajo.
+
+29 nov — Nueva instrucción prioritaria: exclusivamente Web; Android/preparación
+nativa aplazados, sin gate conjunto para esta etapa. Constitución histórica no
+reescrita; excepción expresa registrada en AGENTS y019. Aceptación manual por el
+responsable, quien confirmó QR guardar/recargar/sustituir. No Playwright ni recorridos
+visuales nuevos. Web-safety SQL aprobado con rollback en el clon aislado: propietario,
+profesional asignado/no asignado, revocación al publicar, GC/lease/QR vigente y
+retirada antes de finalize. Clon detenido, volumen conservado; habitual sin cambios.
+Crudo019/web-safety/66af7252-246f-4b92-b858-ec50d6bf788e; transporte3/3, lint/formato
+del operador aprobados. Sin defecto productivo ni migración nueva en este grupo.
+Preparada020-fotografia-perfil-personal (spec/plan/tasks), aún sin implementación:
+solo titular, Web, mismos buckets/decoder/limpieza; propuesta de foto comprimida,
+ámbito personal separado de barbería, sin permisos profesionales/comerciales.
+Siguiente: confirmación manual retirada/lectura cliente y ejecución de020 por
+dependencias. Casos avanzados019 diferidos explícitamente, sin repetir campañas.
+Este bloque sustituye las prioridades Android y de aceptación de los antecedentes.
+
+29 nov —019 QR Yape: implementación exclusivamente local y aceptación Web dirigida.
+T002 aprobada por worker nativo: base11,53MiB, pico observado145,21MiB,
+CPUmáxima1.022ms en el adaptador final, límites256MiB/2s intactos; pared2,08s
+informada aparte. Observaciones Docker y OOM del arnés
+conservados aparte. No se redujo resolución; PNG/JPEG/WebP y QR sintéticos legibles.
+Decoder vendorizado0.0.46 Apache2.0, hashes/NOTICE; sin npm/remote en Edge.
+Habitual app-barberia-002-local54421/54422 actualizado a28migraciones:019inicial
+20261129054423 y corrección aditiva de leases20261129062703, ambas ensayadas
+en restauración PostgreSQL aislada, con dry-run/destino local y119hashes del
+respaldo original verificados. Dos buckets privados, cinco tablas conRLS/ACL,
+CAS/ledger/fences, lectura contextual y cola/tombstones; sin editar las26previas.
+Web: guardar/recargar/segunda sesión, sustituirJPEG, retirar/recargar/restaurarPNG,
+cancelar borrador y conflicto textual con elección explícita aprobados. Cliente
+ve el QR en Mis reservas→Consultar atención y pago; importe/snapshot/pago pendiente
+preservados. Respuesta perdida tras commit recuperada por recibo sin otro save;
+subida ausente reconciliada y guardado nuevo explícito, sin PUT automático.
+30 aserciones SQL adicionales de estados históricos/recibos aprobadas con rollback.
+Tombstone/reborrado real aprobados con llegada física simulada y reloj adelantado
+solo en el nuevo fixture; QR vigente conservado. Auth/HTTP/Storage reales, denegaciones entretenants, CAS409/200,
+revocación y dos ejecutores/dos ciclos de limpieza aprobados. NoSuchKey404envuelto
+enHTTP400 se trata idempotentemente solo con código exacto; demás fallos visibles.
+42reservas y tablas anteriores preservadas; se añadieron una barbería019, su
+servicio/profesional, una reservaYape sintética y membresía secundaria inactiva.
+Credenciales existentes privadas en.artifacts/004-client/credenciales-locales.json;
+IDs/evidencias nuevas en.artifacts/019-images/, nunca imprimir secretos ni sesiones.
+Edgehabitual tiene funciónimage-command y flag solo local, mismo volumen/límites;
+contenedor anterior detenido _019_before conservado. Se recuperó Edge detenido
+exit255 tras reinicio general; sinOOM ni cambio de políticas por esa recuperación.
+Operador: node scripts/image-cleanup-local.mjs --once|--watch (cada5min, no cron
+Cloud instalado). Requiere credencial privada de.artifacts/019-images/runtime/.
+Código/tipos/puertos/selector nativo preparados, pero Android real/perfil/lector
+e integración final siguen pendientes: no cerrar019 globalmente ni cambiar guard
+Web-only. También faltan casos detallados de fallos/GC indicados en tasks.md.
+Fotografías, favoritos y mapas no implementados en esta entrega. No ampliar su
+alcance sin especificación; infraestructura reutilizable no equivale a fotos listas.
+OpenAPI019 local actualizado, Swaggerinteractivo deshabilitado; checkers intactos.
+Checkfinal aprobado:531runnercore/656cliente/143Deno+9decoder; cobertura cliente
+100%líneas/funciones y93,18%ramas, servidor100%en núcleo. No sumar runners solapados.
+Registro final: .artifacts/019-images/check-recovery-final.log; OpenAPI aprobado.
+Comparación final contra clon de sololectura aprobada; originales14usuarios/
+13perfiles/9barberías/15membresías/42reservas conservados, fixtures019 separados.
+Última comparación: integrity/07bfc84d-d6f6-41ea-90b0-f760c04d7550/result.json.
+Informe y comandos: docs/evaluacion/evidencias/019-imagenes-storage-yape/.
+No Cloud, GoogleOAuth, Resend, k6, evidenciasSprint2, staging, commits ni push.
+Los bloques inferiores son antecedentes; no describen la etapa vigente019.
 
 26 nov — Ajuste documental final autorizado: ambos repositorios públicos. Entrega
 publicada y versión evaluada e139522; última CI45903177680 aprobada en9 min36 s.

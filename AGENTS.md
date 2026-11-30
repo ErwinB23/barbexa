@@ -51,8 +51,11 @@ No modificar ninguno de los dos repositorios anteriores.
 
 ## Diseño e interfaces
 
-- Desde 003, desarrollar Web y Android conjuntamente, con ligera
-  prioridad Web y aceptación obligatoria en ambas, según Constitución 2.0.0.
+- Prioridad expresa del responsable (29/11/2026): desarrollar exclusivamente Web.
+  Android y preparación nativa aplazados. Esta instrucción sustituye para la etapa
+  actual la aceptación conjunta de Constitución 2.0.0; no acredita Android.
+- Aceptación manual y recorridos visuales a cargo del responsable. No repetir
+  campañas Playwright; mantener pruebas unitarias/integración según riesgo.
 - Usar un sistema de diseño consistente y accesible.
 - Considerar carga, vacío, error, éxito y recuperación.
 - No agregar animaciones o dependencias sin necesidad.

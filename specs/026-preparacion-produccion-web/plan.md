@@ -1,0 +1,41 @@
+# Plan 026 — Producción Web
+
+Fecha: 30/11/2026. [Especificación](spec.md). Rama de trabajo real main; no se creó rama. Estado: preparación, no ejecución de despliegue.
+
+## Contexto técnico
+
+Expo58/React19/TypeScript, SPA con rutas asíncronas; Supabase Auth/Edge/PostgREST/PostgreSQL/Storage. Sin API Node ni backend adicional. Cloud PostgreSQL17.11, proyecto sa-east-1 saludable. Hosting prioritario Cloudflare Pages Free; Workers Static Assets solo ante limitación real. Dominio raíz barbexastyle.online, www redirigido al principal.
+
+## Constitución y controles
+
+Clean Architecture y contratos existentes se conservan; infraestructura/composición asume configuración de entorno, nunca el dominio. Web exclusivamente por decisión expresa del responsable. Buckets privados y servidor como autoridad. No reescribir migraciones ni historia; cambios Cloud requieren autorización separada. Sin gasto adicional. Gates revisados antes/después del diseño: compatibles; los gates de ejecución siguen pendientes.
+
+## Cambios mínimos propuestos
+
+1. Centralizar validación de proyecto/origen en composición e infraestructura existentes. Añadir perfil Cloud exacto a image-transfer-adapter, favorites-http, reviews-http y location-http; mantener LOCAL. Probar hosts falsos, credenciales cruzadas y respuestas tardías. No generalizar puertos ni crear otro almacenamiento.
+2. auth-composition habilita imágenes/favoritos/reseñas/ubicación en producción únicamente cuando backend/capacidades aprobados. registration-runtime-provider usa variables públicas de producción y flags explícitos para Google, atención, reprogramación, perfil/horario profesional; no heredar defaults de desarrollo. La revisión operativa se actualizará solo tras verificar despliegue compatible.
+3. createImageService admite únicamente SUPABASE_URL del proyecto aprobado o los aliases locales existentes y flag explícito. Revisar empaquetado WASM/rutas/lecturas del runtime en el despliegue; conservar memoria256 MiB/CPU2s, validación real, autorización y límites de archivo.
+4. Limpieza: reutilizar casos/cola/leases019. Propuesta preferida Supabase Cron + pg_net y Vault dentro del mismo proyecto; disponibles, no instalados. Intervalo inicial5min, lote/timeout acotados, sin superposición lógica mediante leases. Job invoca ruta de mantenimiento autenticada con credencial de servidor en Vault; nunca tokens en SQL versionado ni navegador. Separar destino, método/comando y autenticación; mantener rechazo de JWT de usuario. La credencial deberá ser compatible con verificación del gateway. Registrar resultados agregados y fallos; no instalar scheduler en fase1. Un secreto dedicado adicional puede reforzar mantenimiento sin sustituir validación de identidad del gateway ni ampliar permisos públicos.
+5. Actualizar Auth site URL/redirects y CORS solo al autorizar, conservando Resend/Google. No usar comodines de producción. Frontend estático con HTML revalidable, assets versionados y rutas SPA; no cachear respuestas privadas.
+
+## Orden y recuperación
+
+Cotejo → candidato local → pruebas dirigidas → versionado autorizado → respaldo y ensayo autorizados → dry-run explícito → migraciones pendientes → Edge compatible → configuración/capacidades → Pages → DNS/HTTPS → aceptación acotada → CD/documentación.
+
+Usar --skip-vault en db push; no seed/include-all/include-roles por defecto. El SQL de Cron, si se aprueba, será aditivo y separado de las diez migraciones existentes. Restauración total exige ventana y reconciliar escrituras posteriores; no rollback destructivo automático. Detener publicación ante deriva, fallo de restauración, integridad o facturación no controlada.
+
+## Verificación proporcionada
+
+Unitarias de configuración/aislamiento; integración local afectada de imágenes y regresiones compartidas; tipos/lint/formato/checkers/OpenAPI/export del candidato completo. Reutilizar E2E EQ09 y QR; recorrido público acotado solo después de autorización, aceptación visual del responsable. Sin k6 nuevo ni monitor de una hora.
+
+Plan Free confirmado por el responsable; conservar cuotas y no habilitar gasto adicional. [Hallazgos](research.md), [contratos](contracts/produccion.md), [recuperación](quickstart.md), [tareas](tasks.md).
+
+## Candidato Git y agrupación propuesta
+
+La selección preliminar de fase1 tenía320archivos y P006334; el inventario definitivo y exclusiones de P008 están en [publicacion-p008.json](publicacion-p008.json). Ninguno es staging ni autorización automática de publicación. Código/configuración coinciden con hashes P006; P007/P008 añaden documentación. Revisar diff y selección exacta antes de versionar.
+
+- Implementación: `feat(web): completar funcionalidades y preparar backend de produccion`. Agrupar019–026 y ajustes Web dependientes, contratos, pruebas, migraciones, lockfile y licencias. La preparación productiva ya está implementada; no partir composición compartida para forzar commits artificiales.
+- Documentación: `docs(sdd): consolidar especificaciones y preparacion de produccion`. SDD, informes sanitizados, P007/P008 y continuidad; README finales después del resultado real.
+- Bloque futuro: publicación protegida/CD de P009 después de backend compatible y autorización. Sin modificar Actions en P008.
+
+Mantener privados .artifacts, .env, DPAPI, backups, bundles descargados, snapshots Cloud, sesiones, logs de operación y datos personales. No eliminar logs históricos ya versionados ni evidencias originales. Los tokens de gestión nunca se publican.
