@@ -1,0 +1,40 @@
+-- Isolated restoration, SQL fixtures only, all effects rolled back.
+begin read write;
+set local statement_timeout='20s';
+do $test$
+declare a uuid;b uuid;cfg jsonb;prep jsonb;cmd jsonb;claim jsonb;saved jsonb;jobs jsonb;asset uuid;original_qr jsonb;
+begin
+ select p.id into a from public.profiles p join auth.users u on u.id=p.id where u.email like '%@example.invalid' order by p.id limit 1;
+ select p.id into b from public.profiles p join auth.users u on u.id=p.id where u.email like '%@example.invalid' and p.id<>a order by p.id limit 1;
+ if a is null or b is null then raise exception 'FIXTURE_REQUIRED';end if;
+ select coalesce(jsonb_agg(to_jsonb(q) order by q.barbershop_id),'[]') into original_qr from private.shop_yape_qr q;
+ cfg:=public.image_command(a,'{"action":"get-personal-configuration"}');
+ if cfg->>'photo'<>'absent' or cfg->>'revision'<>'0' then raise exception 'INITIAL_STATE';end if;
+ begin perform public.image_command(a,jsonb_build_object('action','get-personal-configuration','userId',b));raise exception 'FORGED_OWNER_ACCEPTED';exception when invalid_parameter_value then null;end;
+ prep:=public.image_command(a,jsonb_build_object('action','prepare-personal-upload','requestId',gen_random_uuid(),'expectedRevision','0','declaredFile',jsonb_build_object('mime','image/png','bytes',3)));
+ begin perform public.image_command(b,jsonb_build_object('action','get-upload-state','uploadId',prep->>'uploadId'));raise exception 'FOREIGN_UPLOAD_VISIBLE';exception when no_data_found then null;end;
+ cmd:=jsonb_build_object('action','save-personal-photo','requestId',gen_random_uuid(),'expectedRevision','0','photoChange',jsonb_build_object('kind','replace','uploadId',prep->>'uploadId'));
+ begin perform public.image_command(b,cmd);raise exception 'FOREIGN_UPLOAD_ATTACHED';exception when no_data_found then null;end;
+ claim:=public.image_command(a,cmd)->'claim';
+ saved:=public.image_publish(a,cmd,jsonb_build_object('fence',claim->>'fence','inputMime','image/png','inputSha256',repeat('a',64),'outputSha256',repeat('b',64),'byteLength',100,'width',512,'height',256))->'result';
+ if saved->>'photo'<>'ready' or saved->>'revision'<>'1' then raise exception 'NOT_PERSISTED';end if;
+ if public.image_command(a,cmd)->'result'<>saved then raise exception 'REPLAY_CHANGED';end if;
+ if public.image_command(a,jsonb_build_object('action','get-personal-operation','requestId',cmd->>'requestId'))->'result'<>saved then raise exception 'LOST_RESPONSE';end if;
+ if public.image_command(b,'{"action":"read-personal-photo"}')->>'state'<>'absent' then raise exception 'PHOTO_LEAK';end if;
+ cfg:=public.image_command(a,'{"action":"read-personal-photo"}');
+ if cfg->>'state'<>'ready' then raise exception 'OWNER_READ';end if;
+ select asset_id into asset from private.personal_profile_image where user_id=a;
+ update private.image_cleanup_jobs set not_before=clock_timestamp()-interval '2 days' where asset_id=asset;
+ jobs:=public.image_cleanup('{"action":"claim"}');
+ if exists(select 1 from jsonb_array_elements(jobs) j where j->>'objectKey'=cfg->>'objectKey') then raise exception 'CURRENT_PHOTO_CLAIMED_BY_GC';end if;
+ begin update private.image_assets set created_by=b where id=asset;raise exception 'ASSET_OWNER_REASSIGNED';exception when foreign_key_violation then null;end;
+ begin perform public.image_command(a,jsonb_build_object('action','save-personal-photo','requestId',gen_random_uuid(),'expectedRevision','0','photoChange',jsonb_build_object('kind','remove','confirmed',true)));raise exception 'OLD_REVISION_ACCEPTED';exception when unique_violation then null;end;
+ cmd:=jsonb_build_object('action','save-personal-photo','requestId',gen_random_uuid(),'expectedRevision','1','photoChange',jsonb_build_object('kind','remove','confirmed',true));
+ saved:=public.image_command(a,cmd)->'result';
+ if saved->>'photo'<>'absent' or saved->>'revision'<>'2' then raise exception 'NOT_REMOVED';end if;
+ if public.image_command(a,cmd)->'result'<>saved then raise exception 'REMOVE_REPLAY';end if;
+ if public.image_command(a,'{"action":"read-personal-photo"}')->>'state'<>'absent' then raise exception 'REMOVED_PHOTO_VISIBLE';end if;
+ if (select coalesce(jsonb_agg(to_jsonb(q) order by q.barbershop_id),'[]') from private.shop_yape_qr q)<>original_qr then raise exception 'QR_CHANGED';end if;
+ raise notice '020 personal SQL passed: identity/ownership, cross-account denials, publish/read, replay/revision, GC protection, removal, QR unchanged';
+end $test$;
+rollback;

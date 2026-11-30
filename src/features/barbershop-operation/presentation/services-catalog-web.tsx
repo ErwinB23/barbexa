@@ -1,3 +1,5 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
+import { WebSelect } from '../../../shared/ui/web-select';
 import { useState, type ReactNode } from 'react';
 import type { ManagementData } from '../application/operation-application';
 import type { Service, ServiceCategory } from '../domain/types';
@@ -218,7 +220,7 @@ export function ServicesCatalogWeb(p: ServicesCatalogWebProps) {
             </label>
             <label>
               <span className="bx-services-sr-only">Categoría</span>
-              <select
+              <WebSelect
                 value={category}
                 onChange={(e) => {
                   setCategory(e.target.value);
@@ -232,11 +234,11 @@ export function ServicesCatalogWeb(p: ServicesCatalogWebProps) {
                       : item}
                   </option>
                 ))}
-              </select>
+              </WebSelect>
             </label>
             <label>
               <span className="bx-services-sr-only">Estado</span>
-              <select
+              <WebSelect
                 value={status}
                 onChange={(e) => {
                   setStatus(e.target.value);
@@ -246,7 +248,7 @@ export function ServicesCatalogWeb(p: ServicesCatalogWebProps) {
                 <option value="all">Todos los estados</option>
                 <option value="active">Visible</option>
                 <option value="inactive">Oculto</option>
-              </select>
+              </WebSelect>
             </label>
           </div>
           {!known ? (
@@ -340,15 +342,7 @@ export function ServicesCatalogWeb(p: ServicesCatalogWebProps) {
                             edit(service);
                           }}
                         >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            aria-hidden="true"
-                          >
-                            <path d="m15 4 5 5-11 11-6 1 1-6ZM13 6l5 5" />
-                          </svg>
+                          <UiIcon name="pencil" />
                         </button>
                         <button
                           type="button"
@@ -362,15 +356,7 @@ export function ServicesCatalogWeb(p: ServicesCatalogWebProps) {
                             setDeleting(service);
                           }}
                         >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.8"
-                            aria-hidden="true"
-                          >
-                            <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
-                          </svg>
+                          <UiIcon name="trash" />
                         </button>
                       </div>
                     </details>
@@ -396,7 +382,7 @@ export function ServicesCatalogWeb(p: ServicesCatalogWebProps) {
                     disabled={currentPage === 1}
                     onClick={() => setPage(currentPage - 1)}
                   >
-                    ‹
+                    <UiIcon name="previous" />
                   </button>
                   <span aria-live="polite">
                     {currentPage} / {pages}
@@ -407,7 +393,7 @@ export function ServicesCatalogWeb(p: ServicesCatalogWebProps) {
                     disabled={currentPage === pages}
                     onClick={() => setPage(currentPage + 1)}
                   >
-                    ›
+                    <UiIcon name="next" />
                   </button>
                 </div>
               )}
@@ -471,7 +457,7 @@ export function ServicesCatalogWeb(p: ServicesCatalogWebProps) {
                 </label>
                 <label>
                   Categoría
-                  <select
+                  <WebSelect
                     value={p.category ?? 'Otros'}
                     onChange={(e) =>
                       p.onCategory?.(e.target.value as ServiceCategory)
@@ -481,7 +467,7 @@ export function ServicesCatalogWeb(p: ServicesCatalogWebProps) {
                     {serviceCategories.slice(1).map((item) => (
                       <option key={item}>{item}</option>
                     ))}
-                  </select>
+                  </WebSelect>
                 </label>
                 <label className="bx-service-description">
                   Descripción

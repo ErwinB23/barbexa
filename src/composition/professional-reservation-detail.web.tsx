@@ -1,3 +1,4 @@
+import { UiIcon } from '../shared/ui/ui-icon.web';
 import type { ReactNode } from 'react';
 import { CareOperationConfirmation } from './care-operation-confirmation.web';
 import type { BookingDetail } from '../features/reservations/domain/types';
@@ -38,27 +39,17 @@ const date = (value: string) =>
 const stamp = (value: string) =>
   new Date(value).toLocaleString('es-PE', { timeZone: 'America/Lima' });
 function ActionIcon({ command }: { command: string }) {
-  const paths: Record<string, string> = {
-    start: 'm9 5 10 7-10 7Z',
-    complete: 'm4 12 5 5L20 6',
-    'no-show':
-      'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21v-2a7 7 0 0 1 11-6m3 2 6 6m0-6-6 6',
-    receive: 'M3 5h18v14H3ZM3 9h18m-14 6h4',
-    refund: 'M3 5h18v14H3ZM3 9h18m7 4-3 3 3 3m-3-3h7',
+  const icons: Record<
+    string,
+    'play' | 'check' | 'no-show' | 'card' | 'refund'
+  > = {
+    start: 'play',
+    complete: 'check',
+    'no-show': 'no-show',
+    receive: 'card',
+    refund: 'refund',
   };
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={paths[command] ?? paths.start} />
-    </svg>
-  );
+  return <UiIcon name={icons[command] ?? 'play'} />;
 }
 function Row({
   label,

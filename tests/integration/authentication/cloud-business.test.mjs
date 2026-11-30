@@ -84,7 +84,7 @@ test('production cannot bypass the unverified Cloud release gate by using a diff
     platform: 'web',
     apiUrl: origin,
     publicKey,
-    publicWebOrigin: 'https://delivery.example.invalid',
+    publicWebOrigin: 'https://barbexastyle.online',
   };
   assert.throws(() => registrationEnvironment(config));
   const before = f.counts().factories;

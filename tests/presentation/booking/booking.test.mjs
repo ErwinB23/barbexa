@@ -189,6 +189,43 @@ for (const [name, patch, expected] of [
     assert.equal(button.props.disabled, expected);
   });
 
+test('Web booking retains the selected shop card without a second shop catalogue', () => {
+  const f = fixture('web');
+  const html = f.render(f.BookingContent, {
+    state: {
+      ...f.state,
+      shops: [
+        {
+          barbershopId: id(40),
+          name: 'OTRA BARBERIA AJENA',
+          publicationState: 'published',
+        },
+      ],
+      hasMore: true,
+    },
+    application: f.app,
+    onOwn() {},
+  });
+  assert.match(html, /Barbería seleccionada/);
+  assert.match(html, new RegExp(f.state.offer.name));
+  assert.doesNotMatch(
+    html,
+    /OTRA BARBERIA AJENA|Ver más barberías|Actualizar barberías disponibles/,
+  );
+});
+
+test('Web booking never flashes an old shop when a different URL shop is being opened', () => {
+  const f = fixture('web');
+  const html = f.render(f.BookingContent, {
+    state: f.state,
+    application: f.app,
+    shopId: id(44),
+    onOwn() {},
+  });
+  assert.doesNotMatch(html, new RegExp('<h3>' + f.state.offer.name + '</h3>'));
+  assert.doesNotMatch(html, /class="bx-book-service"/);
+});
+
 test('Web service cards preserve multiple selection, real totals and existing professional/slot handlers', () => {
   const f = fixture('web');
   const service = {
@@ -735,10 +772,9 @@ for (const platform of ['web', 'android'])
     },
   );
 
-test('premium confirmation uses actual snapshots, all services and policy; actions keep the created reservation ID', () => {
+test('confirmation preserves snapshots and the reservations link without quick actions or timeline', () => {
   const f = fixture('web');
-  let own = 0,
-    another = 0;
+  let own = 0;
   const html = f.render(f.BookingContent, {
     state: {
       ...f.state,
@@ -765,7 +801,6 @@ test('premium confirmation uses actual snapshots, all services and policy; actio
     },
     application: f.app,
     onOwn: () => own++,
-    onAnother: () => another++,
   });
   assert.match(html, /¡Reserva confirmada!/);
   assert.match(html, /Mi local real/);
@@ -783,22 +818,10 @@ test('premium confirmation uses actual snapshots, all services and policy; actio
         x.kind === 'Pressable' && x.props.accessibilityLabel === 'Mis reservas',
     )
     .props.onPress();
-  f.observed
-    .find(
-      (x) =>
-        x.kind === 'Pressable' &&
-        x.props.accessibilityLabel === 'Ir a mis reservas',
-    )
-    .props.onPress();
-  f.observed
-    .find(
-      (x) =>
-        x.kind === 'Pressable' &&
-        x.props.accessibilityLabel === 'Reservar otra cita',
-    )
-    .props.onPress();
-  assert.equal(own, 2);
-  assert.equal(another, 1);
+  assert.doesNotMatch(html, /Acciones rápidas|<ol class="bx-confirm-progress"/);
+  assert.match(html, /Qué sigue/);
+  assert.match(html, /Políticas/);
+  assert.equal(own, 1);
 });
 
 test('customer badges distinguish confirmed, completed, no-show, in-service and cancelled states', () => {

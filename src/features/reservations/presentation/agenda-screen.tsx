@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import { AdminBookingCardWeb } from './admin-booking-card.web';
 import type { CareView } from '../domain/care';
 import {
@@ -114,16 +115,7 @@ export function AgendaContent({
                     {rows.length} {rows.length === 1 ? 'cita' : 'citas'}
                   </span>
                   <span className="bx-agenda-chevron" aria-hidden="true">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
+                    <UiIcon name="down" />
                   </span>
                 </summary>
                 <div className="bx-agenda-professional-list">

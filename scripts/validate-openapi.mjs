@@ -13,6 +13,9 @@ const reservation = loadCore(
   'supabase/functions/_shared/reservations/domain/reservation-input.ts',
 );
 const care = loadCore('supabase/functions/_shared/reservations/domain/care.ts');
+const images = loadCore(
+  'supabase/functions/_shared/image-assets/domain/types.ts',
+);
 const cancel = loadCore(
   'supabase/functions/_shared/reservations/domain/cancellation.ts',
 );
@@ -37,6 +40,10 @@ for (const [route, item] of Object.entries(spec.paths)) {
       (media.example ? { default: { value: media.example } } : {}),
   )) {
     let validated = false;
+    if (route.endsWith('image-command')) {
+      images.imageCommand(value);
+      validated = true;
+    }
     if (route.endsWith('ensure-profile')) {
       foundation.profileInput(value);
       validated = true;
@@ -96,6 +103,9 @@ const actual = new Set(
 actual.delete('accept-ownership-transfer');
 assert.deepEqual([...documented].sort(), [...actual].sort());
 const rpcSources = [
+  'src/features/shop-location/infrastructure/location-http.ts',
+  'src/features/reviews/infrastructure/reviews-http.ts',
+  'src/features/favorites/infrastructure/favorites-http.ts',
   'src/features/barbershop-operation/infrastructure/operation-http-adapter.ts',
   'src/features/reservations/infrastructure/reservation-http-adapter.ts',
   'src/features/tenant-foundation/infrastructure/tenant-foundation-http-adapter.ts',

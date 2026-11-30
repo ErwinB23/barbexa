@@ -1,3 +1,4 @@
+import { UiIcon } from './ui-icon.web';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -72,21 +73,7 @@ export function SuccessToast({
     >
       <style>{styles}</style>
       <span className="bx-success-toast-icon" aria-hidden="true">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="12" cy="12" r="9" />
-          {tone === 'warning' ? (
-            <path d="M12 7v6m0 4h.01" />
-          ) : (
-            <path d="m8 12 3 3 5-6" />
-          )}
-        </svg>
+        <UiIcon name={tone === 'warning' ? 'warning' : 'success'} />
       </span>
       <div
         className="bx-success-toast-copy"
@@ -105,16 +92,7 @@ export function SuccessToast({
           setVisible(false);
         }}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-        >
-          <path d="m6 6 12 12M18 6 6 18" />
-        </svg>
+        <UiIcon name="close" />
       </button>
     </div>
   );

@@ -86,10 +86,14 @@ test('workspace renders semantic links and contextual destinations only while au
     renderToStaticMarkup(
       React.createElement(AccountShell, { state, path: current }, 'Stack'),
     );
-  const ready = (context) => ({ kind: 'ready', context });
+  const ready = (context) => ({
+    kind: 'ready',
+    identity: { userId: 'test-user' },
+    context,
+  });
   const selected = (role) => ({
     kind: 'selected',
-    context: { role },
+    context: { role, userId: 'test-user' },
     barbershop: { name: 'Barbería de prueba' },
   });
   const client = render(ready({ kind: 'none' }));

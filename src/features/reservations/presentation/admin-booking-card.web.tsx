@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import { useState, useEffect, useRef } from 'react';
 import type { BookingDetail } from '../domain/types';
 import type { CareView } from '../domain/care';
@@ -49,16 +50,7 @@ export function AdminBookingCardWeb({
           </span>
         </time>
         <span className="bx-aa-card-chevron" aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
+          <UiIcon name="down" />
         </span>
       </summary>
       <div className="bx-aa-booking-body">

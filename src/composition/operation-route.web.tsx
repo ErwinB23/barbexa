@@ -3,6 +3,7 @@ import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useContext } from 'react';
 import { useRegistration } from '../features/authentication/presentation/use-registration';
 import { workspaceAccess } from '../features/authentication/presentation/workspace-access';
+import { ContextContentWeb } from '../features/authentication/presentation/context-content-web';
 import { OperationContext } from '../features/barbershop-operation/presentation/operation-context';
 import { useTeamAuthority } from './use-team-authority';
 import { TeamAuthorityPanel } from '../features/barbershop-operation/presentation/team-authority-panel';
@@ -76,6 +77,36 @@ export function OperationRoute({ page }: { page: OperationPage }) {
     );
   }
   const access = workspaceAccess(state, teamAuthority.authority);
+  if (
+    page === 'barbershop-admin' &&
+    view !== 'create' &&
+    state.context.kind === 'choosing' &&
+    access.canOpenAdministration
+  ) {
+    const memberships = state.context.memberships.filter(
+      (member) =>
+        member.userId === state.identity.userId &&
+        member.status === 'active' &&
+        member.role === 'administrator',
+    );
+    return (
+      <ContextContentWeb
+        title="Administrar barbería"
+        description="Selecciona la barbería que quieres administrar. Verificaremos sus permisos antes de habilitar las operaciones."
+        context={{ ...state.context, memberships }}
+        onSelect={(id) => {
+          void registration.selectContext(id).catch(() => {});
+        }}
+        onRefresh={() => {
+          void registration.refreshContext().catch(() => {});
+        }}
+        onChoose={() => {
+          void registration.chooseContext().catch(() => {});
+        }}
+        onAccount={() => router.replace('/account')}
+      />
+    );
+  }
   const staffView =
     view === 'team' || view === 'professional' ? view : 'incoming';
   const createOnly =
@@ -99,6 +130,8 @@ export function OperationRoute({ page }: { page: OperationPage }) {
       selectedAdministrator) ||
     page === 'services' ||
     page === 'payments-rules' ||
+    page === 'gallery' ||
+    page === 'location' ||
     (page === 'schedules' && selectedAdministrator) ||
     teamView;
   const queryError =
@@ -138,6 +171,8 @@ export function OperationRoute({ page }: { page: OperationPage }) {
               ['services', 'Servicios'],
               ['schedules', 'Horarios'],
               ['payments-rules', 'Pagos y reglas'],
+              ['gallery', 'Galería'],
+              ['location', 'Mapa y ubicación'],
             ] as const
           ).map(([path, label]) => (
             <Link
@@ -192,15 +227,22 @@ export function OperationRoute({ page }: { page: OperationPage }) {
     );
 
   const denied =
-    page === 'staff'
+    (page === 'barbershop-admin' &&
+      view !== 'create' &&
+      selectedAdministrator &&
+      !access.administrator) ||
+    (page === 'staff'
       ? staffView === 'team'
         ? !access.manageTeam
         : staffView === 'professional' && !access.selected
-      : page === 'services' || page === 'payments-rules'
+      : page === 'services' ||
+          page === 'payments-rules' ||
+          page === 'gallery' ||
+          page === 'location'
         ? !access.administrator
         : page === 'schedules'
           ? !access.selected
-          : false;
+          : false);
   if (denied) return <AccessDenied />;
   const context = state.context.kind === 'selected' ? state.context : null;
   if (page === 'staff' && staffView === 'professional' && context)

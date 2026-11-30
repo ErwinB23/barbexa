@@ -1,3 +1,4 @@
+import { WebSelect } from '../../../shared/ui/web-select';
 import { useState, type ReactNode } from 'react';
 import type { ManagementData } from '../application/operation-application';
 import { AppButton } from '../../../shared/ui/app-button';
@@ -34,7 +35,7 @@ export function ScheduleTimeSelect({
   return (
     <label className="bx-week-time" htmlFor={id}>
       <span>{label}</span>
-      <select
+      <WebSelect
         id={id}
         aria-label={label}
         value={value ?? ''}
@@ -49,7 +50,7 @@ export function ScheduleTimeSelect({
             {scheduleClock(time)}
           </option>
         ))}
-      </select>
+      </WebSelect>
     </label>
   );
 }
@@ -159,7 +160,7 @@ export function WeeklyScheduleWeb(p: {
       <div className="bx-week-scope">
         <label>
           Horario que estás editando
-          <select
+          <WebSelect
             value={p.barber ?? ''}
             disabled={p.disabled || !known}
             onChange={(e) => {
@@ -175,7 +176,7 @@ export function WeeklyScheduleWeb(p: {
                 {profile.professionalName}
               </option>
             ))}
-          </select>
+          </WebSelect>
         </label>
         <p>
           Hora de Lima. Los intervalos del local y de cada profesional se
@@ -199,7 +200,7 @@ export function WeeklyScheduleWeb(p: {
           <div className="bx-week-copy">
             <label>
               Día de origen
-              <select
+              <WebSelect
                 value={copyDay}
                 disabled={blocked}
                 onChange={(e) => setCopyDay(Number(e.target.value))}
@@ -209,7 +210,7 @@ export function WeeklyScheduleWeb(p: {
                     {day.name}
                   </option>
                 ))}
-              </select>
+              </WebSelect>
             </label>
             <AppButton
               label="Aplicar a todos los días"

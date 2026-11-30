@@ -1,0 +1,84 @@
+-- Isolated restoration, SQL fixtures only, all effects rolled back.
+begin read write;
+set local statement_timeout='20s';
+do $test$
+declare shop uuid;a uuid;b uuid;cfg jsonb;prep jsonb;cmd jsonb;claim jsonb;saved jsonb;jobs jsonb;asset uuid;original_qr jsonb;
+begin
+ select o.barbershop_id,o.owner_user_id into shop,a from private.barbershop_ownership o join auth.users u on u.id=o.owner_user_id where u.email like '%@example.invalid' and not exists(select 1 from private.shop_profile_image x where x.barbershop_id=o.barbershop_id) order by o.barbershop_id limit 1;
+ select p.id into b from public.profiles p join auth.users u on u.id=p.id where u.email like '%@example.invalid' and p.id<>a and not exists(select 1 from public.barbershop_memberships m where m.user_id=p.id and m.barbershop_id=shop and m.status='active') and not exists(select 1 from private.barbershop_ownership o where o.owner_user_id=p.id and o.barbershop_id=shop) order by p.id limit 1;
+ if a is null or b is null then raise exception 'FIXTURE_REQUIRED';end if;
+ select jsonb_build_object('qr',coalesce((select jsonb_agg(to_jsonb(q)) from private.shop_yape_qr q),'[]'),'cover',coalesce((select jsonb_agg(to_jsonb(q)) from private.shop_main_image q),'[]'),'gallery',coalesce((select jsonb_agg(to_jsonb(q)) from private.shop_gallery_image q),'[]'),'personal',coalesce((select jsonb_agg(to_jsonb(q)) from private.personal_profile_image q),'[]')) into original_qr;
+ cfg:=public.shop_profile_image_command(a,jsonb_build_object('barbershopId',shop,'action','get-shop-profile-configuration'));
+ if cfg->>'photo'<>'absent' or cfg->>'revision'<>'0' then raise exception 'INITIAL_STATE';end if;
+ begin perform public.shop_profile_image_command(a,jsonb_build_object('barbershopId',shop,'action','get-shop-profile-configuration','userId',b));raise exception 'FORGED_OWNER_ACCEPTED';exception when invalid_parameter_value then null;end;
+ prep:=public.shop_profile_image_command(a,jsonb_build_object('barbershopId',shop,'action','prepare-shop-profile-upload','requestId',gen_random_uuid(),'expectedRevision','0','declaredFile',jsonb_build_object('mime','image/png','bytes',3)));
+ begin perform public.image_command(b,jsonb_build_object('action','get-upload-state','uploadId',prep->>'uploadId'));raise exception 'FOREIGN_UPLOAD_VISIBLE';exception when no_data_found then null;end;
+ cmd:=jsonb_build_object('barbershopId',shop,'action','save-shop-profile-photo','requestId',gen_random_uuid(),'expectedRevision','0','photoChange',jsonb_build_object('kind','replace','uploadId',prep->>'uploadId'));
+ begin perform public.shop_profile_image_command(b,cmd);raise exception 'FOREIGN_UPLOAD_ATTACHED';exception when insufficient_privilege then null;end;
+ claim:=public.shop_profile_image_command(a,cmd)->'claim';
+ saved:=public.shop_profile_image_publish(a,cmd,jsonb_build_object('fence',claim->>'fence','inputMime','image/png','inputSha256',repeat('a',64),'outputSha256',repeat('b',64),'byteLength',100,'width',512,'height',512))->'result';
+ if saved->>'photo'<>'ready' or saved->>'revision'<>'1' then raise exception 'NOT_PERSISTED';end if;
+ if public.shop_profile_image_command(a,cmd)->'result'<>saved then raise exception 'REPLAY_CHANGED';end if;
+ if public.shop_profile_image_command(a,jsonb_build_object('barbershopId',shop,'action','get-shop-profile-operation','requestId',cmd->>'requestId'))->'result'<>saved then raise exception 'LOST_RESPONSE';end if;
+ begin perform public.shop_profile_image_command(b,jsonb_build_object('barbershopId',shop,'action','read-shop-profile-photo','context','administration'));raise exception 'PHOTO_LEAK';exception when insufficient_privilege then null;end;
+ cfg:=public.shop_profile_image_command(a,jsonb_build_object('barbershopId',shop,'action','read-shop-profile-photo','context','administration'));
+ if cfg->>'state'<>'ready' then raise exception 'OWNER_READ';end if;
+ update public.barbershop_booking_settings set publication_state='published' where barbershop_id=shop;
+ if public.shop_profile_image_command(b,jsonb_build_object('action','read-shop-profile-photo','barbershopId',shop,'context','catalog'))->>'state'<>'ready' then raise exception 'CATALOG_COVER_NOT_READABLE';end if;
+ update public.barbershop_booking_settings set publication_state='draft' where barbershop_id=shop;
+ begin perform public.shop_profile_image_command(b,jsonb_build_object('action','read-shop-profile-photo','barbershopId',shop,'context','catalog'));raise exception 'UNPUBLISHED_COVER_LEAK';exception when no_data_found then null;end;
+ select asset_id into asset from private.shop_profile_image where barbershop_id=shop;
+ update private.image_cleanup_jobs set not_before=clock_timestamp()-interval '2 days' where asset_id=asset;
+ jobs:=public.image_cleanup('{"action":"claim"}');
+ if exists(select 1 from jsonb_array_elements(jobs) j where j->>'objectKey'=cfg->>'objectKey') then raise exception 'CURRENT_PHOTO_CLAIMED_BY_GC';end if;
+ begin update private.image_assets set purpose='yape-qr' where id=asset;raise exception 'ASSET_OWNER_REASSIGNED';exception when foreign_key_violation then null;end;
+ begin perform public.shop_profile_image_command(a,jsonb_build_object('barbershopId',shop,'action','save-shop-profile-photo','requestId',gen_random_uuid(),'expectedRevision','0','photoChange',jsonb_build_object('kind','remove','confirmed',true)));raise exception 'OLD_REVISION_ACCEPTED';exception when unique_violation then null;end;
+ cmd:=jsonb_build_object('barbershopId',shop,'action','save-shop-profile-photo','requestId',gen_random_uuid(),'expectedRevision','1','photoChange',jsonb_build_object('kind','remove','confirmed',true));
+ saved:=public.shop_profile_image_command(a,cmd)->'result';
+ if saved->>'photo'<>'absent' or saved->>'revision'<>'2' then raise exception 'NOT_REMOVED';end if;
+ if public.shop_profile_image_command(a,cmd)->'result'<>saved then raise exception 'REMOVE_REPLAY';end if;
+ if public.shop_profile_image_command(a,jsonb_build_object('barbershopId',shop,'action','read-shop-profile-photo','context','administration'))->>'state'<>'absent' then raise exception 'REMOVED_PHOTO_VISIBLE';end if;
+ insert into public.barbershop_memberships(user_id,barbershop_id,role,status) values(b,shop,'administrator','active') on conflict(user_id,barbershop_id) do update set role='administrator',status='active';
+ prep:=public.shop_profile_image_command(b,jsonb_build_object('action','prepare-shop-profile-upload','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision','2','declaredFile',jsonb_build_object('mime','image/png','bytes',3)));
+ cmd:=jsonb_build_object('action','save-shop-profile-photo','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision','2','photoChange',jsonb_build_object('kind','replace','uploadId',prep->>'uploadId'));
+ claim:=public.shop_profile_image_command(b,cmd)->'claim';
+ update public.barbershop_memberships set status='inactive' where user_id=b and barbershop_id=shop;
+ begin perform public.shop_profile_image_publish(b,cmd,jsonb_build_object('fence',claim->>'fence'));raise exception 'REVOKED_ADMIN_PUBLISHED';exception when insufficient_privilege then null;end;
+ update public.barbershop_memberships set status='active' where user_id=b and barbershop_id=shop;
+ saved:=public.shop_profile_image_publish(b,cmd,jsonb_build_object('fence',claim->>'fence','inputMime','image/png','inputSha256',repeat('a',64),'outputSha256',repeat('b',64),'byteLength',100,'width',512,'height',512))->'result';
+ if saved->>'revision'<>'3' then raise exception 'ACTIVE_SECONDARY_ADMIN_FAILED';end if;
+ if jsonb_build_object('qr',coalesce((select jsonb_agg(to_jsonb(q)) from private.shop_yape_qr q),'[]'),'cover',coalesce((select jsonb_agg(to_jsonb(q)) from private.shop_main_image q),'[]'),'gallery',coalesce((select jsonb_agg(to_jsonb(q)) from private.shop_gallery_image q),'[]'),'personal',coalesce((select jsonb_agg(to_jsonb(q)) from private.personal_profile_image q),'[]'))<>original_qr then raise exception 'QR_CHANGED';end if;
+ begin perform public.shop_profile_image_command(b,jsonb_build_object('action','read-shop-profile-photo','barbershopId',shop,'context','catalog'));exception when no_data_found then null;end;
+ if has_function_privilege('authenticated','public.shop_profile_image_command(uuid,jsonb)','execute') then raise exception 'RPC_EXPOSED';end if;
+ raise notice '021 shop SQL passed: identity/ownership, cross-account denials, publish/read, replay/revision, GC protection, removal, QR unchanged';
+end $test$;
+rollback;
+begin read write;
+do $test$
+declare actor uuid;shop uuid;kind text;prefix text;cfg jsonb;prep jsonb;cmd jsonb;claim jsonb;cover jsonb;profile jsonb;result jsonb;dimension integer;
+begin
+ select o.barbershop_id,o.owner_user_id into shop,actor from private.barbershop_ownership o join auth.users u on u.id=o.owner_user_id where u.email like '%@example.invalid' order by o.barbershop_id limit 1;
+ for kind in select unnest(array['cover','profile']) loop
+  if kind='cover' then cfg:=public.shop_image_command(actor,jsonb_build_object('action','get-shop-configuration','barbershopId',shop));prefix:='shop';else cfg:=public.shop_profile_image_command(actor,jsonb_build_object('action','get-shop-profile-configuration','barbershopId',shop));prefix:='shop-profile';end if;
+  cmd:=jsonb_build_object('action','save-'||prefix||'-photo','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision',cfg->>'revision','photoChange',jsonb_build_object('kind','remove','confirmed',true));
+  if kind='cover' then perform public.shop_image_command(actor,cmd);else perform public.shop_profile_image_command(actor,cmd);end if;
+ end loop;
+ cover:=private.shop_image_configuration(shop);profile:=private.shop_profile_image_configuration(shop);
+ if cover->>'photo'<>'absent' or profile->>'photo'<>'absent' then raise exception 'BOTH_DEFAULTS';end if;
+ for kind in select unnest(array['profile','cover']) loop
+  if kind='cover' then prefix:='shop';cfg:=cover;else prefix:='shop-profile';cfg:=profile;end if;
+  cmd:=jsonb_build_object('action','prepare-'||prefix||'-upload','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision',cfg->>'revision','declaredFile',jsonb_build_object('mime','image/png','bytes',3));
+  if kind='cover' then prep:=public.shop_image_command(actor,cmd);else prep:=public.shop_profile_image_command(actor,cmd);end if;
+  cmd:=jsonb_build_object('action','save-'||prefix||'-photo','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision',cfg->>'revision','photoChange',jsonb_build_object('kind','replace','uploadId',prep->>'uploadId'));
+  if kind='cover' then claim:=public.shop_image_command(actor,cmd)->'claim';else claim:=public.shop_profile_image_command(actor,cmd)->'claim';end if;
+  cfg:=jsonb_build_object('fence',claim->>'fence','inputMime','image/png','inputSha256',repeat('a',64),'outputSha256',repeat('b',64),'byteLength',100,'width',case when kind='cover' then 1280 else 512 end,'height',case when kind='cover' then 720 else 512 end);
+  if kind='cover' then perform public.shop_image_publish(actor,cmd,cfg);else perform public.shop_profile_image_publish(actor,cmd,cfg);end if;
+  cover:=private.shop_image_configuration(shop);profile:=private.shop_profile_image_configuration(shop);
+  if kind='profile' and(cover->>'photo'<>'absent' or profile->>'photo'<>'ready') then raise exception 'PROFILE_ONLY';end if;
+  if kind='cover' and(cover->>'photo'<>'ready' or profile->>'photo'<>'ready') then raise exception 'BOTH_CUSTOM';end if;
+ end loop;
+ perform public.shop_profile_image_command(actor,jsonb_build_object('action','save-shop-profile-photo','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision',profile->>'revision','photoChange',jsonb_build_object('kind','remove','confirmed',true)));
+ if private.shop_profile_image_configuration(shop)->>'photo'<>'absent' or private.shop_image_configuration(shop)<>cover then raise exception 'COVER_ONLY';end if;
+ raise notice '021 four identity states passed with independent cover/profile revisions';
+end $test$;
+rollback;

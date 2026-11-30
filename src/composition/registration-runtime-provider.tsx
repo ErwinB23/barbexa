@@ -23,6 +23,16 @@ import { BookingContext } from '../features/reservations/presentation/booking-co
 import { InboxContext } from '../features/notifications/presentation/inbox-context';
 import { openOAuthUrl } from './oauth-browser';
 import type { AuthReturnFence } from '../features/authentication/application/auth-return-fence';
+import { ImageContext } from '../features/image-assets/presentation/image-context';
+import { PaymentQrSlot } from '../features/reservations/presentation/payment-qr-slot';
+import { YapeQrReader } from '../features/image-assets/presentation/yape-qr-reader';
+import { PersonalPhotoComposition } from './personal-photo-composition';
+import { FavoritesComposition } from './favorites-composition';
+import { ReviewsComposition } from './reviews-composition';
+import { LocationComposition } from './location-composition';
+import { GalleryComposition } from './gallery-composition';
+import { ShopPhotoComposition } from './shop-photo-composition';
+import { ProfessionalPhotoComposition } from './professional-photo-composition';
 
 const unavailable = async () => {
   throw new AuthError('provider-unavailable');
@@ -60,6 +70,10 @@ const failure: SessionApplicationSource = {
 };
 
 interface RuntimeSnapshot {
+  readonly location?: ReturnType<typeof createAuthFoundation>['location'];
+  readonly reviews?: ReturnType<typeof createAuthFoundation>['reviews'];
+  readonly favorites?: ReturnType<typeof createAuthFoundation>['favorites'];
+  readonly images?: ReturnType<typeof createAuthFoundation>['images'];
   readonly accountMemberships?: ReturnType<
     typeof createAuthFoundation
   >['tenant']['listOwnMemberships'];
@@ -133,9 +147,12 @@ export function createRegistrationRuntime(
       });
       foundation = compose({
         ...config,
+        cloudAssetsRevision: process.env.EXPO_PUBLIC_CLOUD_ASSETS_REVISION,
         googleEnabled:
           !localTeam &&
-          (cloud || process.env.EXPO_PUBLIC_ENABLE_GOOGLE === 'true'),
+          (releasedCloud
+            ? process.env.EXPO_PUBLIC_ENABLE_GOOGLE !== 'false'
+            : process.env.EXPO_PUBLIC_ENABLE_GOOGLE === 'true'),
         teamAuthorityEnabled: localTeam || cloudAuthority,
         adminInvitationDelivery: cloudAuthority ? 'in-app' : 'email',
         adminInvitationsEnabled:
@@ -146,25 +163,25 @@ export function createRegistrationRuntime(
             : process.env.EXPO_PUBLIC_ENABLE_ADMIN_INVITATIONS === 'true'),
         professionalSummaryEnabled:
           localTeam ||
-          cloud ||
+          releasedCloud ||
           process.env.EXPO_PUBLIC_ENABLE_PROFESSIONAL_SUMMARY === 'true',
         selfProfessionalEnabled:
           localTeam ||
-          cloud ||
+          releasedCloud ||
           process.env.EXPO_PUBLIC_ENABLE_SELF_PROFESSIONAL === 'true',
         selfScheduleEnabled:
           localTeam ||
-          cloud ||
+          releasedCloud ||
           process.env.EXPO_PUBLIC_ENABLE_SELF_SCHEDULE === 'true',
         openOAuthUrl,
         careEnabled:
           config.environment === 'local' ||
           localTeam ||
-          cloud ||
+          releasedCloud ||
           process.env.EXPO_PUBLIC_ENABLE_CARE === 'true',
         rescheduleEnabled:
           localTeam ||
-          cloud ||
+          releasedCloud ||
           process.env.EXPO_PUBLIC_ENABLE_RESCHEDULE === 'true',
         confirmationRedirectUrl: config.callbackUrl,
         recoveryRedirectUrl: config.recoveryUrl,
@@ -178,6 +195,9 @@ export function createRegistrationRuntime(
       publish({
         capturedReturn: null,
         notifications: foundation.notifications,
+        favorites: foundation.favorites,
+        reviews: foundation.reviews,
+        location: foundation.location,
         accountMemberships: async () => {
           const before = source.getSnapshot();
           if (before.kind !== 'ready')
@@ -194,6 +214,7 @@ export function createRegistrationRuntime(
         },
         operation: foundation.operation,
         booking: foundation.booking,
+        images: foundation.images,
         application: {
           ...source,
           register: async (input) => {
@@ -364,6 +385,10 @@ export function RegistrationRuntimeProvider({
     notifications,
     capturedReturn,
     accountMemberships,
+    images,
+    favorites,
+    reviews,
+    location,
   } = useSyncExternalStore(
     runtime.subscribe,
     runtime.getSnapshot,
@@ -381,7 +406,31 @@ export function RegistrationRuntimeProvider({
               <AccountMembershipsContext.Provider
                 value={accountMemberships ?? null}
               >
-                <View style={{ flex: 1 }}>{children}</View>
+                <ImageContext.Provider value={images ?? null}>
+                  <PaymentQrSlot.Provider
+                    value={
+                      images
+                        ? (id) => <YapeQrReader key={id} reservationId={id} />
+                        : null
+                    }
+                  >
+                    <PersonalPhotoComposition>
+                      <ProfessionalPhotoComposition>
+                        <ShopPhotoComposition>
+                          <GalleryComposition>
+                            <FavoritesComposition gateway={favorites}>
+                              <ReviewsComposition gateway={reviews}>
+                                <LocationComposition gateway={location}>
+                                  <View style={{ flex: 1 }}>{children}</View>
+                                </LocationComposition>
+                              </ReviewsComposition>
+                            </FavoritesComposition>
+                          </GalleryComposition>
+                        </ShopPhotoComposition>
+                      </ProfessionalPhotoComposition>
+                    </PersonalPhotoComposition>
+                  </PaymentQrSlot.Provider>
+                </ImageContext.Provider>
               </AccountMembershipsContext.Provider>
             </InboxContext.Provider>
           </BookingContext.Provider>

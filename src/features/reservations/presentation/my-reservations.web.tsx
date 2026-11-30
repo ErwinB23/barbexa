@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
+import { useEffect, useState, useContext } from 'react';
+import { ShopReviewsContext } from '../../../shared/ui/shop-reviews-context';
 import { createPortal } from 'react-dom';
 import type {
   BookingView,
@@ -77,6 +79,7 @@ function AppointmentControls({
   onOpen: () => void;
 }) {
   const [showCare, setShowCare] = useState(false);
+  const reviews = useContext(ShopReviewsContext);
   useEffect(() => {
     if (showCare && detailHost) detailHost.scrollIntoView({ block: 'nearest' });
   }, [showCare, detailHost]);
@@ -123,16 +126,7 @@ function AppointmentControls({
                       aria-label="Cerrar atención y pago"
                       onClick={() => setShowCare(false)}
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                        aria-hidden="true"
-                      >
-                        <path d="m7 7 10 10M17 7 7 17" />
-                      </svg>
+                      <UiIcon name="close" />
                     </button>
                   </header>
                   {busy && (
@@ -166,6 +160,9 @@ function AppointmentControls({
                   <CancellationControl detail={detail} />
                 </div>
               )}
+              {detail.state === 'confirmed' &&
+                view?.attendance === 'completed' &&
+                reviews.invite?.(detail.barbershopId)}
             </>
           );
         }}
@@ -224,15 +221,7 @@ export function MyReservationsWebContent({
             disabled={state.ownPhase === 'loading'}
             onClick={() => void app.loadOwn()}
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              aria-hidden="true"
-            >
-              <path d="M20 7a9 9 0 0 0-15-2L2 8m0-5v5h5m-3 9a9 9 0 0 0 15 2l3-3m0 5v-5h-5" />
-            </svg>
+            <UiIcon name="refresh" />
             <span>Actualizar mis reservas</span>
           </button>
         </div>

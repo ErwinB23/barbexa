@@ -72,7 +72,7 @@ test('private home greets the real profile and exposes honest empty states', () 
   assert.match(html, /No hay barberías/);
   assert.match(html, /Todavía no tienes una próxima reserva/);
   assert.match(html, /aria-label="Buscar barberías por nombre"/);
-  assert.match(html, /href="\/booking"/);
+  assert.match(html, /href="\/account\?view=explore"/);
   assert.doesNotMatch(
     html,
     /4\.9|126 reseñas|Barbería Central|servicios o ubicaciones|Recordatorio de cita/,

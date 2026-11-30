@@ -1,3 +1,4 @@
+import { UiIcon } from '../helpers/ui-icons.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import fs from 'node:fs';
@@ -68,7 +69,9 @@ function fixture() {
                   return jsx.jsxs(type, props, key);
                 },
               }
-            : null,
+            : name === './ui-icon.web'
+              ? { UiIcon }
+              : null,
     m,
     m.exports,
   );

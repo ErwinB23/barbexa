@@ -1,3 +1,4 @@
+import { WebSelect } from '../../../shared/ui/web-select';
 import type { Hours } from '../domain/types';
 import { useState } from 'react';
 import type { OwnSchedule } from '../domain/self-schedule';
@@ -72,7 +73,7 @@ export function SelfScheduleWeeklyWeb(p: {
         <div className="bx-self-week-fields">
           <label htmlFor="self-day">
             <span>Día de atención</span>
-            <select
+            <WebSelect
               id="self-day"
               value={p.weekday}
               disabled={p.busy}
@@ -90,7 +91,7 @@ export function SelfScheduleWeeklyWeb(p: {
                     {day.name}
                   </option>
                 ))}
-            </select>
+            </WebSelect>
           </label>
           <ScheduleTimeSelect
             id="self-opens"

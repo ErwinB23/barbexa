@@ -161,7 +161,7 @@ test('existing invitation, professional activation and capabilities actions rema
   );
   for (const label of [
     'Invitar como barbero',
-    'Activar perfil profesional del miembro elegido',
+    'Activar perfil profesional',
     'Desactivar Ana <A>',
     'Seleccionado: Corte clásico',
     'Guardar capacidades seleccionadas',
@@ -282,4 +282,14 @@ test('administration section remains discoverable while Cloud release is pending
   assert.match(html, /Administración, permisos e invitaciones administrativas/);
   assert.match(html, /gestión de administradores todavía no está habilitada/);
   assert.doesNotMatch(html, /Invitar como administrador/);
+});
+test('membership selector shares the common Web dropdown and retains current membership', () => {
+  const f = fixture();
+  const html = renderToStaticMarkup(
+    React.createElement(f.Component, { ...base, member: 'a' }),
+  );
+  assert.match(html, /bx-select-trigger/);
+  assert.match(html, /aria-haspopup="listbox"/);
+  assert.match(html, /Ana &lt;A&gt; · Administrador/);
+  assert.match(html, /Activar perfil profesional/);
 });

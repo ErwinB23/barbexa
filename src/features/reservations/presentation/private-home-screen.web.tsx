@@ -1,12 +1,14 @@
 import { Link } from 'expo-router';
 import { ShopDetailWeb } from './shop-detail.web';
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import { ShopCardWeb } from './shop-card.web';
+import { ShopCarouselWeb } from '../../../shared/ui/shop-carousel.web';
+import { ShopFavoritesContext } from '../../../shared/ui/shop-favorites-context';
 import type { PrivateHomeView } from '../application/private-home';
 import { nextAppointment } from '../application/private-home';
 import { WorkspaceIcon } from '../../../shared/ui/workspace-icon.web';
 
 export type PrivateHomeSection = 'home' | 'explore' | 'shop' | 'notices';
-const illustration = '/images/login-barbershop-1920x1080.generated.jpg';
 const dateTime = (value: string) =>
   new Intl.DateTimeFormat('es-PE', {
     dateStyle: 'medium',
@@ -44,6 +46,7 @@ export function PrivateHomeContent({
   reservationLocked?: boolean;
   systemNotices?: ReactNode;
 }) {
+  const favorites = useContext(ShopFavoritesContext);
   if (view === 'shop')
     return (
       <ShopDetailWeb
@@ -116,9 +119,7 @@ export function PrivateHomeContent({
               <div className="bx-section-heading">
                 <div>
                   <h2 id="bx-shops-title">
-                    {view === 'explore'
-                      ? 'Explorar barberías'
-                      : 'Barberías recomendadas'}
+                    {view === 'explore' ? 'Explorar barberías' : 'Barberías'}
                   </h2>
                   <p>
                     {state.query
@@ -157,40 +158,27 @@ export function PrivateHomeContent({
                   </p>
                 </div>
               )}
-              <div className="bx-shop-grid">
-                {(view === 'home' ? state.shops.slice(0, 3) : state.shops).map(
-                  (shop) => (
-                    <article className="bx-shop-card" key={shop.barbershopId}>
-                      <div className="bx-shop-picture">
-                        <img src={illustration} alt="" loading="lazy" />
-                        <span>Imagen ilustrativa</span>
-                      </div>
-                      <div className="bx-shop-info">
-                        <div>
-                          <h3>{shop.name}</h3>
-                          <p>
-                            <WorkspaceIcon name="pin" />
-                            {shop.address || 'Dirección no indicada'}
-                          </p>
-                          <span className="bx-shop-status">
-                            {shop.publicationState === 'paused'
-                              ? 'Reservas pausadas'
-                              : 'Consulta servicios y horarios'}
-                          </span>
-                        </div>
-                        <button
-                          className="bx-card-button"
-                          type="button"
-                          onClick={() => onOpenShop(shop.barbershopId)}
-                          aria-label={`Ver barbería ${shop.name}`}
-                        >
-                          Ver barbería <WorkspaceIcon name="chevron" />
-                        </button>
-                      </div>
-                    </article>
-                  ),
-                )}
-              </div>
+              {view === 'home' ? (
+                <ShopCarouselWeb label="Barberías">
+                  {state.shops.map((shop) => (
+                    <ShopCardWeb
+                      key={shop.barbershopId}
+                      shop={shop}
+                      onOpen={onOpenShop}
+                    />
+                  ))}
+                </ShopCarouselWeb>
+              ) : (
+                <div className="bx-shop-grid">
+                  {state.shops.map((shop) => (
+                    <ShopCardWeb
+                      key={shop.barbershopId}
+                      shop={shop}
+                      onOpen={onOpenShop}
+                    />
+                  ))}
+                </div>
+              )}
               {view === 'explore' && state.hasMore && (
                 <button
                   type="button"
@@ -202,6 +190,7 @@ export function PrivateHomeContent({
                 </button>
               )}
             </section>
+            {view === 'home' && favorites.home?.(onOpenShop)}
             {view === 'home' && (
               <section
                 className="bx-movements"
@@ -254,7 +243,7 @@ export function PrivateHomeContent({
                       ) : (
                         <div className="bx-movement-empty">
                           <p>Todavía no tienes una próxima reserva.</p>
-                          <Link href="/booking">
+                          <Link href="/account?view=explore">
                             Encuentra tu próximo corte
                           </Link>
                         </div>
@@ -266,7 +255,7 @@ export function PrivateHomeContent({
                       Accesos rápidos
                     </h3>
                     <div className="bx-quick-links">
-                      <Link href="/booking">
+                      <Link href="/account?view=explore">
                         <WorkspaceIcon name="calendar" />
                         Reservar una cita
                         <WorkspaceIcon name="chevron" />

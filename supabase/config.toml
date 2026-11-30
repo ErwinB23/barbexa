@@ -114,7 +114,7 @@ port = 54424
 # sender_name = "Admin"
 
 [storage]
-enabled = false
+enabled = true
 # The maximum file size allowed (e.g. "5MB", "500KB").
 file_size_limit = "50MiB"
 
@@ -439,3 +439,8 @@ verify_jwt = true
 
 [functions.reservation-command]
 verify_jwt = true
+
+[functions.image-command]
+enabled = true
+verify_jwt = true
+static_files = ["./functions/_shared/image-assets/infrastructure/vendor/magick/magick.wasm"]

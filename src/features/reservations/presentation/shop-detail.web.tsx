@@ -1,4 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
+import { useState, useContext, type ReactNode } from 'react';
+import { ShopFavoritesContext } from '../../../shared/ui/shop-favorites-context';
+import { ShopReviewsContext } from '../../../shared/ui/shop-reviews-context';
+import { ShopLocationContext } from '../../../shared/ui/shop-location-context';
+import { GalleryContext } from '../../../shared/ui/gallery-context';
+import { ShopPhotoContext } from '../../../shared/ui/shop-photo-context';
+import { ProfessionalPhotoContext } from '../../../shared/ui/professional-photo-context';
 import { Link } from 'expo-router';
 import type { BookingOffer } from '../application/booking-offer-gateway';
 import { WorkspaceIcon } from '../../../shared/ui/workspace-icon.web';
@@ -21,12 +28,8 @@ function DetailIcon({
 }: {
   name: 'info' | 'clock' | 'star' | 'share' | 'whatsapp';
 }) {
+  if (name !== 'whatsapp') return <UiIcon name={name} />;
   const paths = {
-    info: 'M12 11v6m0-10v1M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
-    clock: 'M12 6v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
-    star: 'm12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
-    share:
-      'M8 11l8-5m-8 7 8 5M8 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0m14-8a3 3 0 1 1-6 0 3 3 0 0 1 6 0m0 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
     whatsapp:
       'M4 20l1-5a9 9 0 1 1 4 5ZM8 7c0 5 4 9 8 9l1-3-3-1-1 1-3-3 1-1-1-2Z',
   };
@@ -87,12 +90,18 @@ export function ShopDetailWeb({
   onRetry: () => void;
 }) {
   const [all, setAll] = useState(false);
+  const favorites = useContext(ShopFavoritesContext);
+  const reviews = useContext(ShopReviewsContext);
+  const location = useContext(ShopLocationContext);
+  const gallery = useContext(GalleryContext);
+  const shopPhoto = useContext(ShopPhotoContext);
+  const professionalPhoto = useContext(ProfessionalPhotoContext);
   const back = (
     <Link
       className="bx-sd-back"
       href={`/account?view=explore&q=${encodeURIComponent(query)}`}
     >
-      <span aria-hidden="true">←</span> Volver a explorar
+      <UiIcon name="previous" /> Volver a explorar
     </Link>
   );
   if (phase !== 'ready' || !offer)
@@ -146,9 +155,13 @@ export function ShopDetailWeb({
       <style>{shopDetailStyles}</style>
       {back}
       <section className="bx-sd-banner" aria-label="Detalle de barbería">
+        <div className="bx-sd-cover">
+          {shopPhoto.render?.(offer.barbershopId, offer.name)}
+        </div>
         <div className="bx-sd-mark" aria-label={`Barbería ${offer.name}`}>
-          <SiteIcon name="scissors" />
-          <span>{offer.name}</span>
+          {shopPhoto.profile?.(offer.barbershopId, offer.name) ?? (
+            <SiteIcon name="scissors" />
+          )}
         </div>
         <div className="bx-sd-banner-copy">
           <h1>{offer.name}</h1>
@@ -158,16 +171,21 @@ export function ShopDetailWeb({
           </p>
           {badge}
         </div>
-        <button
-          className="bx-sd-primary"
-          type="button"
-          disabled={locked}
-          onClick={() => onReserve(offer.barbershopId)}
-        >
-          <SiteIcon name="calendar" />
-          Reservar en esta barbería
-        </button>
-        <small className="bx-sd-illustrative">Imagen ilustrativa</small>
+        <div className="bx-detail-actions">
+          {favorites.heart?.(offer)}
+          <button
+            className="bx-sd-primary"
+            type="button"
+            disabled={locked}
+            onClick={() => onReserve(offer.barbershopId)}
+          >
+            <SiteIcon name="calendar" />
+            Reservar en esta barbería
+          </button>
+        </div>
+        {!shopPhoto.render && (
+          <small className="bx-sd-illustrative">Imagen ilustrativa</small>
+        )}
       </section>
       {(reservationLocked || offer.publicationState === 'paused') && (
         <p className="bx-sd-notice" role="status">
@@ -241,7 +259,11 @@ export function ShopDetailWeb({
                 {professionals.map((p) => (
                   <article className="bx-sd-professional" key={p.id}>
                     <span className="bx-sd-avatar">
-                      <WorkspaceIcon name="user" />
+                      {professionalPhoto?.(
+                        offer.barbershopId,
+                        p.id,
+                        p.professionalName,
+                      ) ?? <WorkspaceIcon name="user" />}
                     </span>
                     <div>
                       <h3>{p.professionalName}</h3>
@@ -276,19 +298,26 @@ export function ShopDetailWeb({
               </p>
             )}
           </Card>
-          <Card title="Reseñas de clientes" icon={<DetailIcon name="star" />}>
-            <div className="bx-sd-reviews-empty">
-              <span className="bx-sd-review-star">
-                <DetailIcon name="star" />
-              </span>
-              <div>
-                <h3>Todavía no hay reseñas</h3>
-                <p>
-                  Cuando haya opiniones disponibles de esta barbería, aparecerán
-                  aquí.
-                </p>
+          {gallery.render?.(offer.barbershopId, offer.name)}
+          <Card
+            title="Reseñas de clientes"
+            icon={<DetailIcon name="star" />}
+            id="bx-shop-reviews"
+          >
+            {reviews.render?.(offer.barbershopId) ?? (
+              <div className="bx-sd-reviews-empty">
+                <span className="bx-sd-review-star">
+                  <DetailIcon name="star" />
+                </span>
+                <div>
+                  <h3>Todavía no hay reseñas</h3>
+                  <p>
+                    Cuando haya opiniones disponibles de esta barbería,
+                    aparecerán aquí.
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
           </Card>
         </div>
         <aside
@@ -325,25 +354,55 @@ export function ShopDetailWeb({
             <p className="bx-sd-address">
               {offer.address || 'Dirección no registrada.'}
             </p>
-            <div className="bx-sd-location">
-              <WorkspaceIcon name="pin" />
-              <span>Dirección de la barbería</span>
-            </div>
-            {map && (
+            {location.render?.(
+              offer.barbershopId,
+              offer.address,
               <>
-                <a
-                  className="bx-sd-outline"
-                  href={map}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Ver en el mapa
-                  <WorkspaceIcon name="arrow" />
-                </a>
-                <p className="bx-sd-caption">
-                  Se buscará la dirección indicada. La ubicación exacta no está
-                  registrada.
-                </p>
+                <div className="bx-sd-location">
+                  <WorkspaceIcon name="pin" />
+                  <span>Dirección de la barbería</span>
+                </div>
+                {map && (
+                  <>
+                    <a
+                      className="bx-sd-outline"
+                      href={map}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Ver en el mapa
+                      <WorkspaceIcon name="arrow" />
+                    </a>
+                    <p className="bx-sd-caption">
+                      Se buscará la dirección indicada. La ubicación exacta no
+                      está registrada.
+                    </p>
+                  </>
+                )}
+              </>,
+            ) ?? (
+              <>
+                <div className="bx-sd-location">
+                  <WorkspaceIcon name="pin" />
+                  <span>Dirección de la barbería</span>
+                </div>
+                {map && (
+                  <>
+                    <a
+                      className="bx-sd-outline"
+                      href={map}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Ver en el mapa
+                      <WorkspaceIcon name="arrow" />
+                    </a>
+                    <p className="bx-sd-caption">
+                      Se buscará la dirección indicada. La ubicación exacta no
+                      está registrada.
+                    </p>
+                  </>
+                )}
               </>
             )}
           </Card>

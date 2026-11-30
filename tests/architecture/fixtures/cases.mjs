@@ -9,6 +9,20 @@ const base = {
 };
 export const cases = [
   {
+    name:'imagenes-puerto-independiente',rule:null,
+    files:{
+      'src/features/image-assets/domain/image.ts':'export type Image = { readonly bytes: Uint8Array };',
+      'src/features/image-assets/application/save.ts':"import type {Image} from '../domain/image'; export function save(port:{put(image:Image):Promise<void>},image:Image){return port.put(image);}",
+    },
+  },
+  {
+    name:'imagenes-no-importan-reservas',rule:'LAYER',
+    files:{
+      'src/features/reservations/domain/care.ts':'export type Care = string;',
+      'src/features/image-assets/application/save.ts':"import type {Care} from '../../reservations/domain/care'; export type Image = Care;",
+    },
+  },
+  {
     name: 'capas-validas',
     files: {
       ...base,

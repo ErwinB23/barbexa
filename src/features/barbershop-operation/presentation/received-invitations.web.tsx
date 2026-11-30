@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import { WorkspaceIcon } from '../../../shared/ui/workspace-icon.web';
 import { receivedInvitationStyles } from './received-invitations.styles';
 
@@ -69,17 +70,7 @@ export function ReceivedInvitationsWeb(p: ReceivedInvitationProps) {
           </p>
         </div>
         <button type="button" disabled={p.busy} onClick={p.onLoad}>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M20 7a9 9 0 0 0-15-2L2 8m0-6v6h6m-4 9a9 9 0 0 0 15 2l3-3m0 6v-6h-6" />
-          </svg>
+          <UiIcon name="refresh" />
           {p.busy ? 'Actualizando…' : 'Actualizar'}
         </button>
       </header>

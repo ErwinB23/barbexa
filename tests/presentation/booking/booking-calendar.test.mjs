@@ -1,3 +1,4 @@
+import { UiIcon } from '../../helpers/ui-icons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCore } from '../../integration/booking/load-core.mjs';
@@ -52,7 +53,9 @@ test('calendar disables dates outside policy, selects ISO dates and navigates mo
           }
         : name === './booking-calendar-dates'
           ? { ...dates, limaDate: () => '2026-11-22' }
-          : require(name),
+          : name.endsWith('/ui-icon.web')
+            ? { UiIcon }
+            : require(name),
     module,
     module.exports,
   );

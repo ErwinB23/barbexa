@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { UiIcon } from '../shared/ui/ui-icon.web';
+import { WebDateInput } from '../shared/ui/web-date-input';
+import { useEffect, useRef, useState, useContext } from 'react';
+import { PersonalPhotoContext } from '../shared/ui/personal-photo-context';
 import { Link } from 'expo-router';
 import type { OperationApplication } from '../features/barbershop-operation/application/operation-application';
 import {
@@ -32,21 +35,18 @@ const dayLabel = (day: string) =>
 const clock = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 function MetricIcon({ index }: { index: number }) {
-  if (index === 0 || index === 3)
-    return <WorkspaceIcon name={index === 0 ? 'reservations' : 'calendar'} />;
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d={index === 1 ? 'm7 12 3 3 7-7' : 'M12 6v6l4 3'} />
-    </svg>
+    <UiIcon
+      name={
+        index === 0
+          ? 'reservations'
+          : index === 3
+            ? 'calendar'
+            : index === 1
+              ? 'success'
+              : 'clock'
+      }
+    />
   );
 }
 export function ProfessionalDashboard({
@@ -60,6 +60,7 @@ export function ProfessionalDashboard({
   shopId: string;
   shopName: string;
 }) {
+  const photo = useContext(PersonalPhotoContext);
   const [day, setDay] = useState(professionalDay),
     [weekly, setWeekly] = useState(false),
     [attempt, setAttempt] = useState(0);
@@ -179,7 +180,7 @@ export function ProfessionalDashboard({
               aria-label="Semana anterior"
               onClick={() => setDay(shiftProfessionalDay(day, -7))}
             >
-              ‹
+              <UiIcon name="previous" />
             </button>
             <div className="bx-pro-week">
               {week.map((d) => (
@@ -206,7 +207,7 @@ export function ProfessionalDashboard({
               aria-label="Semana siguiente"
               onClick={() => setDay(shiftProfessionalDay(day, 7))}
             >
-              ›
+              <UiIcon name="next" />
             </button>
           </div>
           <div className="bx-pro-view">
@@ -228,8 +229,7 @@ export function ProfessionalDashboard({
               <span className="bx-pro-sr-only">
                 Fecha de la agenda profesional
               </span>
-              <input
-                type="date"
+              <WebDateInput
                 min="0001-01-01"
                 max="9999-12-31"
                 aria-label="Fecha de la agenda profesional"
@@ -409,7 +409,20 @@ export function ProfessionalDashboard({
           <div className="bx-pro-card-body">
             <div className="bx-pro-profile">
               <span className="bx-pro-avatar">
-                <WorkspaceIcon name="user" />
+                {photo.url ? (
+                  <img
+                    src={photo.url}
+                    alt="Tu fotografía personal"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      borderRadius: '50%',
+                    }}
+                  />
+                ) : (
+                  <WorkspaceIcon name="user" />
+                )}
               </span>
               <div>
                 <h3>{p?.professionalName ?? 'Perfil por consultar'}</h3>

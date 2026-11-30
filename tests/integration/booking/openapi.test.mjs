@@ -3,6 +3,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import SwaggerParser from '@apidevtools/swagger-parser';
+test('the local image contract documents binary private reads and closed image commands', () => {
+  const document = JSON.parse(fs.readFileSync('docs/api/openapi.json', 'utf8'));
+  const image = document.paths['/functions/v1/image-command']?.post;
+  assert.ok(image);
+  assert.equal(image.servers[0].url, 'http://127.0.0.1:54421');
+  assert.ok(image.responses[200].content['image/png']);
+  assert.ok(image.responses[200].content['image/webp']);
+  assert.ok(image.responses[204]);
+  assert.equal(
+    image.requestBody.content['application/json'].schema.oneOf.length,
+    30,
+  );
+});
 test('OpenAPI describes the four Edge routes and resolves only internal references', async () => {
   const document = JSON.parse(fs.readFileSync('docs/api/openapi.json', 'utf8'));
   await SwaggerParser.validate(structuredClone(document), {

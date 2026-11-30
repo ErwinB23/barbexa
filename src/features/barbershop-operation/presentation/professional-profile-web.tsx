@@ -1,4 +1,7 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import { SuccessToast } from '../../../shared/ui/success-toast';
+import { useContext } from 'react';
+import { PersonalPhotoContext } from '../../../shared/ui/personal-photo-context';
 import type { ProfessionalProfileView } from './use-professional-profile';
 import { WorkspaceIcon } from '../../../shared/ui/workspace-icon.web';
 import { ShopSettingsIcon } from './shop-settings-web';
@@ -35,13 +38,27 @@ const socialNames = {
 } as const;
 export function ProfessionalProfileWeb(p: ProfessionalProfileView) {
   const profile = p.profile;
+  const photo = useContext(PersonalPhotoContext);
   return (
     <div className="bx-professional-profile">
       <style>{professionalProfileStyles}</style>
       <aside className="bx-pp-identity">
         <div className="bx-pp-cover" />
         <div className="bx-pp-avatar">
-          <WorkspaceIcon name="user" />
+          {photo.url ? (
+            <img
+              src={photo.url}
+              alt="Tu fotografía personal"
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: '50%',
+                objectFit: 'cover',
+              }}
+            />
+          ) : (
+            <WorkspaceIcon name="user" />
+          )}
         </div>
         <div className="bx-pp-person">
           <h2>{profile?.professionalName ?? 'Mi perfil profesional'}</h2>
@@ -130,6 +147,7 @@ export function ProfessionalProfileWeb(p: ProfessionalProfileView) {
             disponibles para guardar en este entorno.
           </p>
         )}
+        {profile && photo.editor}
         <div className="bx-pp-fields">
           <label htmlFor="self-professional-name">
             Mi nombre profesional <span aria-hidden="true">*</span>
@@ -169,18 +187,7 @@ export function ProfessionalProfileWeb(p: ProfessionalProfileView) {
           </p>
           <div className="bx-pp-social-heading">
             <span className="bx-pp-icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-              >
-                <circle cx="6" cy="12" r="3" />
-                <circle cx="18" cy="5" r="3" />
-                <circle cx="18" cy="19" r="3" />
-                <path d="m9 11 6-4m-6 6 6 4" />
-              </svg>
+              <UiIcon name="share" />
             </span>
             <div>
               <h3>Mis redes sociales</h3>

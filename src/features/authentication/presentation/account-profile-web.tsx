@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react';
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
+import { useContext, type ReactNode } from 'react';
+import { PersonalPhotoContext } from '../../../shared/ui/personal-photo-context';
 import type { SessionView } from '../domain/session-state';
 import { AppButton } from '../../../shared/ui/app-button';
 import { WorkspaceIcon } from '../../../shared/ui/workspace-icon.web';
@@ -23,6 +25,7 @@ export function AccountProfileWeb({
   onOwn?: () => void;
 }) {
   const context = state.context;
+  const photo = useContext(PersonalPhotoContext);
   const membership =
     context.kind === 'selected'
       ? `${context.barbershop?.name ?? 'Barbería seleccionada'} · ${context.context.role === 'administrator' ? 'Administrador' : 'Barbero'}`
@@ -55,22 +58,25 @@ export function AccountProfileWeb({
       </header>
       <section className="bx-account-identity" aria-label="Tu perfil">
         <div className="bx-account-silhouette">
-          <WorkspaceIcon name="user" />
+          {photo.url ? (
+            <img
+              src={photo.url}
+              alt="Tu fotografía personal"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                borderRadius: '50%',
+              }}
+            />
+          ) : (
+            <WorkspaceIcon name="user" />
+          )}
         </div>
         <div className="bx-account-details">
           <h2>{state.profile.displayName}</h2>
           <p className="bx-account-phone">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m7 3 3 5-3 3a16 16 0 0 0 6 6l3-3 5 3c0 3-2 5-5 4A24 24 0 0 1 3 8C2 5 4 3 7 3Z" />
-            </svg>
+            <UiIcon name="phone" />
             {state.profile.phone ?? 'Sin teléfono registrado'}
           </p>
           <p className="bx-account-membership">
@@ -90,7 +96,10 @@ export function AccountProfileWeb({
               <p>Actualiza tu información de cuenta.</p>
             </div>
           </div>
-          <div className="bx-account-editor">{profileEditor}</div>
+          <div className="bx-account-editor">
+            {photo.editor}
+            {profileEditor}
+          </div>
         </section>
         <aside className="bx-account-actions">
           <section className="bx-account-summary">

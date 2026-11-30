@@ -80,6 +80,8 @@ export const shopDetailStyles = `
     center 51% / cover no-repeat;
   color: #fff9ef;
 }
+.bx-sd-cover { position:absolute; inset:0; z-index:-2; }
+.bx-sd-cover .bx-shop-photo-alternative { position:absolute; right:17px; bottom:10px; font-size:11px; }
 .bx-sd-banner:before {
   content: "";
   position: absolute;
@@ -95,13 +97,13 @@ export const shopDetailStyles = `
 }
 .bx-sd-mark {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
   flex: 0 0 135px;
-  min-height: 135px;
-  padding: 15px;
+  width: 135px;
+  height: 135px;
+  overflow: hidden;
+  padding: 0;
   border: 2px solid #a67b3c;
   border-radius: 21px;
   background: #18130eb8;
@@ -115,6 +117,8 @@ export const shopDetailStyles = `
   height: 40px;
   color: #e1bc78;
 }
+.bx-sd-mark > img { display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
+.bx-detail-actions { display:flex;gap:14px;align-items:center;align-self:flex-end;margin-bottom:5px;flex-wrap:wrap;justify-content:flex-end; }
 .bx-sd-banner-copy {
   padding-left: 24px;
   border-left: 1px solid #b5966155;
@@ -574,13 +578,16 @@ export const shopDetailStyles = `
   }
   .bx-sd-mark {
     flex-basis: 110px;
-    min-height: 110px;
+    width: 110px;
+    height: 110px;
   }
   .bx-sd-banner-copy {
     padding-left: 20px;
   }
 }
 @media (max-width: 950px) {
+ .bx-detail-actions{width:100%;margin:0;flex-wrap:nowrap;}
+ .bx-detail-actions>.bx-sd-primary{flex:1;justify-content:center;}
   .bx-sd-layout {
     grid-template-columns: 1fr;
   }
@@ -597,7 +604,8 @@ export const shopDetailStyles = `
   }
   .bx-sd-mark {
     flex-basis: 100px;
-    min-height: 110px;
+    width: 100px;
+    height: 100px;
   }
   .bx-sd-banner h1 {
     font-size: 28px;
@@ -623,16 +631,13 @@ export const shopDetailStyles = `
   }
   .bx-sd-mark {
     flex-basis: 70px;
-    min-height: 82px;
-    padding: 9px;
+    width: 70px;
+    height: 70px;
     border-radius: 14px;
   }
   .bx-sd-mark svg {
     width: 32px;
     height: 32px;
-  }
-  .bx-sd-mark > span {
-    display: none;
   }
   .bx-sd-banner-copy {
     min-width: 0;

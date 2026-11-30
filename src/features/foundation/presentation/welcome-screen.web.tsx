@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import { Link } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { WebSurface } from '@/shared/ui/web-surface';
@@ -242,16 +243,7 @@ export function WelcomeScreen({
                 </span>
               </li>
               <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 5v7l6 3" />
-                </svg>
+                <UiIcon name="clock" />
                 <span>
                   Horarios
                   <br />

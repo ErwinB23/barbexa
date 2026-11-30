@@ -8,10 +8,20 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 const require = createRequire(import.meta.url);
-function fixture() {
+function fixture(platform = 'android') {
   let state = { kind: 'resolving' },
     configured = false;
-  const cache = new Map();
+  const cache = new Map(),
+    bookmarks = new Map();
+  let focus,
+    booking = { label: 'own verified reservations' },
+    params = {};
+  const selections = [],
+    navigations = [];
+  const router = {
+    push: (target) => navigations.push(target),
+    replace: (target) => navigations.push(target),
+  };
   function load(file) {
     if (!fs.existsSync(file))
       file =
@@ -42,7 +52,12 @@ function fixture() {
       ).useOperation();
       return React.createElement('span', null, 'private operation');
     }
-    vm.runInNewContext(`(function(require,module,exports){${code}\n})`, {})(
+    vm.runInNewContext(`(function(require,module,exports){${code}\n})`, {
+      sessionStorage: {
+        removeItem: (key) => bookmarks.delete(key),
+        getItem: (key) => bookmarks.get(key) ?? null,
+      },
+    })(
       (n) =>
         n === 'react-native'
           ? {
@@ -52,13 +67,19 @@ function fixture() {
                 React.createElement('span', null, children),
               Pressable: ({ children }) =>
                 React.createElement('button', null, children),
-              Platform: { OS: 'android' },
+              Platform: { OS: platform },
               StyleSheet: { create: (s) => s },
             }
           : n.endsWith('/booking-request-id')
             ? { bookingRequestId: () => 'fixture-request' }
             : n === 'expo-router'
-              ? { useRouter: () => ({ push() {} }) }
+              ? {
+                  useRouter: () => router,
+                  useLocalSearchParams: () => params,
+                  useFocusEffect(effect) {
+                    focus = effect;
+                  },
+                }
               : n.includes('use-registration')
                 ? {
                     useRegistration: () => ({
@@ -97,9 +118,27 @@ function fixture() {
   );
   const application = {
     subscribe: () => () => {},
-    getSnapshot: () => ({ label: 'own verified reservations' }),
+    getSnapshot: () => booking,
+    getScope: () => ({ userId: 'fixture', contextKey: 'none' }),
+    resetCompleted: () => {
+      booking = { ...booking, result: null };
+    },
+    chooseShop: async (shop, professional) => {
+      selections.push([shop, professional]);
+    },
   };
   return {
+    focus: () => focus(),
+    setBooking: (patch) => {
+      booking = { ...booking, ...patch };
+    },
+    booking: () => booking,
+    bookmarks,
+    selections,
+    navigations,
+    setParams: (value) => {
+      params = value;
+    },
     set(kind, ready = true) {
       configured = ready;
       state =
@@ -138,6 +177,61 @@ function fixture() {
     },
   };
 }
+test('Web booking loads only its URL shop and optional professional after verified entry', () => {
+  const f = fixture('web');
+  f.setParams({ shop: 'selected-shop', professional: 'selected-professional' });
+  f.render('booking', true);
+  f.focus();
+  assert.equal(f.selections.length, 0);
+  f.set('ready');
+  f.render('booking', true);
+  f.focus();
+  assert.deepEqual(f.selections, [['selected-shop', 'selected-professional']]);
+  f.setBooking({ phase: 'confirming', uncertain: true });
+  f.setParams({ shop: 'other-shop' });
+  f.render('booking', true);
+  f.focus();
+  assert.equal(
+    f.selections.length,
+    1,
+    'a pending confirmation cannot switch tenant',
+  );
+});
+
+test('Web entry without a shop leads to Explore while a confirmation bookmark keeps recovery available', () => {
+  const f = fixture('web');
+  f.set('ready');
+  f.render('booking', true);
+  f.focus();
+  assert.deepEqual(f.navigations, ['/account?view=explore']);
+  f.bookmarks.set('barbexa:confirmation:fixture:none', 'stored-reservation');
+  f.setParams({ shop: 'shop' });
+  f.render('booking', true);
+  f.focus();
+  assert.equal(f.selections.length, 0);
+});
+
+test('Web booking departure and return clear completed screens and recovery bookmarks only', () => {
+  const f = fixture('web');
+  f.set('ready');
+  f.render('booking', true);
+  const leave = f.focus();
+  f.setBooking({ result: { detail: { id: 'persisted' } } });
+  f.bookmarks.set('barbexa:confirmation:fixture:none', 'persisted');
+  leave();
+  assert.equal(f.booking().result, null);
+  assert.equal(f.bookmarks.size, 0);
+  // A response may finish while the route is hidden: clear on return as well.
+  f.setBooking({ result: { detail: { id: 'persisted-while-away' } } });
+  f.focus();
+  assert.equal(f.booking().result, null);
+  f.setBooking({ result: null, uncertain: true });
+  leave();
+  assert.equal(f.booking().uncertain, true);
+  f.render('my-reservations', true);
+  assert.equal(f.focus(), undefined);
+});
+
 test('Android shop management does not mount creation while context is pending or failed', () => {
   const f = fixture();
   for (const context of [

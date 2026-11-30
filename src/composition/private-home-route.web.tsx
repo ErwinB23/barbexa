@@ -31,7 +31,7 @@ export function PrivateHomeRoute() {
         onHome={() => router.replace('/account')}
         onContext={() => router.push('/context')}
         onOperation={() => router.push('/barbershop-admin')}
-        onBooking={() => router.push('/booking')}
+        onBooking={() => router.push('/account?view=explore')}
         onAgenda={() => router.push('/agenda')}
         onOwn={() => router.push('/my-reservations')}
       />
@@ -56,10 +56,13 @@ export function PrivateHomeRoute() {
       search={typeof params.q === 'string' ? params.q.slice(0, 200) : ''}
       shop={typeof params.shop === 'string' ? params.shop : ''}
       onReserve={(shop, professionalId) => {
-        const draft = app.getSnapshot();
-        if (draft.phase !== 'confirming' && !draft.uncertain && !draft.result)
-          void app.chooseShop(shop, professionalId);
-        router.push('/booking');
+        router.push({
+          pathname: '/booking',
+          params: {
+            shop,
+            ...(professionalId ? { professional: professionalId } : {}),
+          },
+        });
       }}
       reservationLocked={
         app.getSnapshot().phase === 'confirming' ||

@@ -24,10 +24,7 @@ import type {
 import type { BookingDetail } from '../domain/types';
 import { bookingError, bookingTime } from './booking-format';
 import { BookingContentWeb } from './booking-content.web';
-import {
-  BookingConfirmationWeb,
-  ConfirmationAction,
-} from './booking-confirmation.web';
+import { BookingConfirmationWeb } from './booking-confirmation.web';
 import { useConfirmationBookmark } from './use-confirmation-bookmark';
 export { bookingError, bookingTime } from './booking-format';
 export const soles = (amountMinor: number) =>
@@ -115,13 +112,17 @@ export function BookingContent({
   application: app,
   careEnabled = false,
   onOwn,
-  onAnother,
+  shopId,
+  professionalId,
+  onExplore,
 }: {
   careEnabled?: boolean;
   state: BookingView;
   application: BookingApplication;
   onOwn: () => void;
-  onAnother?: () => void;
+  shopId?: string;
+  professionalId?: string | null;
+  onExplore?: () => void;
 }) {
   const busy = [
       'loading-shops',
@@ -143,6 +144,9 @@ export function BookingContent({
         application={app}
         careEnabled={careEnabled}
         onOwn={onOwn}
+        shopId={shopId}
+        professionalId={professionalId}
+        onExplore={onExplore}
         confirmed={
           state.result ? (
             state.result.detail.state === 'confirmed' ? (
@@ -150,25 +154,6 @@ export function BookingContent({
                 detail={state.result.detail}
                 replayed={state.result.replayed}
                 onOwn={onOwn}
-                onAnother={onAnother ?? (() => app.startAnother())}
-                care={
-                  <CareControl
-                    key={state.result.detail.id}
-                    reservationId={state.result.detail.id}
-                    startsAt={state.result.detail.startsAt}
-                    renderLayout={({ trigger, content, actions }) => (
-                      <>
-                        <ConfirmationAction icon="reservations">
-                          {trigger}
-                        </ConfirmationAction>
-                        <div className="bx-confirm-care-content">
-                          {content}
-                          {actions}
-                        </div>
-                      </>
-                    )}
-                  />
-                }
               />
             ) : (
               <BookingCard detail={state.result.detail} />
@@ -451,11 +436,21 @@ export function BookingContent({
     </Screen>
   );
 }
-export function BookingScreen({ onOwn }: { onOwn: () => void }) {
+export function BookingScreen({
+  onOwn,
+  shopId,
+  professionalId,
+  onExplore,
+}: {
+  onOwn: () => void;
+  shopId?: string;
+  professionalId?: string | null;
+  onExplore?: () => void;
+}) {
   const { application, state } = useBooking();
   const bookmark = useConfirmationBookmark(application);
   useEffect(() => {
-    void application.loadShops();
+    if (Platform.OS !== 'web') void application.loadShops();
   }, [application]);
   if (
     Platform.OS === 'web' &&
@@ -492,11 +487,10 @@ export function BookingScreen({ onOwn }: { onOwn: () => void }) {
       application={application}
       state={state}
       careEnabled={!!application.care}
-      onAnother={() => {
-        bookmark.forget();
-        application.startAnother();
-      }}
       onOwn={onOwn}
+      shopId={shopId}
+      professionalId={professionalId}
+      onExplore={onExplore}
     />
   );
 }

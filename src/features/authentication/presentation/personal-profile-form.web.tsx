@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 export interface PersonalProfileFormProps {
   displayName: string;
   phone: string;
@@ -13,25 +14,13 @@ export function ProfileEditIcon({
 }: {
   name: 'pencil' | 'check' | 'close' | 'layers';
 }) {
-  const paths = {
-    pencil: 'm15 4 5 5M4 15 16 3a2 2 0 0 1 5 5L9 20l-6 1ZM4 15l5 5',
-    check: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m-5 9 3 3 7-7',
-    close: 'm6 6 12 12M18 6 6 18',
-    layers: 'm12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5',
-  };
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
+  const icons = {
+    pencil: 'pencil',
+    check: 'success',
+    close: 'close',
+    layers: 'layers',
+  } as const;
+  return <UiIcon name={icons[name]} />;
 }
 export function PersonalProfileFormWeb(p: PersonalProfileFormProps) {
   return (

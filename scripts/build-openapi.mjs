@@ -480,6 +480,157 @@ function rpc(name, props, result, description, required = Object.keys(props)) {
   paths['/rest/v1/rpc/' + name].post['x-api-layer'] = 'managed-postgrest';
 }
 const array = (items) => ({ type: 'array', items });
+const locationPoint = obj({
+  latitude: { type: 'number', minimum: -90, maximum: 90 },
+  longitude: { type: 'number', minimum: -180, maximum: 180 },
+});
+rpc(
+  'get_shop_location',
+  { p_barbershop_id: uuid, p_manage: { type: 'boolean' } },
+  obj({
+    address: { type: 'string' },
+    revision: { type: 'integer', minimum: 0 },
+    point: nul(locationPoint),
+  }),
+  'Dirección vigente y coordenadas. Gestión exige autoridad actual; lectura comercial solo barbería publicada/pausada.',
+);
+rpc(
+  'save_shop_location',
+  {
+    p_barbershop_id: uuid,
+    p_latitude: nul({ type: 'number', minimum: -90, maximum: 90 }),
+    p_longitude: nul({ type: 'number', minimum: -180, maximum: 180 }),
+    p_expected_revision: { type: 'integer', minimum: 0 },
+    p_request_id: uuid,
+  },
+  obj({ revision: { type: 'integer', minimum: 1 } }),
+  'Guardar o retirar coordenadas conjuntas con autoridad vigente, revisión esperada y recibo. Identidad de JWT.',
+);
+paths['/rest/v1/rpc/save_shop_location'].post.responses[409] = response(
+  'LOCATION_CHANGED o IDEMPOTENCY_CONFLICT.',
+  ref('PostgrestError'),
+);
+rpc(
+  'get_own_location_operation',
+  { p_request_id: uuid },
+  {
+    oneOf: [
+      obj({ state: { type: 'string', enum: ['not-found'] } }),
+      obj({
+        state: { type: 'string', enum: ['committed'] },
+        revision: { type: 'integer', minimum: 1 },
+      }),
+    ],
+  },
+  'Recupera exclusivamente el recibo propio de ubicación.',
+);
+const reviewFields = {
+  rating: { type: 'integer', minimum: 1, maximum: 5 },
+  comment: { type: 'string', minLength: 1, maxLength: 1000 },
+  updatedAt: { type: 'string', format: 'date-time' },
+};
+const reviewRevision = {
+  type: 'integer',
+  minimum: 1,
+  maximum: 9007199254740991,
+};
+rpc(
+  'get_shop_reviews',
+  { p_barbershop_id: uuid, p_cursor: nul(uuid) },
+  obj({
+    barbershopId: uuid,
+    count: { type: 'integer', minimum: 0 },
+    average: nul({ type: 'number', minimum: 1, maximum: 5 }),
+    items: array(
+      obj({
+        ...reviewFields,
+        id: uuid,
+        author: { type: 'string' },
+        mine: { type: 'boolean' },
+      }),
+    ),
+    own: nul(obj({ ...reviewFields, revision: reviewRevision })),
+    canReview: { type: 'boolean' },
+    nextCursor: nul(uuid),
+  }),
+  'Reseñas comerciales de barbería publicada o pausada, promedio y conteo global, 20 por página. Autor anonimizado a una inicial. La propia reseña y elegibilidad dependen del JWT.',
+);
+rpc(
+  'save_own_shop_review',
+  {
+    p_barbershop_id: uuid,
+    p_rating: reviewFields.rating,
+    p_comment: reviewFields.comment,
+    p_expected_revision: {
+      type: 'integer',
+      minimum: 0,
+      maximum: 9007199254740991,
+    },
+    p_request_id: uuid,
+  },
+  obj({ revision: reviewRevision }),
+  'Publica o actualiza una única reseña propia de barbería con atención completada, identidad de JWT, revisión esperada y recibo idempotente.',
+);
+paths['/rest/v1/rpc/save_own_shop_review'].post.responses[409] = response(
+  'REVIEW_CHANGED o IDEMPOTENCY_CONFLICT; revisar la versión vigente.',
+  ref('PostgrestError'),
+);
+rpc(
+  'get_own_shop_review_operation',
+  { p_request_id: uuid },
+  {
+    oneOf: [
+      obj({ state: { type: 'string', enum: ['not-found'] } }),
+      obj({
+        state: { type: 'string', enum: ['committed'] },
+        revision: reviewRevision,
+      }),
+    ],
+  },
+  'Consulta exclusivamente el recibo propio tras una respuesta perdida.',
+);
+rpc(
+  'list_own_shop_favorites',
+  {},
+  array(
+    obj({
+      barbershopId: uuid,
+      name: { type: 'string' },
+      address: { type: 'string' },
+      publicContact: { type: 'string' },
+      publicationState: { type: 'string', enum: ['published', 'paused'] },
+    }),
+  ),
+  'Favoritos propios con datos comerciales vigentes; identidad exclusivamente del JWT.',
+);
+rpc(
+  'set_own_shop_favorite',
+  { p_barbershop_id: uuid, p_saved: { type: 'boolean' }, p_request_id: uuid },
+  obj({ saved: { type: 'boolean' } }),
+  'Intención absoluta idempotente de guardar o retirar. Solo permite agregar barberías publicadas.',
+);
+paths['/rest/v1/rpc/set_own_shop_favorite'].post.responses[409] = response(
+  'Identificador de operación reutilizado con otra intención.',
+  ref('PostgrestError'),
+);
+paths['/rest/v1/rpc/set_own_shop_favorite'].post.responses[500] = response(
+  'NOT_AVAILABLE: SQL P0002 para barbería no publicada; también fallo de dependencia. El cliente distingue el código de negocio.',
+  ref('PostgrestError'),
+);
+rpc(
+  'get_own_favorite_operation',
+  { p_request_id: uuid },
+  {
+    oneOf: [
+      obj({ state: { type: 'string', enum: ['not-found'] } }),
+      obj({
+        state: { type: 'string', enum: ['committed'] },
+        saved: { type: 'boolean' },
+      }),
+    ],
+  },
+  'Recuperación de recibo propio tras respuesta perdida, sin repetir el cambio.',
+);
 rpc(
   'list_booking_barbershops',
   { p_cursor: nul(uuid), p_name: { type: 'string', maxLength: 200 } },
@@ -1009,6 +1160,273 @@ examples('/rest/v1/rpc/list_booking_slots', 200, {
     },
   ],
 });
+const imageSettings = obj({
+  noShowToleranceMin: integer(0, 1440),
+  yapeInstructions: nul({ ...str, minLength: 1, maxLength: 2000 }),
+});
+const imageRevision = { ...str, pattern: '^(0|[1-9][0-9]{0,17})$' };
+const imageChanges = {
+  oneOf: [
+    obj({ kind: { ...str, enum: ['keep'] } }),
+    obj({
+      kind: { ...str, enum: ['remove'] },
+      confirmed: { type: 'boolean', enum: [true] },
+    }),
+    obj({ kind: { ...str, enum: ['replace'] }, uploadId: uuid }),
+  ],
+};
+const imageVariants = [
+  action('get-shop-profile-configuration', obj({ barbershopId: uuid })),
+  action(
+    'read-shop-profile-photo',
+    obj({
+      barbershopId: uuid,
+      context: { ...str, enum: ['administration', 'catalog'] },
+    }),
+  ),
+  action(
+    'get-shop-profile-operation',
+    obj({ barbershopId: uuid, requestId: uuid }),
+  ),
+  action(
+    'prepare-shop-profile-upload',
+    obj({
+      barbershopId: uuid,
+      requestId: uuid,
+      expectedRevision: imageRevision,
+      declaredFile: obj({
+        mime: { ...str, enum: ['image/png', 'image/jpeg', 'image/webp'] },
+        bytes: integer(1, 5242880),
+      }),
+    }),
+  ),
+  action(
+    'save-shop-profile-photo',
+    obj({
+      barbershopId: uuid,
+      requestId: uuid,
+      expectedRevision: imageRevision,
+      photoChange: { oneOf: imageChanges.oneOf.slice(1) },
+    }),
+  ),
+  action(
+    'list-shop-gallery',
+    obj({
+      barbershopId: uuid,
+      context: { ...str, enum: ['administration', 'catalog'] },
+    }),
+  ),
+  action(
+    'read-gallery-photo',
+    obj({
+      barbershopId: uuid,
+      context: { ...str, enum: ['administration', 'catalog'] },
+      imageId: uuid,
+    }),
+  ),
+  action(
+    'prepare-gallery-upload',
+    obj({
+      barbershopId: uuid,
+      requestId: uuid,
+      expectedRevision: imageRevision,
+      declaredFile: obj({
+        mime: { ...str, enum: ['image/png', 'image/jpeg', 'image/webp'] },
+        bytes: integer(1, 5242880),
+      }),
+    }),
+  ),
+  action(
+    'save-gallery-photo',
+    obj({
+      barbershopId: uuid,
+      requestId: uuid,
+      expectedRevision: imageRevision,
+      photoChange: obj({ kind: { ...str, enum: ['replace'] }, uploadId: uuid }),
+    }),
+  ),
+  action(
+    'update-shop-gallery',
+    obj({
+      barbershopId: uuid,
+      requestId: uuid,
+      expectedRevision: imageRevision,
+      change: {
+        oneOf: [
+          obj({ kind: { ...str, enum: ['remove'] }, imageId: uuid }),
+          obj({
+            kind: { ...str, enum: ['reorder'] },
+            imageIds: {
+              type: 'array',
+              items: uuid,
+              maxItems: 12,
+              uniqueItems: true,
+            },
+          }),
+        ],
+      },
+    }),
+  ),
+  action('get-gallery-operation', obj({ barbershopId: uuid, requestId: uuid })),
+  action('get-shop-configuration', obj({ barbershopId: uuid })),
+  action(
+    'read-shop-photo',
+    obj({
+      barbershopId: uuid,
+      context: { ...str, enum: ['administration', 'catalog'] },
+    }),
+  ),
+  action('get-shop-operation', obj({ barbershopId: uuid, requestId: uuid })),
+  action(
+    'prepare-shop-upload',
+    obj({
+      barbershopId: uuid,
+      requestId: uuid,
+      expectedRevision: imageRevision,
+      declaredFile: obj({
+        mime: { ...str, enum: ['image/png', 'image/jpeg', 'image/webp'] },
+        bytes: integer(1, 5242880),
+      }),
+    }),
+  ),
+  action(
+    'save-shop-photo',
+    obj({
+      barbershopId: uuid,
+      requestId: uuid,
+      expectedRevision: imageRevision,
+      photoChange: { oneOf: imageChanges.oneOf.slice(1) },
+    }),
+  ),
+  action('get-personal-configuration', obj({})),
+  action('read-personal-photo', obj({})),
+  action(
+    'read-professional-photo',
+    obj({ barbershopId: uuid, barberId: uuid }),
+  ),
+  action('get-personal-operation', obj({ requestId: uuid })),
+  action(
+    'prepare-personal-upload',
+    obj({
+      requestId: uuid,
+      expectedRevision: imageRevision,
+      declaredFile: obj({
+        mime: { ...str, enum: ['image/png', 'image/jpeg', 'image/webp'] },
+        bytes: integer(1, 5242880),
+      }),
+    }),
+  ),
+  action(
+    'save-personal-photo',
+    obj({
+      requestId: uuid,
+      expectedRevision: imageRevision,
+      photoChange: {
+        oneOf: [
+          obj({ kind: { ...str, enum: ['replace'] }, uploadId: uuid }),
+          obj({
+            kind: { ...str, enum: ['remove'] },
+            confirmed: { type: 'boolean', enum: [true] },
+          }),
+        ],
+      },
+    }),
+  ),
+  action('get-yape-configuration', obj({ barbershopId: uuid })),
+  action(
+    'prepare-upload',
+    obj({
+      barbershopId: uuid,
+      requestId: uuid,
+      expectedRevision: imageRevision,
+      proposedSettings: imageSettings,
+      declaredFile: obj({
+        mime: { ...str, enum: ['image/png', 'image/jpeg', 'image/webp'] },
+        bytes: integer(1, 5242880),
+      }),
+    }),
+  ),
+  action(
+    'save-yape-configuration',
+    obj({
+      barbershopId: uuid,
+      requestId: uuid,
+      expectedRevision: imageRevision,
+      settings: imageSettings,
+      qrChange: imageChanges,
+    }),
+  ),
+  action('get-upload-state', obj({ uploadId: uuid })),
+  action('get-operation-state', obj({ barbershopId: uuid, requestId: uuid })),
+  action('cancel-upload', obj({ uploadId: uuid, requestId: uuid })),
+  action(
+    'read-yape-qr',
+    obj({ context: { ...str, enum: ['administration'] }, barbershopId: uuid }),
+  ),
+  action(
+    'read-yape-qr',
+    obj({ context: { ...str, enum: ['reservation'] }, reservationId: uuid }),
+  ),
+];
+paths['/functions/v1/image-command'] = {
+  post: {
+    operationId: 'image_command',
+    tags: ['Edge / Imágenes'],
+    summary: 'QR contextual y fotografía personal privada (019/020, local)',
+    description:
+      'Activado exclusivamente en el entorno habitual local. El servidor verifica identidad y autoridad vigente, CAS e instrucciones históricas exactas. La transferencia INSERT de staging usa un descriptor generado por servidor; el cliente no puede leer ni listar Storage. La imagen se publica tras validación completa y commit SQL. Pago manual sin cambios. Mantenimiento service-role separado del contrato de usuario; nunca introducir su credencial aquí.',
+    servers: [
+      {
+        url: 'http://127.0.0.1:54421',
+        description: '019 local; no desplegado en Cloud.',
+      },
+    ],
+    requestBody: {
+      required: true,
+      content: {
+        'application/json': {
+          schema: { oneOf: imageVariants },
+          examples: {
+            read: {
+              summary: 'Ejemplo sintético',
+              value: {
+                action: 'read-yape-qr',
+                context: 'reservation',
+                reservationId: '11111111-1111-4111-8111-111111111111',
+              },
+            },
+          },
+        },
+      },
+    },
+    responses: {
+      200: {
+        description:
+          'Control JSON, PNG para QR o WebP privado del titular para fotografía personal. No recibe userId ni permisos del cliente.',
+        content: {
+          'application/json': {
+            schema: { type: 'object', additionalProperties: true },
+          },
+          'image/png': { schema: { type: 'string', format: 'binary' } },
+          'image/webp': { schema: { type: 'string', format: 'binary' } },
+        },
+      },
+      204: {
+        description:
+          'Actor autorizado sin QR aplicable; X-Image-State distingue absent, instructions-changed y not-payable.',
+      },
+      ...Object.fromEntries(
+        [400, 401, 403, 404, 409, 410, 413, 415, 422, 503].map((status) => [
+          status,
+          response(
+            'Rechazo seguro; no declara guardado ni elimina el QR vigente.',
+            ref('EdgeError'),
+          ),
+        ]),
+      ),
+    },
+  },
+};
 for (const [route, item] of Object.entries(paths)) {
   if (!route.startsWith('/functions/')) continue;
   for (const [status, result] of Object.entries(item.post.responses)) {
@@ -1217,6 +1635,18 @@ for (const [route, item] of Object.entries(paths)) {
         'Cache-Control': { schema: { type: 'string', enum: ['no-store'] } },
       };
 }
+for (const status of ['200', '204'])
+  paths['/functions/v1/image-command'].post.responses[status].headers = {
+    'Cache-Control': { schema: { type: 'string', enum: ['no-store'] } },
+    'X-Content-Type-Options': { schema: { type: 'string', enum: ['nosniff'] } },
+    'X-Image-State': {
+      schema: {
+        type: 'string',
+        enum: ['ready', 'absent', 'instructions-changed', 'not-payable'],
+      },
+    },
+    'X-Image-Revision': { schema: { type: 'string' } },
+  };
 
 const spec = {
   openapi: '3.0.3',
@@ -1224,7 +1654,7 @@ const spec = {
     title: 'BARBEXA — API REST',
     version: '0.1.0',
     description:
-      'Contratos reales de cuatro Edge Functions, PostgREST y RPC consumidos por BARBEXA. JWT identifica al actor; permisos contextuales, tenant, estado y concurrencia se revalidan en servidor/PostgreSQL. Ejemplos exclusivamente sintéticos. Los RPC privados y puertos internos no son endpoints para el cliente. Documentación sin ejecución por defecto; no acredita despliegue/mediciones Cloud actuales.',
+      'Contratos Edge, PostgREST y RPC consumidos por BARBEXA; la función image-command de019 está activada solo localmente. JWT identifica al actor; permisos contextuales, tenant, estado y concurrencia se revalidan en servidor/PostgreSQL. Ejemplos exclusivamente sintéticos. Los RPC privados y puertos internos no son endpoints para el cliente. Documentación sin ejecución por defecto; no acredita despliegue/mediciones Cloud actuales.',
   },
   servers: [
     {
@@ -1243,6 +1673,7 @@ const spec = {
     'Edge / Barbería',
     'Edge / Operación',
     'Edge / Reservas',
+    'Edge / Imágenes',
     'PostgREST / RPC',
     'PostgREST / Tablas',
     'Supabase Auth',

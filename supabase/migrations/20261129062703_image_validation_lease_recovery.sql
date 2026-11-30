@@ -1,0 +1,174 @@
+-- 019 fault-injection regression: preserve applied migration and add fenced recovery.
+begin;
+create or replace function private.image_control(actor uuid,d jsonb) returns jsonb
+language plpgsql security definer set search_path='' as $fn$
+declare action text:=d->>'action'; shop uuid; request uuid; u private.image_uploads;
+ q private.shop_yape_qr; op private.image_operations; old_asset uuid; asset uuid;
+ v_revision bigint; instructions text;
+begin
+ perform private.booking_actor(actor);
+ if jsonb_typeof(d) is distinct from 'object' then raise exception using errcode='22023',message='INVALID_INPUT';end if;
+ if action='read-yape-qr' then return private.image_read(actor,d);end if;
+ if action in('get-upload-state','cancel-upload') then
+  if action='get-upload-state' then perform private.booking_keys(d,array['action','uploadId']);else perform private.booking_keys(d,array['action','uploadId','requestId']);end if;
+  select * into u from private.image_uploads where id=(d->>'uploadId')::uuid and actor_user_id=actor;
+  if not found then raise exception using errcode='P0002',message='NOT_AVAILABLE';end if;shop:=u.barbershop_id;
+ else shop:=(d->>'barbershopId')::uuid;end if;
+ if shop is null then raise exception using errcode='22023',message='INVALID_INPUT';end if;
+ if action in('get-yape-configuration','get-upload-state','get-operation-state') then
+  perform private.authority_assert(actor,shop,'operations',false);
+ else perform private.authority_lock(shop);perform private.authority_assert(actor,shop,'operations');end if;
+ if action='get-yape-configuration' then
+  perform private.booking_keys(d,array['action','barbershopId']);return private.image_configuration(shop);
+ elsif action='get-upload-state' then
+  return jsonb_build_object('uploadId',u.id,'state',case when u.state='prepared' and u.expires_at<clock_timestamp() then 'expired' else u.state end,'result',u.result);
+ elsif action='get-operation-state' then
+  perform private.booking_keys(d,array['action','barbershopId','requestId']);
+  select o.* into op from private.image_operations o where o.actor_user_id=actor and o.barbershop_id=shop and o.request_id=(d->>'requestId')::uuid and o.action='save-yape-configuration';
+  return jsonb_build_object('state',case when op.id is null then 'not-found' else op.state end,'result',op.result);
+ elsif action='cancel-upload' then
+  update private.image_uploads set state='cancelled' where id=u.id and state in('prepared','validating');
+  return jsonb_build_object('state',(select state from private.image_uploads where id=u.id),'result',u.result);
+ elsif action='prepare-upload' then
+  perform private.booking_keys(d,array['action','barbershopId','requestId','expectedRevision','proposedSettings','declaredFile']);
+  perform private.booking_keys(d->'proposedSettings',array['noShowToleranceMin','yapeInstructions']);
+  perform private.booking_keys(d->'declaredFile',array['mime','bytes']);
+  request:=(d->>'requestId')::uuid;v_revision:=(d->>'expectedRevision')::bigint;
+  instructions:=nullif(btrim(d->'proposedSettings'->>'yapeInstructions'),'');
+  if request is null or v_revision<0 or instructions is null or length(instructions)>2000 then raise exception using errcode='22023',message='INVALID_INPUT';end if;
+  select * into u from private.image_uploads where actor_user_id=actor and barbershop_id=shop and request_id=request;
+  if found then
+   if u.fingerprint<>d then raise exception using errcode='23505',message='IDEMPOTENCY_CONFLICT';end if;
+   if u.state<>'prepared' or u.expires_at<=clock_timestamp() then raise exception using errcode='P0001',message='UPLOAD_EXPIRED';end if;
+  end if;
+  -- The revision query is separate from UUID variables; no generated storage path
+  -- or identity supplied by the user is accepted.
+  if u.id is null then
+   if coalesce((select q1.revision from private.shop_yape_qr q1 where q1.barbershop_id=shop),0)<>v_revision then raise exception using errcode='23505',message='REVISION_CONFLICT';end if;
+   u.id:=gen_random_uuid();
+   insert into private.image_uploads(id,actor_user_id,barbershop_id,request_id,fingerprint,expected_revision,instructions_text,declared_mime,declared_bytes,source_key)
+   values(u.id,actor,shop,request,d,v_revision,instructions,d->'declaredFile'->>'mime',(d->'declaredFile'->>'bytes')::integer,shop::text||'/'||u.id::text)
+   returning * into u;
+   insert into private.image_cleanup_jobs(upload_id,bucket,object_key,reason,not_before)
+   values(u.id,'image-staging',u.source_key,'abandoned',u.expires_at+interval '10 minutes');
+  end if;
+  return jsonb_build_object('uploadId',u.id,'expiresAt',u.expires_at,'transfer',jsonb_build_object('bucket','image-staging','objectKey',u.source_key),'maxBytes',5242880);
+ else raise exception using errcode='22023',message='INVALID_INPUT';end if;
+exception when invalid_text_representation or numeric_value_out_of_range or not_null_violation or check_violation then raise exception using errcode='22023',message='INVALID_INPUT';
+end $fn$;
+create or replace function private.image_save(actor uuid,command jsonb,metadata jsonb default null) returns jsonb
+language plpgsql security definer set search_path='' as $fn$
+declare shop uuid:=(command->>'barbershopId')::uuid; request uuid:=(command->>'requestId')::uuid;
+ expected bigint:=(command->>'expectedRevision')::bigint; change text:=command->'qrChange'->>'kind';
+ op private.image_operations; q private.shop_yape_qr; u private.image_uploads; a private.image_assets;
+ old_asset uuid; cfg jsonb; receipt jsonb; instructions text;
+begin
+ perform private.booking_keys(command,array['action','barbershopId','requestId','expectedRevision','settings','qrChange']);
+ perform private.booking_keys(command->'settings',array['noShowToleranceMin','yapeInstructions']);
+ if command->>'action'<>'save-yape-configuration' or request is null or expected<0 then raise exception using errcode='22023',message='INVALID_INPUT';end if;
+ perform private.authority_lock(shop);perform private.authority_assert(actor,shop,'operations');
+ select * into op from private.image_operations where actor_user_id=actor and barbershop_id=shop and action='save-yape-configuration' and request_id=request for update;
+ if found then
+  if op.fingerprint<>command then raise exception using errcode='23505',message='IDEMPOTENCY_CONFLICT';end if;
+  if op.state='committed' then return jsonb_build_object('kind','receipt','result',op.result);end if;
+ end if;
+ insert into private.shop_yape_qr(barbershop_id) values(shop) on conflict do nothing;
+ select * into q from private.shop_yape_qr where barbershop_id=shop for update;
+ if q.revision<>expected then raise exception using errcode='23505',message='REVISION_CONFLICT';end if;
+ instructions:=nullif(btrim(command->'settings'->>'yapeInstructions'),'');
+ old_asset:=q.asset_id;
+ if change='keep' then
+  perform private.booking_keys(command->'qrChange',array['kind']);
+  if q.asset_id is not null and q.instructions_text is distinct from instructions then raise exception using errcode='23505',message='PAYMENT_CONTEXT_CHANGED';end if;
+ elsif change='remove' then
+  perform private.booking_keys(command->'qrChange',array['kind','confirmed']);
+  if command->'qrChange'->'confirmed' is distinct from 'true'::jsonb then raise exception using errcode='22023',message='INVALID_INPUT';end if;
+ elsif change='replace' then
+  perform private.booking_keys(command->'qrChange',array['kind','uploadId']);
+  select * into u from private.image_uploads where id=(command->'qrChange'->>'uploadId')::uuid and barbershop_id=shop and actor_user_id=actor for update;
+  if not found then raise exception using errcode='P0002',message='NOT_AVAILABLE';end if;
+  if u.instructions_text is distinct from instructions or instructions is null or u.expected_revision<>expected then raise exception using errcode='23505',message='PAYMENT_CONTEXT_CHANGED';end if;
+  if u.expires_at<=clock_timestamp() then raise exception using errcode='P0001',message='UPLOAD_EXPIRED';end if;
+ else raise exception using errcode='22023',message='INVALID_INPUT';end if;
+ if op.id is null then
+  insert into private.image_operations(actor_user_id,barbershop_id,action,request_id,fingerprint)
+  values(actor,shop,'save-yape-configuration',request,command) returning * into op;
+ end if;
+ if change='replace' and metadata is null then
+  -- Serialize validation globally, without increasing worker memory budgets.
+  perform pg_advisory_xact_lock(hashtextextended('019-image-decoder-lease',0));
+  update private.image_uploads set state='rejected',lease_until=null where state='validating' and lease_until<=clock_timestamp();
+  if exists(select 1 from private.image_uploads where lease_until>clock_timestamp()) then raise exception using errcode='P0001',message='VALIDATION_UNAVAILABLE';end if;
+  if u.state<>'prepared' and not(u.state='validating' and u.lease_until<=clock_timestamp()) then raise exception using errcode='23505',message='CONFLICT';end if;
+  update private.image_uploads set state='validating',claim_token=gen_random_uuid(),lease_until=clock_timestamp()+interval '120 seconds' where id=u.id returning * into u;
+  a.id:=gen_random_uuid();
+  insert into private.image_assets(id,barbershop_id,upload_id,claim_token,created_by,object_key)
+  values(a.id,shop,u.id,u.claim_token,actor,shop::text||'/'||a.id::text||'.png') returning * into a;
+  insert into private.image_cleanup_jobs(upload_id,asset_id,bucket,object_key,reason,not_before)
+  values(u.id,a.id,'image-assets',a.object_key,'uncommitted',clock_timestamp()+interval '10 minutes');
+  return jsonb_build_object('kind','claim','claim',jsonb_build_object('uploadId',u.id,'fence',u.claim_token,'source',u.source_key,'candidate',a.object_key,'expectedBytes',u.declared_bytes,'expectedMime',u.declared_mime));
+ end if;
+ if change='replace' then
+  if u.state<>'validating' or u.lease_until<=clock_timestamp() or u.claim_token is distinct from (metadata->>'fence')::uuid then raise exception using errcode='23505',message='CONFLICT';end if;
+  select * into a from private.image_assets where upload_id=u.id and claim_token=u.claim_token and state='candidate' for update;
+  if not found or metadata->>'inputMime'<>u.declared_mime then raise exception using errcode='22023',message='INVALID_IMAGE';end if;
+  update private.image_assets set input_sha256=metadata->>'inputSha256',output_sha256=metadata->>'outputSha256',
+   input_mime=metadata->>'inputMime',byte_length=(metadata->>'byteLength')::integer,width=(metadata->>'width')::integer,height=(metadata->>'height')::integer,state='ready' where id=a.id;
+ end if;
+ cfg:=private.care_command(actor,jsonb_build_object('command','configure','barbershopId',shop,'requestId',request,
+  'noShowToleranceMin',command->'settings'->'noShowToleranceMin','yapeInstructions',command->'settings'->'yapeInstructions'));
+ if change='replace' then
+  update private.shop_yape_qr set asset_id=a.id,instructions_text=cfg->>'yapeInstructions',instructions_sha256=encode(extensions.digest(convert_to(cfg->>'yapeInstructions','UTF8'),'sha256'),'hex'),revision=revision+1,updated_by=actor,updated_at=clock_timestamp() where barbershop_id=shop;
+  if old_asset is not null and old_asset<>a.id then perform private.image_retire(old_asset);end if;
+ elsif change='remove' and old_asset is not null then
+  update private.shop_yape_qr set asset_id=null,instructions_text=null,instructions_sha256=null,revision=revision+1,updated_by=actor,updated_at=clock_timestamp() where barbershop_id=shop;
+  perform private.image_retire(old_asset);
+ end if;
+ receipt:=private.image_configuration(shop);
+ update private.image_operations set state='committed',result=receipt where id=op.id;
+ if change='replace' then update private.image_uploads set state='committed',lease_until=null,result=receipt where id=u.id;end if;
+ return jsonb_build_object('kind','receipt','result',receipt);
+end $fn$;
+create or replace function public.image_cleanup(p_data jsonb) returns jsonb
+language plpgsql security definer set search_path='' as $fn$
+declare j private.image_cleanup_jobs; a private.image_assets; items jsonb:='[]'::jsonb; token uuid; failures integer;
+begin
+ if p_data->>'action'='claim' then
+  perform private.booking_keys(p_data,array['action']);
+  for j in select * from private.image_cleanup_jobs where state in('pending','tombstone','processing') and not_before<=clock_timestamp()
+   and (lease_until is null or lease_until<=clock_timestamp()) order by not_before,id for update skip locked limit 20 loop
+   if j.asset_id is not null then
+    select * into a from private.image_assets where id=j.asset_id for update;
+    if exists(select 1 from private.shop_yape_qr where asset_id=j.asset_id) then
+     update private.image_cleanup_jobs set not_before=clock_timestamp()+interval '5 minutes' where id=j.id;continue;
+    end if;
+   end if;
+   if exists(select 1 from private.image_uploads where id=j.upload_id and lease_until>clock_timestamp()) then
+    update private.image_cleanup_jobs set not_before=clock_timestamp()+interval '5 minutes' where id=j.id;continue;
+   end if;
+   update private.image_uploads set state='expired',lease_until=null where id=j.upload_id and state in('prepared','validating') and expires_at<=clock_timestamp();
+   if j.asset_id is not null then update private.image_assets set state='deleting' where id=j.asset_id;end if;
+   token:=gen_random_uuid();
+   update private.image_cleanup_jobs set state='processing',lease_token=token,lease_until=clock_timestamp()+interval '120 seconds' where id=j.id;
+   items:=items||jsonb_build_array(jsonb_build_object('id',j.id,'token',token,'bucket',j.bucket,'objectKey',j.object_key));
+  end loop;
+  return items;
+ elsif p_data->>'action'='complete' then
+  perform private.booking_keys(p_data,array['action','id','token','success']);
+  select * into j from private.image_cleanup_jobs where id=(p_data->>'id')::uuid and lease_token=(p_data->>'token')::uuid and state='processing' and lease_until>clock_timestamp() for update;
+  if not found then raise exception using errcode='23505',message='CONFLICT';end if;
+  if p_data->'success'='true'::jsonb then
+   if j.asset_id is not null then
+    update private.image_assets set state='deleted' where id=j.asset_id and state='deleting' and not exists(select 1 from private.shop_yape_qr where asset_id=j.asset_id);
+   end if;
+   update private.image_cleanup_jobs set state='tombstone',lease_until=null,attempts=0,error_code=null,not_before=clock_timestamp()+interval '60 minutes' where id=j.id;
+  elsif p_data->'success'='false'::jsonb then
+   failures:=j.attempts+1;
+   update private.image_cleanup_jobs set state=case when failures>=5 then 'failed' else 'pending' end,attempts=failures,lease_until=null,error_code='STORAGE_UNAVAILABLE',
+    not_before=clock_timestamp()+make_interval(mins=>case failures when 1 then 1 when 2 then 5 when 3 then 15 else 60 end) where id=j.id;
+  else raise exception using errcode='22023',message='INVALID_INPUT';end if;
+  return jsonb_build_object('recorded',true);
+ else raise exception using errcode='22023',message='INVALID_INPUT';end if;
+end $fn$;
+notify pgrst,'reload schema';
+commit;

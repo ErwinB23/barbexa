@@ -129,20 +129,27 @@ test('explicit booking selection preserves confirmation locks and delegates to e
   const busy = fixture({ state: ready, locked: true });
   busy.render().props.onReserve('shop');
   assert.deepEqual(busy.selections, []);
-  assert.deepEqual(busy.pushes, ['/booking']);
+  assert.deepEqual(JSON.parse(JSON.stringify(busy.pushes)), [
+    { pathname: '/booking', params: { shop: 'shop' } },
+  ]);
   const available = fixture({ state: ready });
   available.render().props.onReserve('shop');
-  assert.deepEqual(available.selections, ['shop']);
-  assert.deepEqual(available.pushes, ['/booking']);
+  assert.deepEqual(available.selections, []);
+  assert.deepEqual(JSON.parse(JSON.stringify(available.pushes)), [
+    { pathname: '/booking', params: { shop: 'shop' } },
+  ]);
 });
 
 test('professional booking from detail delegates selection to the same existing reservation motor', () => {
   const available = fixture({ state: ready });
   available.render().props.onReserve('selected-shop', 'selected-professional');
-  assert.deepEqual(available.selections, [
-    { shop: 'selected-shop', professionalId: 'selected-professional' },
+  assert.deepEqual(available.selections, []);
+  assert.deepEqual(JSON.parse(JSON.stringify(available.pushes)), [
+    {
+      pathname: '/booking',
+      params: { shop: 'selected-shop', professional: 'selected-professional' },
+    },
   ]);
-  assert.deepEqual(available.pushes, ['/booking']);
   const busy = fixture({ state: ready, locked: true });
   busy.render().props.onReserve('selected-shop', 'selected-professional');
   assert.deepEqual(busy.selections, []);

@@ -1,0 +1,29 @@
+{
+  "package": "@imagemagick/magick-wasm",
+  "version": "0.0.46",
+  "license": "Apache-2.0",
+  "source": "https://registry.npmjs.org/@imagemagick/magick-wasm/-/magick-wasm-0.0.46.tgz",
+  "wasmVariant": "x86 Q8",
+  "files": [
+    {
+      "file": "index.js",
+      "sha256": "7106d329c5b70dc7028f259804a4cf451e51752d20bc4d0daaa83d6712452931"
+    },
+    {
+      "file": "index.d.ts",
+      "sha256": "d75e9aff420fab10a92775497425c7638226a22ccfdecb82525cb81f4ba3910b"
+    },
+    {
+      "file": "magick.wasm",
+      "sha256": "9d4d47d8cce4317c8dd2c05a57d896d71d99af454ac5d2ab51b43058cee417ae"
+    },
+    {
+      "file": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "file": "NOTICE",
+      "sha256": "253997f509bd6a2397b4cb33a4e6ecd671feec8c09117b03fd698e6e824e2e68"
+    }
+  ]
+}

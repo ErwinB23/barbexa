@@ -394,14 +394,27 @@ export interface CareSettingsParts {
   feedback: ReactNode;
   editor: CareSettingsEditor;
 }
+// Keep the component type stable when composition refreshes its render callback.
+// Draft QR previews must not remount the stateful editor below this boundary.
+function CareSettingsLayout({
+  render,
+  parts,
+}: {
+  render: (parts: CareSettingsParts) => ReactNode;
+  parts: CareSettingsParts;
+}) {
+  return render(parts);
+}
 export function CareSettings({
   barbershopId,
   autoLoad = false,
   renderLayout,
+  settingsGateway,
 }: {
   barbershopId: string;
   autoLoad?: boolean;
   renderLayout?: (parts: CareSettingsParts) => ReactNode;
+  settingsGateway?: import('../application/yape-image-settings').YapeImageSettingsGateway;
 }) {
   const app = useContext(BookingContext),
     [tolerance, setTolerance] = useState('10'),
@@ -431,7 +444,7 @@ export function CareSettings({
           yapeInstructions:
             (instructionsOverride ?? instructions).trim() || null,
         };
-      const raw = await app.care(
+      const raw = await (settingsGateway?.execute ?? app.care)(
         pending.current ?? { command: 'settings', barbershopId },
       );
       const v = raw as {
@@ -468,7 +481,11 @@ export function CareSettings({
         e &&
         typeof e === 'object' &&
         'code' in e &&
-        e.code === 'DEPENDENCY_UNAVAILABLE'
+        [
+          'DEPENDENCY_UNAVAILABLE',
+          'STORAGE_UNAVAILABLE',
+          'VALIDATION_UNAVAILABLE',
+        ].includes(String(e.code))
       ))
         pending.current = null;
       setMessage(
@@ -532,9 +549,8 @@ export function CareSettings({
     ) : null,
     feedback: <AppText accessibilityLiveRegion="polite">{message}</AppText>,
   };
-  const Layout = renderLayout;
-  return Layout ? (
-    <Layout {...parts} />
+  return renderLayout ? (
+    <CareSettingsLayout render={renderLayout} parts={parts} />
   ) : (
     <View>
       {parts.read}

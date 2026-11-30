@@ -99,6 +99,38 @@ function fixture() {
     },
   };
 }
+test('returning to booking clears only completed selections and preserves own reservations', async () => {
+  const f = fixture();
+  await f.prepare();
+  f.app.resetCompleted();
+  assert.equal(f.app.getSnapshot().serviceIds.length, 1);
+  await f.app.confirm();
+  await f.app.loadOwn();
+  f.app.resetCompleted();
+  const state = f.app.getSnapshot();
+  assert.equal(state.result, null);
+  assert.equal(state.offer, null);
+  assert.deepEqual(state.serviceIds, []);
+  assert.equal(state.barberId, null);
+  assert.equal(state.paymentMethod, undefined);
+  assert.equal(state.slotsQueried, false);
+  assert.equal(state.phase, 'idle');
+  assert.equal(state.own.length, 1);
+  assert.equal(state.shops.length, 1);
+  assert.equal(f.requests(), 1);
+});
+test('returning to booking never discards an uncertain confirmation', async () => {
+  const f = fixture();
+  await f.prepare();
+  f.gateway.confirm = async () => {
+    throw new BusinessError('DEPENDENCY_UNAVAILABLE');
+  };
+  await f.app.confirm();
+  const before = f.app.getSnapshot();
+  f.app.resetCompleted();
+  assert.equal(f.app.getSnapshot(), before);
+  assert.equal(before.uncertain, true);
+});
 test('booking state dispatches browsing selection slots confirmation own list and explicit new booking', async () => {
   const f = fixture();
   let updates = 0;

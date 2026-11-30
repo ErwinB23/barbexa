@@ -20,16 +20,24 @@ import { createTenantContext } from '../features/authentication/application/tena
 import { createBarbershopOperation } from './barbershop-operation-composition';
 import { createReservations } from './reservations-composition';
 import { createCatalogCache } from '../features/barbershop-operation/infrastructure/catalog-cache';
-import { assertCloudBusinessBackend } from './registration-environment';
+import {
+  assertCloudBusinessBackend,
+  cloudAssetsRevision,
+} from './registration-environment';
 import { createPinnedProjectFetch } from '../features/authentication/infrastructure/project-transport';
 import { createShopNameGateway } from './shop-name-gateway';
 import { createInbox } from '../features/notifications/application/inbox';
 import { createInboxHttp } from '../features/notifications/infrastructure/inbox-http';
 import { createInboxSeenStorage } from '../features/notifications/infrastructure/inbox-seen-storage';
+import { createFavoritesHttp } from '../features/favorites/infrastructure/favorites-http';
+import { createReviewsHttp } from '../features/reviews/infrastructure/reviews-http';
+import { createLocationHttp } from '../features/shop-location/infrastructure/location-http';
+import { createImageTransfer } from '../features/image-assets/infrastructure/image-transfer-adapter';
 
 export interface AuthFoundationOptions {
   readonly teamAuthorityEnabled?: boolean;
   readonly cloudBackendRevision?: string;
+  readonly cloudAssetsRevision?: string;
   readonly adminInvitationsEnabled?: boolean;
   readonly adminInvitationDelivery?: 'email' | 'in-app';
   readonly professionalSummaryEnabled?: boolean;
@@ -57,6 +65,14 @@ export function createAuthFoundation(options: AuthFoundationOptions) {
     options.baseUrl === 'https://vuoncrtkkkquvddunrxx.supabase.co';
   if (integrated) assertCloudBusinessBackend(options);
   const localTeam = options.environment === 'local-team-authority';
+  if (
+    options.cloudAssetsRevision !== undefined &&
+    (!integrated || options.cloudAssetsRevision !== cloudAssetsRevision)
+  )
+    throw Error('CLOUD_ASSETS_NOT_RELEASED');
+  const cloudAssets =
+    integrated && options.cloudAssetsRevision === cloudAssetsRevision;
+  const assetsEnabled = localTeam || cloudAssets;
   if (
     localTeam &&
     (options.project !== 'app-barberia-002-local' ||
@@ -223,7 +239,71 @@ export function createAuthFoundation(options: AuthFoundationOptions) {
       );
     }
   }
+  const images = assetsEnabled
+    ? createImageTransfer({
+        baseUrl: options.baseUrl,
+        publicKey: options.publicKey,
+        cloudEnabled: cloudAssets,
+        getAccessToken: auth.getAccessToken,
+        expectedScope: () => {
+          const s = registration?.getSnapshot();
+          return s?.kind === 'ready'
+            ? `${s.identity.userId}:${s.generation}`
+            : null;
+        },
+        fetcher: options.fetcher,
+      })
+    : undefined;
+  const favorites = assetsEnabled
+    ? createFavoritesHttp({
+        baseUrl: options.baseUrl,
+        publicKey: options.publicKey,
+        cloudEnabled: cloudAssets,
+        getAccessToken: auth.getAccessToken,
+        fetcher: options.fetcher,
+        scope: () => {
+          const s = registration?.getSnapshot();
+          return s?.kind === 'ready'
+            ? s.identity.userId + ':' + s.generation
+            : null;
+        },
+      })
+    : undefined;
+  const reviews = assetsEnabled
+    ? createReviewsHttp({
+        baseUrl: options.baseUrl,
+        publicKey: options.publicKey,
+        cloudEnabled: cloudAssets,
+        getAccessToken: auth.getAccessToken,
+        fetcher: options.fetcher,
+        scope: () => {
+          const s = registration?.getSnapshot();
+          return s?.kind === 'ready'
+            ? s.identity.userId + ':' + s.generation
+            : null;
+        },
+      })
+    : undefined;
+  const location = assetsEnabled
+    ? createLocationHttp({
+        baseUrl: options.baseUrl,
+        publicKey: options.publicKey,
+        cloudEnabled: cloudAssets,
+        getAccessToken: auth.getAccessToken,
+        fetcher: options.fetcher,
+        scope: () => {
+          const s = registration?.getSnapshot();
+          return s?.kind === 'ready'
+            ? s.identity.userId + ':' + s.generation
+            : null;
+        },
+      })
+    : undefined;
   return {
+    location,
+    reviews,
+    favorites,
+    images,
     booking,
     notifications,
     operation,

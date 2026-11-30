@@ -1,3 +1,5 @@
+import { UiIcon } from '../shared/ui/ui-icon.web';
+import { WebDateInput } from '../shared/ui/web-date-input';
 import type { RescheduleContentProps } from '../features/reservations/presentation/reschedule-control';
 import { bookingTime } from '../features/reservations/presentation/booking-format';
 import { WorkspaceIcon } from '../shared/ui/workspace-icon.web';
@@ -31,15 +33,7 @@ export function ProfessionalRescheduleForm(p: RescheduleContentProps) {
             disabled={locked}
             onClick={p.onClose}
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              aria-hidden="true"
-            >
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
+            <UiIcon name="close" />
             Cerrar
           </button>
         )}
@@ -60,9 +54,8 @@ export function ProfessionalRescheduleForm(p: RescheduleContentProps) {
             <div className="bx-rs-date">
               <label htmlFor={`${id}-date`}>Nueva fecha</label>
               <div className="bx-rs-date-search">
-                <input
+                <WebDateInput
                   id={`${id}-date`}
-                  type="date"
                   min="0001-01-01"
                   max="9999-12-31"
                   value={p.date}

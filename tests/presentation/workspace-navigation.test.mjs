@@ -123,6 +123,8 @@ test('sidebar is personal and Inicio remains navigable from profile/explore quer
   const nav = html.match(
     /<nav aria-label="Mi cuenta y reservas">([\s\S]*?)<\/nav>/,
   )[1];
+  assert.doesNotMatch(nav, /href="\/booking"/);
+  assert.match(nav, /Mis reservas/);
   assert.doesNotMatch(
     nav,
     /Personal e invitaciones|Administrar barbería|Agenda/,
@@ -212,7 +214,7 @@ test('team route rejects clients and barbers before mounting administrative cons
   }
 });
 
-test('avatar keeps personal actions for all and exposes work destinations only for the selected membership', () => {
+test('avatar keeps administration discoverable before selecting an active administrative membership', () => {
   for (const context of [
     { kind: 'none' },
     selected('barber'),
@@ -240,7 +242,9 @@ test('avatar keeps personal actions for all and exposes work destinations only f
     assert.match(html, /Crear mi barbería/);
     assert.equal(
       html.includes('Administrar barbería'),
-      context.kind === 'selected' && context.context.role === 'administrator',
+      (context.kind === 'selected' &&
+        context.context.role === 'administrator') ||
+        context.kind === 'choosing',
     );
     assert.equal(
       html.includes('Mi espacio profesional'),
@@ -255,6 +259,149 @@ test('avatar keeps personal actions for all and exposes work destinations only f
       assert.match(html, /href="\/staff\?view=professional"/);
     assert.doesNotMatch(html, /Propietario|Administrador principal/);
   }
+});
+
+test('administrative navigation remains available during permission errors without granting editing permissions', () => {
+  const f = fixture();
+  const { workspaceAccess } = f.load(
+    'src/features/authentication/presentation/workspace-access',
+  );
+  const access = workspaceAccess(ready(selected('administrator')), {
+    userId: 'u',
+    barbershopId: 'a',
+    capacity: 'unavailable',
+    permissions: { editServices: false, manageTeam: false },
+  });
+  assert.equal(access.canOpenAdministration, true);
+  assert.equal(access.administrator, false);
+  assert.equal(access.manageTeam, false);
+  let menuState = 0;
+  const menuFixture = fixture({
+    react: { ...React, useState: () => [menuState++ === 0, () => {}] },
+  });
+  const { UserMenu } = menuFixture.load(
+    'src/features/authentication/presentation/user-menu',
+  );
+  const menu = menuFixture.render(UserMenu, { name: 'Ana', access });
+  assert.match(menu, /Administrar barbería/);
+  assert.match(menu, /href="\/barbershop-admin"/);
+  for (const member of [
+    { userId: 'u', status: 'inactive', role: 'administrator' },
+    { userId: 'foreign', status: 'active', role: 'administrator' },
+    { userId: 'u', status: 'active', role: 'barber' },
+  ])
+    assert.equal(
+      workspaceAccess(ready({ kind: 'choosing', memberships: [member] }))
+        .canOpenAdministration,
+      false,
+    );
+});
+
+test('explicitly denied administrative permissions never fall back to the create-shop form', () => {
+  const authority = {
+    userId: 'u',
+    barbershopId: 'a',
+    capacity: 'secondary',
+    permissions: { editServices: false, manageTeam: false },
+  };
+  const f = fixture({
+    'expo-router': {
+      Link: ({ children }) => React.createElement('a', null, children),
+      useRouter: () => ({ push() {}, replace() {} }),
+      useLocalSearchParams: () => ({}),
+    },
+    '../features/authentication/presentation/use-registration': {
+      useRegistration: () => ({
+        state: ready(selected('administrator')),
+        configured: true,
+        callbackError: null,
+        application: {},
+      }),
+    },
+    './use-team-authority': {
+      useTeamAuthority: () => ({
+        enabled: true,
+        phase: 'ready',
+        authority,
+        value: authority,
+      }),
+    },
+    react: { ...React, useContext: () => ({}) },
+  });
+  const { OperationRoute } = f.load('src/composition/operation-route.web');
+  const html = f.render(OperationRoute, { page: 'barbershop-admin' });
+  assert.match(html, /No tienes permisos/);
+  assert.doesNotMatch(
+    html,
+    /Crear mi barbería|Guardar configuración|Publicar barbería/,
+  );
+});
+
+test('administration entry reuses the workspace picker, filters administrative memberships and never creates a shop', async () => {
+  const selectedShops = [];
+  const context = {
+    kind: 'choosing',
+    memberships: [
+      {
+        id: 'm1',
+        userId: 'u',
+        barbershopId: 'a',
+        role: 'administrator',
+        status: 'active',
+      },
+      {
+        id: 'm2',
+        userId: 'u',
+        barbershopId: 'b',
+        role: 'barber',
+        status: 'active',
+      },
+    ],
+    barbershops: [
+      { id: 'a', name: 'Barbería administrada' },
+      { id: 'b', name: 'Solo trabajador' },
+    ],
+  };
+  const f = fixture({
+    'expo-router': {
+      Link: ({ children }) => React.createElement('a', null, children),
+      useRouter: () => ({ push() {}, replace() {} }),
+      useLocalSearchParams: () => ({}),
+    },
+    '../features/authentication/presentation/use-registration': {
+      useRegistration: () => ({
+        state: ready(context),
+        configured: true,
+        callbackError: null,
+        application: {
+          selectContext: async (id) => {
+            selectedShops.push(id);
+          },
+          refreshContext: async () => {},
+          chooseContext: async () => {},
+        },
+      }),
+    },
+    './use-team-authority': {
+      useTeamAuthority: () => ({ enabled: false, authority: undefined }),
+    },
+    react: { ...React, useContext: () => ({}) },
+  });
+  const { OperationRoute } = f.load('src/composition/operation-route.web');
+  const html = f.render(OperationRoute, { page: 'barbershop-admin' });
+  assert.match(html, /Barbería administrada/);
+  assert.doesNotMatch(
+    html,
+    /Solo trabajador|Crear mi barbería|Publicar barbería/,
+  );
+  const button = f.seen.find(
+    (n) =>
+      n.name === 'Button' &&
+      n.props.accessibilityLabel?.includes('Barbería administrada'),
+  );
+  button.props.onPress();
+  await Promise.resolve();
+  assert.deepEqual(selectedShops, ['a']);
 });
 
 test('incoming administrator invitations do not expose sending controls, including for admins', () => {

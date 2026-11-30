@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
+import { WebDateInput } from '../../../shared/ui/web-date-input';
 import type { RescheduleContentProps } from './reschedule-control';
 import { bookingTime } from './booking-format';
 import { limaDate } from './booking-calendar-dates';
@@ -7,7 +8,6 @@ import { WorkspaceIcon } from '../../../shared/ui/workspace-icon.web';
 export function ClientRescheduleForm(p: RescheduleContentProps) {
   const id = p.fieldId ?? 'client-reschedule';
   const locked = p.busy || p.uncertain;
-  const dateInput = useRef<HTMLInputElement>(null);
   return (
     <section
       className="bx-own-reschedule-form"
@@ -25,16 +25,7 @@ export function ClientRescheduleForm(p: RescheduleContentProps) {
           title="Cerrar formulario"
           aria-label="Cerrar formulario de reprogramación"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="m7 7 10 10M17 7 7 17" />
-          </svg>
+          <UiIcon name="close" />
         </button>
       </header>
       <p className="bx-own-muted">
@@ -49,31 +40,13 @@ export function ClientRescheduleForm(p: RescheduleContentProps) {
         <>
           <label htmlFor={`${id}-calendar`}>Nueva fecha</label>
           <div className="bx-own-reschedule-date">
-            <input
-              ref={dateInput}
+            <WebDateInput
               id={`${id}-calendar`}
-              type="date"
               min={limaDate()}
               value={p.date}
               disabled={locked}
               onChange={(event) => p.onDate(event.target.value)}
             />
-            <button
-              type="button"
-              disabled={locked}
-              aria-label="Abrir calendario de reprogramación"
-              onClick={() => {
-                const input = dateInput.current;
-                if (!input) return;
-                try {
-                  input.showPicker();
-                } catch {
-                  input.focus();
-                }
-              }}
-            >
-              <WorkspaceIcon name="calendar" />
-            </button>
           </div>
           <button
             type="button"

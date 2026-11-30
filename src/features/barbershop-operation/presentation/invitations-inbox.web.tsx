@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import { useState } from 'react';
 import { WorkspaceIcon } from '../../../shared/ui/workspace-icon.web';
 import { SiteIcon } from '../../../shared/ui/site-icon.web';
@@ -34,28 +35,15 @@ function Mark({
 }: {
   name: 'shield' | 'clock' | 'check' | 'refresh' | 'history' | 'info';
 }) {
-  const paths = {
-    shield: 'M12 2 3 6v6c0 5 9 10 9 10s9-5 9-10V6Zm-5 10 3 3 7-7',
-    clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 3v6l4 3',
-    check: 'm5 12 4 4L20 5',
-    refresh:
-      'M20 7a9 9 0 0 0-15-2L2 8m0-6v6h6m-4 9a9 9 0 0 0 15 2l3-3m0 6v-6h-6',
-    history: 'M3 12a9 9 0 1 1 2 6M3 4v8h8m1-6v6l4 3',
-    info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 7v7m0-10h.01',
-  };
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
+  const icons = {
+    shield: 'shield',
+    clock: 'clock',
+    check: 'check',
+    refresh: 'refresh',
+    history: 'history',
+    info: 'info',
+  } as const;
+  return <UiIcon name={icons[name]} />;
 }
 function InvitationCard({
   invitation: i,

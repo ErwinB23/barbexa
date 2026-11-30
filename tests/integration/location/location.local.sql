@@ -1,0 +1,37 @@
+begin read write;
+do $test$
+declare actor uuid;shop uuid;other_actor uuid;x jsonb;req uuid:=gen_random_uuid();
+begin
+ select o.user_id,o.barbershop_id into actor,shop from public.barbershop_memberships o join auth.users u on u.id=o.user_id where o.role='administrator' and o.status='active' and u.email like '%@example.invalid' order by o.barbershop_id limit 1;
+ select id into other_actor from auth.users where email like '%@example.invalid' and id<>actor and not exists(select 1 from public.barbershop_memberships where user_id=auth.users.id and barbershop_id=shop and status='active' and role='administrator') order by id limit 1;
+ if actor is null or other_actor is null then raise exception 'FIXTURE_REQUIRED';end if;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',actor,'role','authenticated')::text,true);
+ x:=public.get_shop_location(shop,true);
+ if x->'point'<>'null'::jsonb then raise exception 'NO_INVENTED_POINT';end if;
+ perform public.save_shop_location(shop,0,0,0,req);
+ perform public.save_shop_location(shop,0,0,0,req);
+ if public.get_shop_location(shop,true)->'point'->>'latitude'<>'0' then raise exception 'ZERO_LOST';end if;
+ begin perform public.save_shop_location(shop,91,0,1,gen_random_uuid());raise exception 'INVALID_LAT';exception when invalid_parameter_value then null;end;
+ begin perform public.save_shop_location(shop,0,181,1,gen_random_uuid());raise exception 'INVALID_LON';exception when invalid_parameter_value then null;end;
+ begin perform public.save_shop_location(shop,'NaN'::float8,0,1,gen_random_uuid());raise exception 'NAN';exception when invalid_parameter_value then null;end;
+ begin perform public.save_shop_location(shop,null,0,1,gen_random_uuid());raise exception 'PARTIAL_PAIR';exception when invalid_parameter_value then null;end;
+ begin perform public.save_shop_location(shop,2,3,0,gen_random_uuid());raise exception 'STALE';exception when sqlstate 'PT409' then null;end;
+ begin perform public.save_shop_location(shop,2,3,1,req);raise exception 'REUSE';exception when unique_violation then null;end;
+ perform public.save_shop_location(shop,-12,-77,1,gen_random_uuid());
+ perform public.save_shop_location(shop,0,0,0,req);
+ if public.get_shop_location(shop,true)->'point'->>'latitude'<>'-12' then raise exception 'REPLAY_OVERWRITE';end if;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',other_actor,'role','authenticated')::text,true);
+ begin perform public.get_shop_location(shop,true);raise exception 'CROSS_ADMIN';exception when insufficient_privilege then null;end;
+ begin perform public.save_shop_location(shop,1,2,2,gen_random_uuid());raise exception 'CROSS_WRITE';exception when insufficient_privilege then null;end;
+ if public.get_own_location_operation(req)->>'state'<>'not-found' then raise exception 'CROSS_RECEIPT';end if;
+ update public.barbershop_booking_settings set publication_state='draft' where barbershop_id=shop;
+ begin perform public.get_shop_location(shop,false);raise exception 'HIDDEN';exception when sqlstate 'PT404' then null;end;
+ update public.barbershop_booking_settings set publication_state='published' where barbershop_id=shop;
+ x:=public.get_shop_location(shop,false);
+ if x->'point'->>'longitude'<>'-77' or x ? 'actor' then raise exception 'PUBLIC_READ';end if;
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',actor,'role','authenticated')::text,true);
+ perform public.save_shop_location(shop,null,null,2,gen_random_uuid());
+ if public.get_shop_location(shop,true)->'point'<>'null'::jsonb then raise exception 'REMOVE';end if;
+ if has_table_privilege('authenticated','private.shop_locations','update') or has_function_privilege('anon','public.get_shop_location(uuid,boolean)','execute') then raise exception 'ACL';end if;
+end $test$;
+rollback;

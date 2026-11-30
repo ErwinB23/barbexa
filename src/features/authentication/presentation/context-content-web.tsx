@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import type { ContextState } from '../domain/session-state';
 import { AppButton } from '../../../shared/ui/app-button';
 import { WorkspaceIcon } from '../../../shared/ui/workspace-icon.web';
@@ -12,27 +13,13 @@ function ContextIcon({
 }: {
   name: 'shield' | 'switch' | 'refresh' | 'scissors';
 }) {
-  const paths = {
-    shield: 'M12 3 3 7v6c0 5 9 9 9 9s9-4 9-9V7Zm-5 9 3 3 6-6',
-    switch: 'M3 7h17m-5-5 5 5-5 5M21 17H4m5-5-5 5 5 5',
-    refresh:
-      'M20 8a9 9 0 0 0-15-3L2 8m0-6v6h6M4 16a9 9 0 0 0 15 3l3-3m0 6v-6h-6',
-    scissors:
-      'M7 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0m16 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 9l14 13M18 9 4 22',
-  };
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
+  const icons = {
+    shield: 'shield',
+    switch: 'switch',
+    refresh: 'refresh',
+    scissors: 'scissors',
+  } as const;
+  return <UiIcon name={icons[name]} />;
 }
 export function ContextContentWeb({
   context,
@@ -41,6 +28,8 @@ export function ContextContentWeb({
   onChoose,
   onAccount,
   onAgenda,
+  title = 'Tus barberías',
+  description = 'Selecciona dónde vas a trabajar. Tus permisos se mantienen separados en cada barbería.',
 }: {
   context: ContextState;
   onSelect: (id: string) => void;
@@ -48,16 +37,15 @@ export function ContextContentWeb({
   onChoose: () => void;
   onAccount: () => void;
   onAgenda?: () => void;
+  title?: string;
+  description?: string;
 }) {
   return (
     <div className="bx-context-page">
       <style>{contextContentStyles}</style>
       <header className="bx-context-heading">
-        <h1>Tus barberías</h1>
-        <p>
-          Selecciona dónde vas a trabajar. Tus permisos se mantienen separados
-          en cada barbería.
-        </p>
+        <h1>{title}</h1>
+        <p>{description}</p>
       </header>
       {context.kind === 'selected' ? (
         <>

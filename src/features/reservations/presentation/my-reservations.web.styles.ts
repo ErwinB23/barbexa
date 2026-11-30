@@ -40,7 +40,7 @@ export const myReservationsStyles = `
 .bx-own-reschedule-form button:disabled{opacity:.5;cursor:default}
 .bx-own-reschedule-form button:not(:disabled):hover{border-color:#a57a39;background:#f8edd9}
 .bx-own-reschedule-form label{font-size:13px;font-weight:600}
-.bx-own-reschedule-date{display:flex;align-items:center;background:#fffdfa;border:1px solid #d7c2a4;border-radius:9px;overflow:hidden}
+.bx-own-reschedule-date{width:100%;max-width:300px}
 .bx-own-reschedule-date input{flex:1;min-width:0;border:0;padding:10px 12px;background:transparent;font:500 16px Outfit,sans-serif;color:#38291c;min-height:44px}
 .bx-own-reschedule-date input:focus-visible{outline:2px solid #b68a43;outline-offset:-3px}
 .bx-own-reschedule-date input::-webkit-calendar-picker-indicator{display:none}

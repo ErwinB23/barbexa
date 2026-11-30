@@ -1,84 +1,20 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import type { ReactNode } from 'react';
 import type { BookingDetail } from '../domain/types';
 import { AppButton } from '../../../shared/ui/app-button';
-import {
-  WorkspaceIcon,
-  type WorkspaceIconName,
-} from '../../../shared/ui/workspace-icon.web';
+import type { WorkspaceIconName } from '../../../shared/ui/workspace-icon.web';
 import { confirmationStyles } from './booking-confirmation-web.styles';
 
 type ConfirmationIconName =
   WorkspaceIconName | 'clock' | 'coins' | 'scissors' | 'shield' | 'flag';
 function ConfirmationIcon({ name }: { name: ConfirmationIconName }) {
-  const paths: Record<string, string> = {
-    clock: 'M12 7v6l4 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
-    coins:
-      'M3 6c0-4 18-4 18 0s-18 4-18 0Zm0 0v6c0 4 18 4 18 0V6M3 12v6c0 4 18 4 18 0v-6',
-    scissors:
-      'M8 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0m14 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0M7 7l13 15M17 7 4 22',
-    shield: 'M12 3 3 7v6c0 5 9 9 9 9s9-4 9-9V7Zm-5 9 3 3 6-6',
-    flag: 'M4 22V3c6-4 10 5 16 0v11c-6 5-10-4-16 0',
-  };
-  return paths[name] ? (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
-    </svg>
-  ) : (
-    <WorkspaceIcon name={name as WorkspaceIconName} />
-  );
+  return <UiIcon name={name} />;
 }
-export function ConfirmationAction({
-  icon,
-  children,
-}: {
-  icon: WorkspaceIconName;
-  children: ReactNode;
-}) {
-  return (
-    <div className="bx-confirm-action">
-      <WorkspaceIcon name={icon} />
-      {children}
-      <WorkspaceIcon name="arrow" />
-    </div>
-  );
-}
-
 function Check() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <path d="m6 12 4 4 8-8" />
-    </svg>
-  );
+  return <UiIcon name="success" />;
 }
 function Scissors() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      aria-hidden="true"
-    >
-      <circle cx="5" cy="5" r="3" />
-      <circle cx="19" cy="5" r="3" />
-      <path d="m7 7 13 15M17 7 4 22" />
-    </svg>
-  );
+  return <UiIcon name="scissors" />;
 }
 function Row({
   icon,
@@ -105,14 +41,10 @@ export function BookingConfirmationWeb({
   detail: d,
   replayed = false,
   onOwn,
-  onAnother,
-  care,
 }: {
   detail: BookingDetail;
   replayed?: boolean;
   onOwn: () => void;
-  onAnother: () => void;
-  care: ReactNode;
 }) {
   const date = new Intl.DateTimeFormat('es-PE', {
     timeZone: 'America/Lima',
@@ -138,7 +70,7 @@ export function BookingConfirmationWeb({
             <span />
           </div>
           <div className="bx-confirm-own">
-            <WorkspaceIcon name="calendar" />
+            <UiIcon name="calendar" />
             <AppButton
               label="Mis reservas"
               variant="secondary"
@@ -222,13 +154,13 @@ export function BookingConfirmationWeb({
               </Row>
             </dl>
             <p className="bx-confirm-policy-note">
-              <WorkspaceIcon name="bell" />
+              <UiIcon name="bell" />
               Antelación de cancelación de esta cita: {advance} minutos.
             </p>
           </section>
           <aside
             className="bx-confirm-sidebar"
-            aria-label="Información y acciones de tu cita"
+            aria-label="Información de tu cita"
           >
             <section className="bx-confirm-card">
               <h2>
@@ -250,7 +182,7 @@ export function BookingConfirmationWeb({
               </h2>
               <div className="bx-confirm-policies">
                 <p>
-                  <WorkspaceIcon name="calendar" />
+                  <UiIcon name="calendar" />
                   <span>
                     <strong>Cancelación:</strong>{' '}
                     {advance === 0 ? (
@@ -264,7 +196,7 @@ export function BookingConfirmationWeb({
                   </span>
                 </p>
                 <p>
-                  <WorkspaceIcon name="calendar" />
+                  <UiIcon name="calendar" />
                   <span>
                     <strong>Puntualidad:</strong> te recomendamos llegar a
                     tiempo para brindarte la mejor atención.
@@ -272,46 +204,8 @@ export function BookingConfirmationWeb({
                 </p>
               </div>
             </section>
-            <section className="bx-confirm-card bx-confirm-actions">
-              <h2>
-                <WorkspaceIcon name="bolt" />
-                Acciones rápidas
-              </h2>
-              {care}
-              <ConfirmationAction icon="calendar">
-                <AppButton
-                  label="Reservar otra cita"
-                  variant="secondary"
-                  onPress={onAnother}
-                />
-              </ConfirmationAction>
-              <ConfirmationAction icon="calendar">
-                <AppButton
-                  label="Ir a mis reservas"
-                  variant="secondary"
-                  onPress={onOwn}
-                />
-              </ConfirmationAction>
-            </section>
           </aside>
         </div>
-        <ol className="bx-confirm-progress" aria-label="Estado de tu reserva">
-          <li className="is-done">
-            <Check />
-            <strong>Reserva creada</strong>
-            <span>Tu solicitud fue registrada.</span>
-          </li>
-          <li className="is-done">
-            <Check />
-            <strong>Confirmación registrada</strong>
-            <span>Detalles disponibles en Mis reservas.</span>
-          </li>
-          <li>
-            <span className="bx-confirm-pending" />
-            <strong>Atención en la barbería</strong>
-            <span>Consulta el estado de tu atención y pago.</span>
-          </li>
-        </ol>
       </div>
     </div>
   );

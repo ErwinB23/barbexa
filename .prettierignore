@@ -26,3 +26,4 @@ package-lock.json
 **/*.min.js
 supabase/.temp/
 supabase/.branches/
+supabase/functions/_shared/image-assets/infrastructure/vendor/

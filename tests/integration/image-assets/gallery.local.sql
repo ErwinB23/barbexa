@@ -1,0 +1,70 @@
+-- Isolated restored database only. Every fixture/change rolls back.
+begin read write;
+set local statement_timeout='25s';
+do $test$
+declare shop uuid;actor uuid;other uuid;prep jsonb;command jsonb;claim jsonb;saved jsonb;cfg jsonb;first uuid;second uuid;asset uuid;jobs jsonb;i integer;revision text;original jsonb;
+begin
+ select o.barbershop_id,o.owner_user_id into shop,actor from private.barbershop_ownership o join auth.users u on u.id=o.owner_user_id where u.email like '%@example.invalid' order by o.barbershop_id limit 1;
+ select p.id into other from public.profiles p join auth.users u on u.id=p.id where u.email like '%@example.invalid' and p.id<>actor and not exists(select 1 from public.barbershop_memberships m where m.user_id=p.id and m.barbershop_id=shop) order by p.id limit 1;
+ if actor is null or other is null then raise exception 'SYNTHETIC_FIXTURES_REQUIRED';end if;
+ select jsonb_build_object('qr',coalesce((select jsonb_agg(to_jsonb(x)) from private.shop_yape_qr x),'[]'),'personal',coalesce((select jsonb_agg(to_jsonb(x)) from private.personal_profile_image x),'[]'),'cover',coalesce((select jsonb_agg(to_jsonb(x)) from private.shop_main_image x),'[]')) into original;
+ cfg:=public.gallery_command(actor,jsonb_build_object('action','list-shop-gallery','barbershopId',shop,'context','administration'));
+ if cfg->>'revision'<>'0' or cfg->'images'<>'[]' then raise exception 'INITIAL_GALLERY';end if;
+ begin perform public.gallery_command(other,jsonb_build_object('action','list-shop-gallery','barbershopId',shop,'context','administration'));raise exception 'FOREIGN_ADMIN_READ';exception when insufficient_privilege then null;end;
+ for i in 1..2 loop
+  revision:=(i-1)::text;
+  prep:=public.gallery_command(actor,jsonb_build_object('action','prepare-gallery-upload','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision',revision,'declaredFile',jsonb_build_object('mime','image/png','bytes',3)));
+  begin perform public.image_command(other,jsonb_build_object('action','get-upload-state','uploadId',prep->>'uploadId'));raise exception 'FOREIGN_STAGING';exception when no_data_found then null;end;
+  command:=jsonb_build_object('action','save-gallery-photo','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision',revision,'photoChange',jsonb_build_object('kind','replace','uploadId',prep->>'uploadId'));
+  claim:=public.gallery_command(actor,command)->'claim';
+  saved:=public.gallery_publish(actor,command,jsonb_build_object('fence',claim->>'fence','inputMime','image/png','inputSha256',repeat('a',64),'outputSha256',repeat('b',64),'byteLength',100,'width',800,'height',1200))->'result';
+  if saved->>'revision'<>i::text or jsonb_array_length(saved->'images')<>i then raise exception 'ADD_NOT_PERSISTED';end if;
+  if public.gallery_command(actor,command)->'result'<>saved then raise exception 'DUPLICATED_ON_REPLAY';end if;
+ end loop;
+ first:=(saved->'images'->0->>'imageId')::uuid;second:=(saved->'images'->1->>'imageId')::uuid;
+ update public.barbershop_booking_settings set publication_state='published' where barbershop_id=shop;
+ if public.gallery_command(other,jsonb_build_object('action','list-shop-gallery','barbershopId',shop,'context','catalog'))->'images'<>saved->'images' then raise exception 'CATALOG_ORDER';end if;
+ cfg:=public.gallery_command(other,jsonb_build_object('action','read-gallery-photo','barbershopId',shop,'context','catalog','imageId',first));
+ if cfg->>'state'<>'ready' then raise exception 'CONTEXTUAL_READ';end if;
+ begin perform public.gallery_command(other,jsonb_build_object('action','read-gallery-photo','barbershopId',shop,'context','catalog','imageId',gen_random_uuid()));raise exception 'ARBITRARY_IMAGE';exception when no_data_found then null;end;
+ update public.barbershop_booking_settings set publication_state='draft' where barbershop_id=shop;
+ begin perform public.gallery_command(other,jsonb_build_object('action','read-gallery-photo','barbershopId',shop,'context','catalog','imageId',first));raise exception 'DRAFT_READ';exception when no_data_found then null;end;
+ command:=jsonb_build_object('action','update-shop-gallery','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision','2','change',jsonb_build_object('kind','reorder','imageIds',jsonb_build_array(second,first)));
+ saved:=public.gallery_command(actor,command)->'result';
+ if saved->'images'->0->>'imageId'<>second::text or saved->>'revision'<>'3' then raise exception 'REORDER_FAILED: %',saved;end if;
+ if public.gallery_command(actor,command)->'result'<>saved then raise exception 'ORDER_REPLAY';end if;
+ if public.gallery_command(actor,jsonb_build_object('action','get-gallery-operation','barbershopId',shop,'requestId',command->>'requestId'))->'result'<>saved then raise exception 'ORDER_LOST_RESPONSE';end if;
+ begin perform public.gallery_command(actor,jsonb_set(command,'{requestId}',to_jsonb(gen_random_uuid()::text)));raise exception 'STALE_REORDER';exception when unique_violation then null;end;
+ begin perform public.gallery_command(actor,jsonb_build_object('action','update-shop-gallery','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision','3','change',jsonb_build_object('kind','reorder','imageIds',jsonb_build_array(first,first))));raise exception 'DUPLICATE_ORDER';exception when invalid_parameter_value then null;end;
+ begin perform public.gallery_command(actor,jsonb_build_object('action','update-shop-gallery','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision','3','change',jsonb_build_object('kind','reorder','imageIds',jsonb_build_array(first))));raise exception 'INCOMPLETE_ORDER';exception when invalid_parameter_value then null;end;
+ select asset_id into asset from private.shop_gallery_image where id=second;
+ update private.image_cleanup_jobs set not_before=clock_timestamp()-interval '2 days' where asset_id=asset;
+ jobs:=public.image_cleanup('{"action":"claim"}');
+ if exists(select 1 from jsonb_array_elements(jobs) j where j->>'objectKey'=(select object_key from private.image_assets where id=asset)) then raise exception 'LIVE_GALLERY_GC';end if;
+ command:=jsonb_build_object('action','update-shop-gallery','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision','3','change',jsonb_build_object('kind','remove','imageId',first));
+ saved:=public.gallery_command(actor,command)->'result';
+ if saved->>'revision'<>'4' or jsonb_array_length(saved->'images')<>1 or saved->'images'->0->>'imageId'<>second::text then raise exception 'REMOVE_FAILED';end if;
+ if public.gallery_command(actor,command)->'result'<>saved then raise exception 'REMOVE_REPLAY';end if;
+ insert into public.barbershop_memberships(user_id,barbershop_id,role,status) values(other,shop,'barber','active');
+ begin perform public.gallery_command(other,jsonb_build_object('action','list-shop-gallery','barbershopId',shop,'context','administration'));raise exception 'BARBER_MANAGED_GALLERY';exception when insufficient_privilege then null;end;
+ update public.barbershop_memberships set role='administrator' where user_id=other and barbershop_id=shop;
+ prep:=public.gallery_command(other,jsonb_build_object('action','prepare-gallery-upload','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision','4','declaredFile',jsonb_build_object('mime','image/png','bytes',3)));
+ command:=jsonb_build_object('action','save-gallery-photo','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision','4','photoChange',jsonb_build_object('kind','replace','uploadId',prep->>'uploadId'));
+ claim:=public.gallery_command(other,command)->'claim';
+ update public.barbershop_memberships set status='inactive' where user_id=other and barbershop_id=shop;
+ begin perform public.gallery_publish(other,command,jsonb_build_object('fence',claim->>'fence'));raise exception 'REVOKED_PUBLISH';exception when insufficient_privilege then null;end;
+ -- End the synthetic claim before the remaining capacity checks.
+ perform public.image_fail(other,(prep->>'uploadId')::uuid,(claim->>'fence')::uuid);
+ for i in 2..12 loop
+  revision:=(i+2)::text;
+  prep:=public.gallery_command(actor,jsonb_build_object('action','prepare-gallery-upload','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision',revision,'declaredFile',jsonb_build_object('mime','image/png','bytes',3)));
+  command:=jsonb_build_object('action','save-gallery-photo','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision',revision,'photoChange',jsonb_build_object('kind','replace','uploadId',prep->>'uploadId'));
+  claim:=public.gallery_command(actor,command)->'claim';
+  perform public.gallery_publish(actor,command,jsonb_build_object('fence',claim->>'fence','inputMime','image/png','inputSha256',repeat('a',64),'outputSha256',repeat('b',64),'byteLength',100,'width',1200,'height',600));
+ end loop;
+ begin perform public.gallery_command(actor,jsonb_build_object('action','prepare-gallery-upload','barbershopId',shop,'requestId',gen_random_uuid(),'expectedRevision','15','declaredFile',jsonb_build_object('mime','image/png','bytes',3)));raise exception 'CAPACITY_BYPASSED';exception when unique_violation then if sqlerrm<>'GALLERY_LIMIT_REACHED' then raise;end if;end;
+ if has_function_privilege('authenticated','public.gallery_command(uuid,jsonb)','execute') or has_table_privilege('authenticated','private.shop_gallery_image','select') then raise exception 'PRIVATE_GALLERY_EXPOSED';end if;
+ if jsonb_build_object('qr',coalesce((select jsonb_agg(to_jsonb(x)) from private.shop_yape_qr x),'[]'),'personal',coalesce((select jsonb_agg(to_jsonb(x)) from private.personal_profile_image x),'[]'),'cover',coalesce((select jsonb_agg(to_jsonb(x)) from private.shop_main_image x),'[]'))<>original then raise exception 'EXISTING_IMAGES_CHANGED';end if;
+ raise notice '022 gallery SQL passed: ownership/context/lease/replay/CAS/order/removal/capacity/GC/revocation; old references preserved';
+end $test$;
+rollback;

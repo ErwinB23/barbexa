@@ -7,8 +7,9 @@
     "types": [],
     "module": "Preserve",
     "moduleResolution": "Bundler",
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "allowJs": true
   },
-  "include": ["supabase/functions/**/*.ts"],
+  "include": ["supabase/functions/**/*.ts", "supabase/functions/**/*.js"],
   "exclude": ["node_modules", "supabase/.temp", "supabase/.branches"]
 }

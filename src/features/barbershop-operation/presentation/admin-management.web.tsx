@@ -1,3 +1,5 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
+import { WebSelect } from '../../../shared/ui/web-select';
 import { useEffect, useRef, useState } from 'react';
 import type { AuthorityPermissions } from '../domain/team-authority';
 import type { AdminInvitation } from '../domain/admin-invitations';
@@ -6,38 +8,25 @@ import type { AdminInvitationViewProps } from './admin-invitations';
 import { adminManagementStyles } from './admin-management.web.styles';
 
 const paths = {
-  users:
-    'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0m5-4a4 4 0 0 1 0 8m4 10v-2a4 4 0 0 0-3-4',
-  mail: 'M3 5h18v14H3Zm0 1 9 7 9-7',
-  shield: 'M12 3 3 7v6c0 5 9 9 9 9s9-4 9-9V7Zm-5 9 3 3 6-6',
-  crown: 'm3 7 4 4 5-7 5 7 4-4-3 13H6ZM6 17h12',
-  add: 'M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21v-2a7 7 0 0 1 14 0v2m3-12v6m-3-3h6',
-  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',
-  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
-  more: 'M12 4v1m0 6v1m0 6v1',
-  check: 'M20 12a8 8 0 1 1-2-5m-11 5 4 4 10-11',
-  lock: 'M5 10h14v11H5Zm3 0V6a4 4 0 0 1 8 0v4m-4 5v2',
-  calendar: 'M3 5h18v16H3Zm0 5h18M8 2v6m8-6v6',
-  refresh: 'M20 8a8 8 0 0 0-14-3L3 8m0-6v6h6m-5 8a8 8 0 0 0 14 3l3-3m0 6v-6h-6',
-  close: 'm6 6 12 12M6 18 18 6',
-  chevron: 'm9 5 7 7-7 7',
-  clock: 'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0m-8-5v6l4 2',
+  users: 'users',
+  mail: 'mail',
+  shield: 'shield',
+  crown: 'crown',
+  add: 'add',
+  search: 'search',
+  eye: 'eye',
+  more: 'more',
+  check: 'success',
+  lock: 'lock',
+  calendar: 'calendar',
+  refresh: 'refresh',
+  close: 'close',
+  chevron: 'chevron',
+  clock: 'clock',
 } as const;
 type IconName = keyof typeof paths;
 export function AdminManagementIcon({ name }: { name: IconName }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={name === 'more' ? 3 : 1.7}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
+  return <UiIcon name={paths[name]} />;
 }
 function Heading(p: { icon: IconName; title: string; description: string }) {
   return (
@@ -339,7 +328,7 @@ export function AdminManagementWeb(p: {
           <label>
             <span className="bx-am-sr">Rol administrativo</span>
             <AdminManagementIcon name="users" />
-            <select
+            <WebSelect
               aria-label="Filtrar administradores por rol"
               value={role}
               onChange={(event) => setRole(event.target.value)}
@@ -347,12 +336,12 @@ export function AdminManagementWeb(p: {
               <option value="all">Todos los roles</option>
               <option value="owner">Propietario</option>
               <option value="secondary">Administrador secundario</option>
-            </select>
+            </WebSelect>
           </label>
           <label>
             <span className="bx-am-sr">Estado de membresía</span>
             <AdminManagementIcon name="check" />
-            <select
+            <WebSelect
               aria-label="Filtrar administradores por estado"
               value={status}
               onChange={(event) => setStatus(event.target.value)}
@@ -360,7 +349,7 @@ export function AdminManagementWeb(p: {
               <option value="all">Todos los estados</option>
               <option value="active">Activo</option>
               <option value="inactive">Inactivo</option>
-            </select>
+            </WebSelect>
           </label>
         </div>
         {a.busy && a.members === null ? (

@@ -25,7 +25,6 @@ const links = [
     label: 'Explorar barberías',
     icon: 'search',
   },
-  { href: '/booking', label: 'Reservar', icon: 'calendar' },
   { href: '/my-reservations', label: 'Mis reservas', icon: 'reservations' },
   { href: '/account?view=notices', label: 'Notificaciones', icon: 'bell' },
 ] as const;
@@ -62,7 +61,7 @@ export function AccountShell({
               : '/account')
       : path === href) ||
     (href === '/barbershop-admin' &&
-      ['/services', '/schedules'].includes(path)) ||
+      ['/services', '/schedules', '/gallery'].includes(path)) ||
     (href === '/staff' && !administrator && path === '/schedules')
       ? ('page' as const)
       : undefined;

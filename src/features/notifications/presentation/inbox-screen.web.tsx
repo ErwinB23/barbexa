@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import { noticeMessage } from './notice-message';
 import { NoticeDeleteConfirmation } from './notice-delete-confirmation.web';
 import { useEffect, useState } from 'react';
@@ -23,18 +24,7 @@ function category(n: Notice) {
   return 'updates';
 }
 function Scissors() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M7 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m16 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 8l14 14M18 8 4 22" />
-    </svg>
-  );
+  return <UiIcon name="scissors" />;
 }
 function Pole() {
   return (
@@ -271,17 +261,7 @@ export function InboxContent(p: {
                             disabled={p.state.busy || !p.state.canRemove}
                             onClick={() => p.onDeleteRequest?.(n.id)}
                           >
-                            <svg
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.8"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              aria-hidden="true"
-                            >
-                              <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
-                            </svg>
+                            <UiIcon name="trash" />
                           </button>
                         )}
                         {['/staff', '/my-reservations', '/agenda'].includes(
@@ -306,15 +286,7 @@ export function InboxContent(p: {
                                 : n.target === '/agenda'
                                   ? 'Abrir agenda'
                                   : 'Abrir reserva'}{' '}
-                            <svg
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.8"
-                              aria-hidden="true"
-                            >
-                              <path d="M14 3h7v7m0-7L10 14M10 3H3v18h18v-7" />
-                            </svg>
+                            <UiIcon name="external" />
                           </Link>
                         )}
                       </div>

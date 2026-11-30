@@ -195,7 +195,7 @@ test('agenda has real date/state/day/week controls, precise empty/loading states
     .props.onClick();
   assert.deepEqual(changes.at(-1), ['weekly', true]);
   nodes
-    .find((n) => n.type === 'select')
+    .find((n) => n.type?.name === 'WebSelect')
     .props.onChange({ target: { value: 'completed' } });
   assert.deepEqual(changes.at(-1), ['state', 'completed']);
   assert.doesNotMatch(

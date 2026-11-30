@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import { useId } from 'react';
 
 export function LoginIcon({
@@ -16,62 +17,7 @@ export function LoginIcon({
     | 'user';
   className?: string;
 }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {name === 'mail' && (
-        <>
-          <rect x="3" y="5" width="18" height="14" rx="2" />
-          <path d="m3 6 9 7 9-7" />
-        </>
-      )}
-      {name === 'lock' && (
-        <>
-          <rect x="5" y="10" width="14" height="11" rx="2" />
-          <path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2" />
-        </>
-      )}
-      {name === 'phone' && (
-        <path d="M7 3 4 4c-2 2 0 7 4 11s9 6 11 4l1-3-4-3-2 2a13 13 0 0 1-5-5l2-2-3-4Z" />
-      )}
-      {(name === 'eye' || name === 'eye-off') && (
-        <>
-          <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
-          <circle cx="12" cy="12" r="2.7" />
-          {name === 'eye-off' && <path d="m3 3 18 18" />}
-        </>
-      )}
-      {name === 'arrow' && <path d="M3 12h18m-7-7 7 7-7 7" />}
-      {name === 'scissors' && (
-        <>
-          <circle cx="5.5" cy="5.5" r="3" />
-          <circle cx="18.5" cy="5.5" r="3" />
-          <path d="m7.5 8 13 13M16.5 8 3.5 21M10 15l2-2" />
-        </>
-      )}
-      {name === 'calendar' && (
-        <>
-          <rect x="3" y="5" width="18" height="16" rx="2" />
-          <path d="M7 2v6m10-6v6M3 11h18M8 15h.01M16 15h.01M8 18h.01M16 18h.01" />
-        </>
-      )}
-      {name === 'user' && (
-        <>
-          <circle cx="12" cy="7" r="4" />
-          <path d="M4 22v-3a8 8 0 0 1 16 0v3Z" />
-        </>
-      )}
-    </svg>
-  );
+  return <UiIcon name={name} className={className} />;
 }
 export function GoogleMark() {
   return (

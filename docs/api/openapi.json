@@ -3,7 +3,7 @@
   "info": {
     "title": "BARBEXA — API REST",
     "version": "0.1.0",
-    "description": "Contratos reales de cuatro Edge Functions, PostgREST y RPC consumidos por BARBEXA. JWT identifica al actor; permisos contextuales, tenant, estado y concurrencia se revalidan en servidor/PostgreSQL. Ejemplos exclusivamente sintéticos. Los RPC privados y puertos internos no son endpoints para el cliente. Documentación sin ejecución por defecto; no acredita despliegue/mediciones Cloud actuales."
+    "description": "Contratos Edge, PostgREST y RPC consumidos por BARBEXA; la función image-command de019 está activada solo localmente. JWT identifica al actor; permisos contextuales, tenant, estado y concurrencia se revalidan en servidor/PostgreSQL. Ejemplos exclusivamente sintéticos. Los RPC privados y puertos internos no son endpoints para el cliente. Documentación sin ejecución por defecto; no acredita despliegue/mediciones Cloud actuales."
   },
   "servers": [
     {
@@ -27,6 +27,9 @@
     },
     {
       "name": "Edge / Reservas"
+    },
+    {
+      "name": "Edge / Imágenes"
     },
     {
       "name": "PostgREST / RPC"
@@ -2203,6 +2206,1165 @@
             }
           }
         }
+      }
+    },
+    "/rest/v1/rpc/get_shop_location": {
+      "post": {
+        "operationId": "rpc_get_shop_location",
+        "tags": [
+          "PostgREST / RPC"
+        ],
+        "summary": "Dirección vigente y coordenadas",
+        "description": "Dirección vigente y coordenadas. Gestión exige autoridad actual; lectura comercial solo barbería publicada/pausada.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_barbershop_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "p_manage": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "p_barbershop_id",
+                  "p_manage"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proyección JSON del RPC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "point": {
+                      "type": "object",
+                      "properties": {
+                        "latitude": {
+                          "type": "number",
+                          "minimum": -90,
+                          "maximum": 90
+                        },
+                        "longitude": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180
+                        }
+                      },
+                      "required": [
+                        "latitude",
+                        "longitude"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "address",
+                    "revision",
+                    "point"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error de parámetros SQL/PostgREST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso insuficiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no disponible o RPC ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          }
+        },
+        "x-api-layer": "managed-postgrest"
+      }
+    },
+    "/rest/v1/rpc/save_shop_location": {
+      "post": {
+        "operationId": "rpc_save_shop_location",
+        "tags": [
+          "PostgREST / RPC"
+        ],
+        "summary": "Guardar o retirar coordenadas conjuntas con autoridad vigente, revisión esperada y recibo",
+        "description": "Guardar o retirar coordenadas conjuntas con autoridad vigente, revisión esperada y recibo. Identidad de JWT.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_barbershop_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "p_latitude": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90,
+                    "nullable": true
+                  },
+                  "p_longitude": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180,
+                    "nullable": true
+                  },
+                  "p_expected_revision": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "p_request_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "p_barbershop_id",
+                  "p_latitude",
+                  "p_longitude",
+                  "p_expected_revision",
+                  "p_request_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proyección JSON del RPC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "revision"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error de parámetros SQL/PostgREST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso insuficiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no disponible o RPC ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "LOCATION_CHANGED o IDEMPOTENCY_CONFLICT.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          }
+        },
+        "x-api-layer": "managed-postgrest"
+      }
+    },
+    "/rest/v1/rpc/get_own_location_operation": {
+      "post": {
+        "operationId": "rpc_get_own_location_operation",
+        "tags": [
+          "PostgREST / RPC"
+        ],
+        "summary": "Recupera exclusivamente el recibo propio de ubicación",
+        "description": "Recupera exclusivamente el recibo propio de ubicación.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_request_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "p_request_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proyección JSON del RPC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "not-found"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "committed"
+                          ]
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "revision"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error de parámetros SQL/PostgREST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso insuficiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no disponible o RPC ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          }
+        },
+        "x-api-layer": "managed-postgrest"
+      }
+    },
+    "/rest/v1/rpc/get_shop_reviews": {
+      "post": {
+        "operationId": "rpc_get_shop_reviews",
+        "tags": [
+          "PostgREST / RPC"
+        ],
+        "summary": "Reseñas comerciales de barbería publicada o pausada, promedio y conteo global, 20 por página",
+        "description": "Reseñas comerciales de barbería publicada o pausada, promedio y conteo global, 20 por página. Autor anonimizado a una inicial. La propia reseña y elegibilidad dependen del JWT.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_barbershop_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "p_cursor": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "p_barbershop_id",
+                  "p_cursor"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proyección JSON del RPC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "barbershopId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "average": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 5,
+                      "nullable": true
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "rating": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5
+                          },
+                          "comment": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1000
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "author": {
+                            "type": "string"
+                          },
+                          "mine": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "rating",
+                          "comment",
+                          "updatedAt",
+                          "id",
+                          "author",
+                          "mine"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "own": {
+                      "type": "object",
+                      "properties": {
+                        "rating": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 5
+                        },
+                        "comment": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "rating",
+                        "comment",
+                        "updatedAt",
+                        "revision"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "canReview": {
+                      "type": "boolean"
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "format": "uuid",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "barbershopId",
+                    "count",
+                    "average",
+                    "items",
+                    "own",
+                    "canReview",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error de parámetros SQL/PostgREST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso insuficiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no disponible o RPC ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          }
+        },
+        "x-api-layer": "managed-postgrest"
+      }
+    },
+    "/rest/v1/rpc/save_own_shop_review": {
+      "post": {
+        "operationId": "rpc_save_own_shop_review",
+        "tags": [
+          "PostgREST / RPC"
+        ],
+        "summary": "Publica o actualiza una única reseña propia de barbería con atención completada, identidad de JWT, revisión esperada y recibo idempotente",
+        "description": "Publica o actualiza una única reseña propia de barbería con atención completada, identidad de JWT, revisión esperada y recibo idempotente.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_barbershop_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "p_rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "p_comment": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "p_expected_revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "p_request_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "p_barbershop_id",
+                  "p_rating",
+                  "p_comment",
+                  "p_expected_revision",
+                  "p_request_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proyección JSON del RPC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "revision"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error de parámetros SQL/PostgREST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso insuficiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no disponible o RPC ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "REVIEW_CHANGED o IDEMPOTENCY_CONFLICT; revisar la versión vigente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          }
+        },
+        "x-api-layer": "managed-postgrest"
+      }
+    },
+    "/rest/v1/rpc/get_own_shop_review_operation": {
+      "post": {
+        "operationId": "rpc_get_own_shop_review_operation",
+        "tags": [
+          "PostgREST / RPC"
+        ],
+        "summary": "Consulta exclusivamente el recibo propio tras una respuesta perdida",
+        "description": "Consulta exclusivamente el recibo propio tras una respuesta perdida.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_request_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "p_request_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proyección JSON del RPC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "not-found"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "committed"
+                          ]
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "revision"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error de parámetros SQL/PostgREST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso insuficiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no disponible o RPC ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          }
+        },
+        "x-api-layer": "managed-postgrest"
+      }
+    },
+    "/rest/v1/rpc/list_own_shop_favorites": {
+      "post": {
+        "operationId": "rpc_list_own_shop_favorites",
+        "tags": [
+          "PostgREST / RPC"
+        ],
+        "summary": "Favoritos propios con datos comerciales vigentes; identidad exclusivamente del JWT",
+        "description": "Favoritos propios con datos comerciales vigentes; identidad exclusivamente del JWT.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proyección JSON del RPC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": "string"
+                      },
+                      "publicContact": {
+                        "type": "string"
+                      },
+                      "publicationState": {
+                        "type": "string",
+                        "enum": [
+                          "published",
+                          "paused"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "barbershopId",
+                      "name",
+                      "address",
+                      "publicContact",
+                      "publicationState"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error de parámetros SQL/PostgREST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso insuficiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no disponible o RPC ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          }
+        },
+        "x-api-layer": "managed-postgrest"
+      }
+    },
+    "/rest/v1/rpc/set_own_shop_favorite": {
+      "post": {
+        "operationId": "rpc_set_own_shop_favorite",
+        "tags": [
+          "PostgREST / RPC"
+        ],
+        "summary": "Intención absoluta idempotente de guardar o retirar",
+        "description": "Intención absoluta idempotente de guardar o retirar. Solo permite agregar barberías publicadas.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_barbershop_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "p_saved": {
+                    "type": "boolean"
+                  },
+                  "p_request_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "p_barbershop_id",
+                  "p_saved",
+                  "p_request_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proyección JSON del RPC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "saved": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "saved"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error de parámetros SQL/PostgREST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso insuficiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no disponible o RPC ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Identificador de operación reutilizado con otra intención.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "NOT_AVAILABLE: SQL P0002 para barbería no publicada; también fallo de dependencia. El cliente distingue el código de negocio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          }
+        },
+        "x-api-layer": "managed-postgrest"
+      }
+    },
+    "/rest/v1/rpc/get_own_favorite_operation": {
+      "post": {
+        "operationId": "rpc_get_own_favorite_operation",
+        "tags": [
+          "PostgREST / RPC"
+        ],
+        "summary": "Recuperación de recibo propio tras respuesta perdida, sin repetir el cambio",
+        "description": "Recuperación de recibo propio tras respuesta perdida, sin repetir el cambio.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "p_request_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "p_request_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proyección JSON del RPC.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "not-found"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "committed"
+                          ]
+                        },
+                        "saved": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "saved"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error de parámetros SQL/PostgREST.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o inválida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso insuficiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso no disponible o RPC ausente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostgrestError"
+                }
+              }
+            }
+          }
+        },
+        "x-api-layer": "managed-postgrest"
       }
     },
     "/rest/v1/rpc/list_booking_barbershops": {
@@ -4567,6 +5729,1736 @@
         },
         "externalDocs": {
           "url": "https://supabase.com/docs/guides/auth"
+        }
+      }
+    },
+    "/functions/v1/image-command": {
+      "post": {
+        "operationId": "image_command",
+        "tags": [
+          "Edge / Imágenes"
+        ],
+        "summary": "QR contextual y fotografía personal privada (019/020, local)",
+        "description": "Activado exclusivamente en el entorno habitual local. El servidor verifica identidad y autoridad vigente, CAS e instrucciones históricas exactas. La transferencia INSERT de staging usa un descriptor generado por servidor; el cliente no puede leer ni listar Storage. La imagen se publica tras validación completa y commit SQL. Pago manual sin cambios. Mantenimiento service-role separado del contrato de usuario; nunca introducir su credencial aquí.",
+        "servers": [
+          {
+            "url": "http://127.0.0.1:54421",
+            "description": "019 local; no desplegado en Cloud."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "get-shop-profile-configuration"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "read-shop-profile-photo"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "context": {
+                        "type": "string",
+                        "enum": [
+                          "administration",
+                          "catalog"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "context"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "get-shop-profile-operation"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "prepare-shop-profile-upload"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,17})$"
+                      },
+                      "declaredFile": {
+                        "type": "object",
+                        "properties": {
+                          "mime": {
+                            "type": "string",
+                            "enum": [
+                              "image/png",
+                              "image/jpeg",
+                              "image/webp"
+                            ]
+                          },
+                          "bytes": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5242880
+                          }
+                        },
+                        "required": [
+                          "mime",
+                          "bytes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId",
+                      "expectedRevision",
+                      "declaredFile"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "save-shop-profile-photo"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,17})$"
+                      },
+                      "photoChange": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "remove"
+                                ]
+                              },
+                              "confirmed": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "confirmed"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "replace"
+                                ]
+                              },
+                              "uploadId": {
+                                "type": "string",
+                                "format": "uuid"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "uploadId"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId",
+                      "expectedRevision",
+                      "photoChange"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "list-shop-gallery"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "context": {
+                        "type": "string",
+                        "enum": [
+                          "administration",
+                          "catalog"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "context"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "read-gallery-photo"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "context": {
+                        "type": "string",
+                        "enum": [
+                          "administration",
+                          "catalog"
+                        ]
+                      },
+                      "imageId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "context",
+                      "imageId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "prepare-gallery-upload"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,17})$"
+                      },
+                      "declaredFile": {
+                        "type": "object",
+                        "properties": {
+                          "mime": {
+                            "type": "string",
+                            "enum": [
+                              "image/png",
+                              "image/jpeg",
+                              "image/webp"
+                            ]
+                          },
+                          "bytes": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5242880
+                          }
+                        },
+                        "required": [
+                          "mime",
+                          "bytes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId",
+                      "expectedRevision",
+                      "declaredFile"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "save-gallery-photo"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,17})$"
+                      },
+                      "photoChange": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "replace"
+                            ]
+                          },
+                          "uploadId": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "uploadId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId",
+                      "expectedRevision",
+                      "photoChange"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "update-shop-gallery"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,17})$"
+                      },
+                      "change": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "remove"
+                                ]
+                              },
+                              "imageId": {
+                                "type": "string",
+                                "format": "uuid"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "imageId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "reorder"
+                                ]
+                              },
+                              "imageIds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "maxItems": 12,
+                                "uniqueItems": true
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "imageIds"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId",
+                      "expectedRevision",
+                      "change"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "get-gallery-operation"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "get-shop-configuration"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "read-shop-photo"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "context": {
+                        "type": "string",
+                        "enum": [
+                          "administration",
+                          "catalog"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "context"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "get-shop-operation"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "prepare-shop-upload"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,17})$"
+                      },
+                      "declaredFile": {
+                        "type": "object",
+                        "properties": {
+                          "mime": {
+                            "type": "string",
+                            "enum": [
+                              "image/png",
+                              "image/jpeg",
+                              "image/webp"
+                            ]
+                          },
+                          "bytes": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5242880
+                          }
+                        },
+                        "required": [
+                          "mime",
+                          "bytes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId",
+                      "expectedRevision",
+                      "declaredFile"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "save-shop-photo"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,17})$"
+                      },
+                      "photoChange": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "remove"
+                                ]
+                              },
+                              "confirmed": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "confirmed"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "replace"
+                                ]
+                              },
+                              "uploadId": {
+                                "type": "string",
+                                "format": "uuid"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "uploadId"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId",
+                      "expectedRevision",
+                      "photoChange"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "get-personal-configuration"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "action"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "read-personal-photo"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "action"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "read-professional-photo"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "barberId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "barberId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "get-personal-operation"
+                        ]
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "requestId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "prepare-personal-upload"
+                        ]
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,17})$"
+                      },
+                      "declaredFile": {
+                        "type": "object",
+                        "properties": {
+                          "mime": {
+                            "type": "string",
+                            "enum": [
+                              "image/png",
+                              "image/jpeg",
+                              "image/webp"
+                            ]
+                          },
+                          "bytes": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5242880
+                          }
+                        },
+                        "required": [
+                          "mime",
+                          "bytes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "requestId",
+                      "expectedRevision",
+                      "declaredFile"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "save-personal-photo"
+                        ]
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,17})$"
+                      },
+                      "photoChange": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "replace"
+                                ]
+                              },
+                              "uploadId": {
+                                "type": "string",
+                                "format": "uuid"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "uploadId"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "remove"
+                                ]
+                              },
+                              "confirmed": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "confirmed"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "requestId",
+                      "expectedRevision",
+                      "photoChange"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "get-yape-configuration"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "prepare-upload"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,17})$"
+                      },
+                      "proposedSettings": {
+                        "type": "object",
+                        "properties": {
+                          "noShowToleranceMin": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          },
+                          "yapeInstructions": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "noShowToleranceMin",
+                          "yapeInstructions"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "declaredFile": {
+                        "type": "object",
+                        "properties": {
+                          "mime": {
+                            "type": "string",
+                            "enum": [
+                              "image/png",
+                              "image/jpeg",
+                              "image/webp"
+                            ]
+                          },
+                          "bytes": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5242880
+                          }
+                        },
+                        "required": [
+                          "mime",
+                          "bytes"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId",
+                      "expectedRevision",
+                      "proposedSettings",
+                      "declaredFile"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "save-yape-configuration"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "expectedRevision": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,17})$"
+                      },
+                      "settings": {
+                        "type": "object",
+                        "properties": {
+                          "noShowToleranceMin": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1440
+                          },
+                          "yapeInstructions": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "noShowToleranceMin",
+                          "yapeInstructions"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "qrChange": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "keep"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "remove"
+                                ]
+                              },
+                              "confirmed": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "confirmed"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "replace"
+                                ]
+                              },
+                              "uploadId": {
+                                "type": "string",
+                                "format": "uuid"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "uploadId"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId",
+                      "expectedRevision",
+                      "settings",
+                      "qrChange"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "get-upload-state"
+                        ]
+                      },
+                      "uploadId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "uploadId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "get-operation-state"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "barbershopId",
+                      "requestId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "cancel-upload"
+                        ]
+                      },
+                      "uploadId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "requestId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "uploadId",
+                      "requestId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "read-yape-qr"
+                        ]
+                      },
+                      "context": {
+                        "type": "string",
+                        "enum": [
+                          "administration"
+                        ]
+                      },
+                      "barbershopId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "context",
+                      "barbershopId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "action": {
+                        "type": "string",
+                        "enum": [
+                          "read-yape-qr"
+                        ]
+                      },
+                      "context": {
+                        "type": "string",
+                        "enum": [
+                          "reservation"
+                        ]
+                      },
+                      "reservationId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [
+                      "action",
+                      "context",
+                      "reservationId"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "examples": {
+                "read": {
+                  "summary": "Ejemplo sintético",
+                  "value": {
+                    "action": "read-yape-qr",
+                    "context": "reservation",
+                    "reservationId": "11111111-1111-4111-8111-111111111111"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Control JSON, PNG para QR o WebP privado del titular para fotografía personal. No recibe userId ni permisos del cliente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "nosniff"
+                  ]
+                }
+              },
+              "X-Image-State": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "absent",
+                    "instructions-changed",
+                    "not-payable"
+                  ]
+                }
+              },
+              "X-Image-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Actor autorizado sin QR aplicable; X-Image-State distingue absent, instructions-changed y not-payable.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "nosniff"
+                  ]
+                }
+              },
+              "X-Image-State": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "ready",
+                    "absent",
+                    "instructions-changed",
+                    "not-payable"
+                  ]
+                }
+              },
+              "X-Image-Revision": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Rechazo seguro; no declara guardado ni elimina el QR vigente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "INVALID_INPUT",
+                    "message": "INVALID_INPUT"
+                  },
+                  "requestId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Rechazo seguro; no declara guardado ni elimina el QR vigente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "UNAUTHENTICATED"
+                  },
+                  "requestId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rechazo seguro; no declara guardado ni elimina el QR vigente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "FORBIDDEN",
+                    "message": "FORBIDDEN"
+                  },
+                  "requestId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rechazo seguro; no declara guardado ni elimina el QR vigente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "NOT_AVAILABLE",
+                    "message": "NOT_AVAILABLE"
+                  },
+                  "requestId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rechazo seguro; no declara guardado ni elimina el QR vigente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "CONFLICT",
+                    "message": "CONFLICT"
+                  },
+                  "requestId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Rechazo seguro; no declara guardado ni elimina el QR vigente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeError"
+                },
+                "example": {
+                  "error": {},
+                  "requestId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Rechazo seguro; no declara guardado ni elimina el QR vigente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "PAYLOAD_TOO_LARGE",
+                    "message": "PAYLOAD_TOO_LARGE"
+                  },
+                  "requestId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Rechazo seguro; no declara guardado ni elimina el QR vigente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeError"
+                },
+                "example": {
+                  "error": {},
+                  "requestId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Rechazo seguro; no declara guardado ni elimina el QR vigente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeError"
+                },
+                "example": {
+                  "error": {},
+                  "requestId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Rechazo seguro; no declara guardado ni elimina el QR vigente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeError"
+                },
+                "example": {
+                  "error": {
+                    "code": "DEPENDENCY_UNAVAILABLE",
+                    "message": "DEPENDENCY_UNAVAILABLE"
+                  },
+                  "requestId": "11111111-1111-4111-8111-111111111111"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "options": {
+        "operationId": "options_image_command",
+        "tags": [
+          "Edge / Imágenes"
+        ],
+        "summary": "Preflight CORS del handler",
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "Preflight admitido; no concede autorización de negocio.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin no admitido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EdgeError"
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Identificador generado por el handler."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            }
+          }
         }
       }
     }

@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import type { ReactNode } from 'react';
 import {
   newestInvitations,
@@ -9,29 +10,17 @@ import type { Professional } from '../domain/types';
 import { AppButton } from '../../../shared/ui/app-button';
 import { AppTextField } from '../../../shared/ui/app-text-field';
 import { teamManagementStyles } from './team-management-web.styles';
+import { MembershipPicker } from './membership-picker.web';
 
 const paths = {
-  team: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M18 8a3 3 0 0 1 0 6m4 7v-2a4 4 0 0 0-3-4',
-  mail: 'M3 5h18v14H3Zm0 1 9 7 9-7',
-  shield: 'M12 3 3 7v6c0 5 9 9 9 9s9-4 9-9V7Zm-5 9 3 3 6-6',
-  user: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21v-2a8 8 0 0 1 16 0v2',
-  scissors:
-    'M7 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0m16 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 9l14 13M18 9 4 22',
+  team: 'users',
+  mail: 'mail',
+  shield: 'shield',
+  user: 'user',
+  scissors: 'scissors',
 } as const;
 export function TeamManagementIcon({ name }: { name: keyof typeof paths }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
+  return <UiIcon name={paths[name]} />;
 }
 const roleLabels = {
   administrator: 'Administrador',
@@ -411,42 +400,42 @@ export function TeamManagementWeb(p: TeamManagementWebProps) {
               Ser administrador no habilita atención automáticamente. Elige una
               membresía activa y crea su perfil profesional.
             </p>
-            <label className="bx-team-select-label">
-              Membresía activa
-              <select
+            <div className="bx-team-profile-fields">
+              <MembershipPicker
                 value={p.member}
                 disabled={p.disabled}
-                onChange={(e) => p.onMember(e.target.value)}
-              >
-                <option value="">Selecciona una membresía</option>
-                {members
+                onChange={p.onMember}
+                options={members
                   .filter((m) => m.status === 'active')
-                  .map((member, index) => (
-                    <option key={member.userId} value={member.userId}>
-                      {professionals.find(
+                  .map((member, index) => ({
+                    value: member.userId,
+                    label:
+                      (professionals.find(
                         (prof) => prof.userId === member.userId,
                       )?.professionalName ??
                         (member.userId === p.currentUserId
                           ? 'Mi membresía'
-                          : `Miembro ${index + 1}`)}{' '}
-                      · {roleLabels[member.role]}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <AppTextField
-              id="professional-name"
-              label="Nombre profesional público"
-              value={p.professionalName}
-              onChangeText={p.onProfessionalName}
-              disabled={p.disabled}
-              autoCapitalize="none"
-            />
-            <AppButton
-              label="Activar perfil profesional del miembro elegido"
-              disabled={p.disabled || !p.member}
-              onPress={p.onActivateMember}
-            />
+                          : `Miembro ${index + 1}`)) +
+                      ' · ' +
+                      roleLabels[member.role],
+                  }))}
+              />
+              <AppTextField
+                id="professional-name"
+                label="Nombre profesional público"
+                value={p.professionalName}
+                onChangeText={p.onProfessionalName}
+                disabled={p.disabled}
+                autoCapitalize="none"
+              />
+            </div>
+            <div className="bx-team-profile-submit">
+              <AppButton
+                label="Activar perfil profesional"
+                disabled={p.disabled || !p.member}
+                onPress={p.onActivateMember}
+              />
+            </div>
             {selectedProfile && (
               <div className="bx-team-capabilities">
                 <h3>Servicios de {selectedProfile.professionalName}</h3>

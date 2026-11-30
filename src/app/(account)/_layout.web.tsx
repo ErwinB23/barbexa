@@ -67,6 +67,8 @@ export default function AccountWebLayout() {
         />
         <Stack.Screen name="services" options={{ title: 'Servicios' }} />
         <Stack.Screen name="schedules" options={{ title: 'Horarios' }} />
+        <Stack.Screen name="gallery" options={{ title: 'Galería' }} />
+        <Stack.Screen name="location" options={{ title: 'Mapa y ubicación' }} />
       </Stack>
     </AccountShell>
   );

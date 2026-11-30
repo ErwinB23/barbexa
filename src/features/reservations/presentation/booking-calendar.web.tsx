@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import { useState } from 'react';
 import {
   calendarDays,
@@ -34,7 +35,7 @@ export function BookingCalendar({
           disabled={disabled || month <= today.slice(0, 7)}
           onClick={() => move(-1)}
         >
-          ‹
+          <UiIcon name="previous" />
         </button>
         <strong aria-live="polite">
           {new Intl.DateTimeFormat('es-PE', {
@@ -49,7 +50,7 @@ export function BookingCalendar({
           disabled={disabled || month >= last.slice(0, 7)}
           onClick={() => move(1)}
         >
-          ›
+          <UiIcon name="next" />
         </button>
       </div>
       <div className="bx-book-days">

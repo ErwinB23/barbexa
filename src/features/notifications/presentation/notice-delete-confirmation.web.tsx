@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import { useEffect, useId, useRef } from 'react';
 
 /** Local decision layer: no mutation is sent until onConfirm. */
@@ -88,27 +89,10 @@ export function NoticeDeleteConfirmation({
           disabled={busy}
           onClick={onCancel}
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
+          <UiIcon name="close" />
         </button>
         <span className="bx-notice-decision-icon" aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-          >
-            <path d={copy.icon} />
-          </svg>
+          <UiIcon name="trash" />
         </span>
         <h4 id={title}>{copy.title}</h4>
         <p id={description}>{copy.description}</p>

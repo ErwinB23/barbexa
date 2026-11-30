@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import type { ReactNode } from 'react';
 import type {
   BookingApplication,
@@ -15,19 +16,7 @@ const money = (amount: number) =>
     amount / 100,
   );
 function Scissors() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      aria-hidden="true"
-    >
-      <circle cx="5" cy="6" r="3" />
-      <circle cx="19" cy="6" r="3" />
-      <path d="m7 8 13 14M17 8 4 22" />
-    </svg>
-  );
+  return <UiIcon name="scissors" />;
 }
 function Step({
   number,
@@ -59,12 +48,18 @@ export function BookingContentWeb({
   careEnabled,
   onOwn,
   confirmed,
+  shopId,
+  professionalId,
+  onExplore,
 }: {
   state: BookingView;
   application: BookingApplication;
   careEnabled: boolean;
   onOwn: () => void;
   confirmed?: ReactNode;
+  shopId?: string;
+  professionalId?: string | null;
+  onExplore?: () => void;
 }) {
   const busy = [
       'loading-shops',
@@ -73,7 +68,13 @@ export function BookingContentWeb({
       'confirming',
     ].includes(s.phase),
     locked = busy || s.uncertain || !!s.result;
-  const offer = s.offer,
+  const offer =
+      shopId &&
+      s.offer?.barbershopId !== shopId &&
+      !s.uncertain &&
+      s.phase !== 'confirming'
+        ? null
+        : s.offer,
     selected = offer?.services.filter((v) => s.serviceIds.includes(v.id)) ?? [];
   const total = selected.reduce((a, v) => a + v.price.amountMinor, 0),
     duration = selected.reduce((a, v) => a + v.durationMin, 0);
@@ -125,7 +126,9 @@ export function BookingContentWeb({
               ? app.confirm()
               : offer
                 ? app.querySlots()
-                : app.loadShops())
+                : shopId
+                  ? app.chooseShop(shopId, professionalId ?? null)
+                  : undefined)
           }
           retryLabel={
             s.uncertain
@@ -166,49 +169,18 @@ export function BookingContentWeb({
                   </div>
                 </div>
               )}
-              <div className="bx-book-shops">
-                {s.shops.map((shop) => (
-                  <button
-                    type="button"
-                    key={shop.barbershopId}
-                    aria-pressed={offer?.barbershopId === shop.barbershopId}
-                    disabled={locked}
-                    onClick={() => void app.chooseShop(shop.barbershopId)}
-                  >
-                    {shop.name}
-                    {shop.publicationState === 'paused' && ' · Pausada'}
-                  </button>
-                ))}
-              </div>
-              {s.shopsQueried &&
-                !s.shops.length &&
-                s.phase !== 'loading-shops' && (
-                  <StatusMessage
-                    state="empty"
-                    message="No hay barberías publicadas para reservar."
-                  />
-                )}
-              {(s.hasMore || !offer) && (
-                <div className="bx-book-shop-actions">
-                  {s.hasMore && (
-                    <AppButton
-                      label="Ver más barberías"
-                      variant="ghost"
-                      disabled={locked}
-                      onPress={() =>
-                        void app.loadShops(s.shops.at(-1)?.barbershopId ?? null)
-                      }
-                    />
-                  )}
-                  {!offer && (
-                    <AppButton
-                      label="Actualizar barberías disponibles"
-                      variant="secondary"
-                      disabled={locked}
-                      onPress={() => void app.loadShops()}
-                    />
-                  )}
-                </div>
+              {!offer && !busy && (
+                <p>
+                  Selecciona una barbería desde su presentación para reservar.
+                </p>
+              )}
+              {!offer && onExplore && (
+                <AppButton
+                  label="Explorar barberías"
+                  variant="secondary"
+                  onPress={onExplore}
+                  disabled={locked}
+                />
               )}
             </Step>
             {offer && (
@@ -504,7 +476,7 @@ export function BookingContentWeb({
               <h2>¿Cómo reservar?</h2>
               <ul>
                 {[
-                  'Selecciona la barbería y los servicios que deseas.',
+                  'Selecciona los servicios que deseas en esta barbería.',
                   'Elige un profesional, la fecha y un horario disponible.',
                   'Selecciona el medio de pago y confirma tu cita.',
                 ].map((text) => (

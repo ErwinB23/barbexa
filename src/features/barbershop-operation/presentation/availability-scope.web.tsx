@@ -1,3 +1,4 @@
+import { WebSelect } from '../../../shared/ui/web-select';
 import type { Professional } from '../domain/types';
 import { ShopSettingsIcon } from './shop-settings-web';
 export function AvailabilityScopeWeb(p: {
@@ -11,7 +12,7 @@ export function AvailabilityScopeWeb(p: {
     <div className="bx-availability-scope">
       <label htmlFor="exception-target">
         ¿A quién afectará?
-        <select
+        <WebSelect
           id="exception-target"
           value={p.barber ?? ''}
           disabled={p.disabled}
@@ -23,7 +24,7 @@ export function AvailabilityScopeWeb(p: {
               {v.professionalName}
             </option>
           ))}
-        </select>
+        </WebSelect>
       </label>
       <div className="bx-availability-impact" role="status">
         <ShopSettingsIcon name={p.barber ? 'team' : 'shop'} />

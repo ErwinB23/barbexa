@@ -12,6 +12,8 @@ interface EnvironmentInput {
 // Operational release gate, set only after separately authorized deployment and
 // SQL/HTTP verification. It is not an authorization claim or a server health check.
 export const cloudBusinessRevision = '20261115230134';
+// Separate opt-in: deploy/verify images and RPCs before configuring this build value.
+export const cloudAssetsRevision = '20261130014942';
 export function assertCloudBusinessBackend(input: {
   baseUrl: string;
   publicKey: string;
@@ -115,7 +117,9 @@ export function registrationEnvironment(input: EnvironmentInput) {
   if (
     input.environment !== 'production' ||
     input.apiUrl !== 'https://vuoncrtkkkquvddunrxx.supabase.co' ||
-    !input.publicWebOrigin?.startsWith('https://')
+    input.platform !== 'web' ||
+    input.publicWebOrigin !== 'https://barbexastyle.online' ||
+    (input.webOrigin !== undefined && input.webOrigin !== input.publicWebOrigin)
   )
     throw Error('REGISTRATION_CONFIGURATION_MISSING');
   const origin = new URL(input.publicWebOrigin).origin;

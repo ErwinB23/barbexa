@@ -99,9 +99,9 @@ test('web personal intervals use named days and time selectors, preserve exact m
     saved: false,
   };
   const html = f.render(props);
-  assert.match(html, /<select[^>]*id="self-day"/);
+  assert.match(html, /<button[^>]*id="self-day"/);
   assert.match(html, /value="1" selected="">Lunes/);
-  assert.match(html, /<select[^>]*id="self-opens"/);
+  assert.match(html, /<button[^>]*id="self-opens"/);
   assert.match(html, /08:37/);
   assert.match(html, /24:00/);
   assert.doesNotMatch(html, /Día \(0 domingo a 6 sábado\)/);

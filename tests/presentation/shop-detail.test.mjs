@@ -153,5 +153,8 @@ test('detail uses the selected real catalog, honest absent data, safe contact li
   assert.match(html, /Redes sociales no registradas/);
   assert.match(html, /tel:\+51984702275/);
   assert.match(html, /Imagen ilustrativa/);
-  assert.doesNotMatch(html, /Ajeno|4\.8|126 reseñas|iframe|userId|<script/);
+  assert.doesNotMatch(
+    html.replace(/<svg\b[\s\S]*?<\/svg>/g, ''),
+    /Ajeno|4\.8|126 reseñas|iframe|userId|<script/,
+  );
 });

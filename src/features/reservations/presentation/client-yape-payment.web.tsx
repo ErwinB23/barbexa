@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
+import { useState, useContext } from 'react';
 import type { CareView } from '../domain/care';
 import { clientYapePaymentStyles } from './client-yape-payment.web.styles';
+// Injected by composition: reservations never import another feature's UI.
+import { PaymentQrSlot } from './payment-qr-slot';
 
 export function ClientYapePayment({
   view,
@@ -12,6 +15,7 @@ export function ClientYapePayment({
   report: { busy: boolean; onSubmit: (code: string) => void };
 }) {
   const [copyMessage, setCopyMessage] = useState('');
+  const renderQr = useContext(PaymentQrSlot);
   const [code, setCode] = useState('');
   const [submitted, setSubmitted] = useState(false);
   if (view.payment?.method !== 'yape') return null;
@@ -86,18 +90,16 @@ export function ClientYapePayment({
           {copyMessage}
         </div>
         <div className="bx-client-yape-qr">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden="true"
-          >
-            <path d="M3 3h6v6H3ZM15 3h6v6h-6ZM3 15h6v6H3Zm12 0h3v3h3v3h-6v-3m6-6v2m-9-2v2" />
-          </svg>
-          <span>Código QR todavía no disponible</span>
-          {pending && phone && (
-            <small>Puedes pagar usando el número de Yape.</small>
+          {renderQr && pending ? (
+            renderQr(view.reservationId)
+          ) : (
+            <>
+              <UiIcon name="qr" />
+              <span>Código QR todavía no disponible</span>
+              {pending && phone && (
+                <small>Puedes pagar usando el número de Yape.</small>
+              )}
+            </>
           )}
         </div>
         {notes && (

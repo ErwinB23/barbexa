@@ -1,5 +1,19 @@
 // Safe, non-mutating integration suites shared by the quality runners.
 export const integration = [
+  'tests/integration/production/adapters.test.mjs',
+  'tests/integration/production/build.test.mjs',
+  'tests/presentation/web-select.test.mjs',
+  'tests/presentation/shop-carousel.test.mjs',
+  'tests/integration/location/transport.test.mjs',
+  'tests/integration/location/map-runtime.test.mjs',
+  'tests/presentation/location.test.mjs',
+  'tests/integration/reviews/transport.test.mjs',
+  'tests/presentation/reviews.test.mjs',
+  'tests/integration/favorites/transport.test.mjs',
+  'tests/presentation/favorites.test.mjs',
+  'tests/presentation/shared-personal-photo.test.mjs',
+  'tests/integration/image-assets/transport.test.mjs',
+  'tests/integration/image-assets/profile-framing.test.mjs',
   ...[
     'browser-session',
     'composition',

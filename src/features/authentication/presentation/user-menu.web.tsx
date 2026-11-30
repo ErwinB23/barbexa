@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, useContext } from 'react';
+import { PersonalPhotoContext } from '../../../shared/ui/personal-photo-context';
 import { Link } from 'expo-router';
 import { WorkspaceIcon } from '../../../shared/ui/workspace-icon.web';
 import type { workspaceAccess } from './workspace-access';
@@ -46,6 +47,7 @@ export function UserMenu({
     };
   }, [open]);
   const initial = Array.from(name.trim())[0]?.toLocaleUpperCase('es') ?? 'B';
+  const photo = useContext(PersonalPhotoContext);
   return (
     <div
       className="bx-user-menu"
@@ -64,7 +66,20 @@ export function UserMenu({
         onClick={() => setOpen(!open)}
       >
         <span className="bx-avatar" aria-hidden="true">
-          {initial}
+          {photo.url ? (
+            <img
+              src={photo.url}
+              alt=""
+              style={{
+                width: '100%',
+                height: '100%',
+                borderRadius: '50%',
+                objectFit: 'cover',
+              }}
+            />
+          ) : (
+            initial
+          )}
         </span>
         <span className="bx-user-chevron">
           <WorkspaceIcon name="chevron" />
@@ -100,7 +115,7 @@ export function UserMenu({
               Mi espacio profesional
             </Link>
           )}
-          {access?.administrator && (
+          {(access?.canOpenAdministration ?? access?.administrator) && (
             <Link href="/barbershop-admin">
               <WorkspaceIcon name="shop" />
               Administrar barbería

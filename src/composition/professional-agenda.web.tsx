@@ -1,3 +1,6 @@
+import { UiIcon } from '../shared/ui/ui-icon.web';
+import { WebDateInput } from '../shared/ui/web-date-input';
+import { WebSelect } from '../shared/ui/web-select';
 import { useState } from 'react';
 import { Link } from 'expo-router';
 import type { OperationApplication } from '../features/barbershop-operation/application/operation-application';
@@ -30,30 +33,17 @@ import {
 type IconName =
   'refresh' | 'clock' | 'check' | 'cancel' | 'chart' | 'info' | 'more' | 'list';
 function AgendaIcon({ name }: { name: IconName }) {
-  const paths: Record<IconName, string> = {
-    refresh:
-      'M20 7a9 9 0 0 0-15-2L2 8m0-6v6h6m-4 9a9 9 0 0 0 15 2l3-3m0 6v-6h-6',
-    clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 3v6l4 3',
-    check: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m-5 9 3 3 7-7',
-    cancel: 'm8 8 8 8m0-8-8 8',
-    chart: 'M3 21h18M5 17v-6h3v6m3 0V6h3v11m3 0V3h3v14',
-    info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 7v7m0-10h.01',
-    more: 'M12 4h.01M12 12h.01M12 20h.01',
-    list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
-  };
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={name === 'more' ? '3.5' : '1.8'}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
+  const icons = {
+    refresh: 'refresh',
+    clock: 'clock',
+    check: 'success',
+    cancel: 'close',
+    chart: 'chart',
+    info: 'info',
+    more: 'more',
+    list: 'list',
+  } as const;
+  return <UiIcon name={icons[name]} />;
 }
 const dest = (section: string) => `/staff?view=professional&section=${section}`;
 const shortDate = (day: string) =>
@@ -247,12 +237,9 @@ export function ProfessionalAgenda({
         <div className="bx-pa-filters">
           <label htmlFor="professional-agenda-date">
             Fecha de las citas
-            <div className="bx-pa-date-picker">
-              <span>{shortDate(day)}</span>
-              <WorkspaceIcon name="calendar" />
-              <input
+            <div className="bx-pa-calendar-field">
+              <WebDateInput
                 id="professional-agenda-date"
-                type="date"
                 lang="es-PE"
                 min="0001-01-01"
                 max="9999-12-31"
@@ -270,7 +257,7 @@ export function ProfessionalAgenda({
           </label>
           <label htmlFor="professional-agenda-state">
             Estado de la reserva
-            <select
+            <WebSelect
               id="professional-agenda-state"
               value={filter}
               onChange={(e) =>
@@ -290,7 +277,7 @@ export function ProfessionalAgenda({
                   {label}
                 </option>
               ))}
-            </select>
+            </WebSelect>
           </label>
         </div>
         <div className="bx-pa-date-navigation">
@@ -300,7 +287,7 @@ export function ProfessionalAgenda({
               aria-label={weekly ? 'Semana anterior' : 'Día anterior'}
               onClick={() => move(weekly ? -7 : -1)}
             >
-              ‹
+              <UiIcon name="previous" />
             </button>
             <strong>
               <WorkspaceIcon name="calendar" />
@@ -313,7 +300,7 @@ export function ProfessionalAgenda({
               aria-label={weekly ? 'Semana siguiente' : 'Día siguiente'}
               onClick={() => move(weekly ? 7 : 1)}
             >
-              ›
+              <UiIcon name="next" />
             </button>
           </div>
           <div className="bx-pa-view-toggle" aria-label="Vista de la agenda">

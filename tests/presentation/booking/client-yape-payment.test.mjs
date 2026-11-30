@@ -39,8 +39,12 @@ function render(view, code = '') {
                 : value,
             ]),
           );
-        if (name.startsWith('.'))
-          return load(path.resolve(path.dirname(file), name + '.ts'));
+        if (name.startsWith('.')) {
+          const source = path.resolve(path.dirname(file), name);
+          return load(
+            ['.ts', '.tsx'].map((ext) => source + ext).find(fs.existsSync),
+          );
+        }
         return require(name);
       },
       module,

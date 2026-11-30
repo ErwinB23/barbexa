@@ -1,5 +1,8 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
+import { WebDateInput } from '../../../shared/ui/web-date-input';
 import {
   useCallback,
+  useContext,
   useEffect,
   useState,
   cloneElement,
@@ -35,6 +38,9 @@ import { AdminInvitationsPanel } from './admin-invitations';
 import { OwnSummaryPanel } from './own-summary';
 import { SelfSchedulePanel } from './self-schedule';
 import type { AuthorityPermissions } from '../domain/team-authority';
+import { GalleryContext } from '../../../shared/ui/gallery-context';
+import { ShopLocationContext } from '../../../shared/ui/shop-location-context';
+import { ShopPhotoContext } from '../../../shared/ui/shop-photo-context';
 import { ShopSettingsWeb, ShopSettingsIcon } from './shop-settings-web';
 import { shopSettingsStyles } from './shop-settings-web.styles';
 import type { ShopNameContentProps } from './shop-name-editor.web';
@@ -58,7 +64,13 @@ import {
 import { validateWeeklyDraft, scheduleClock } from './weekly-schedule-draft';
 import { parseServiceDraft, ServiceDraftError } from './service-draft';
 export type OperationPage =
-  'barbershop-admin' | 'staff' | 'services' | 'schedules' | 'payments-rules';
+  | 'barbershop-admin'
+  | 'staff'
+  | 'services'
+  | 'schedules'
+  | 'payments-rules'
+  | 'gallery'
+  | 'location';
 const messages: Record<string, string> = {
   INVALID_INPUT: 'Revisa los campos y los intervalos ingresados.',
   FORBIDDEN:
@@ -189,6 +201,9 @@ export function OperationScreen({
     reload: () => Promise<unknown>,
   ) => ReactNode;
 }) {
+  const gallery = useContext(GalleryContext);
+  const location = useContext(ShopLocationContext);
+  const shopPhoto = useContext(ShopPhotoContext);
   const scope = app.getScope(),
     admin =
       scope?.role === 'administrator' &&
@@ -225,6 +240,12 @@ export function OperationScreen({
       path: 'payments-rules',
       label: 'Pagos y reglas',
       visible: admin && !createOnly,
+    },
+    { path: 'gallery', label: 'Galería', visible: web && admin && !createOnly },
+    {
+      path: 'location',
+      label: 'Mapa y ubicación',
+      visible: web && admin && !createOnly,
     },
   ] as const;
   const [data, setData] = useState<ManagementData | null>(null),
@@ -415,15 +436,17 @@ export function OperationScreen({
             <div className="bx-week-tab" key={path}>
               <ShopSettingsIcon
                 name={
-                  path === 'payments-rules'
-                    ? 'layers'
-                    : path === 'barbershop-admin'
-                      ? 'shop'
-                      : path === 'staff'
-                        ? 'team'
-                        : path === 'services'
-                          ? 'scissors'
-                          : 'calendar'
+                  path === 'gallery'
+                    ? 'image'
+                    : path === 'payments-rules'
+                      ? 'layers'
+                      : path === 'barbershop-admin'
+                        ? 'shop'
+                        : path === 'staff'
+                          ? 'team'
+                          : path === 'services'
+                            ? 'scissors'
+                            : 'calendar'
                 }
               />
               <AppButton
@@ -483,9 +506,8 @@ export function OperationScreen({
                   htmlFor="exception-date"
                 >
                   Fecha del cierre o ausencia
-                  <input
+                  <WebDateInput
                     id="exception-date"
-                    type="date"
                     value={exceptionDate}
                     disabled={disabled || !(permissions?.editHours ?? true)}
                     onChange={(e) => setExceptionDate(e.target.value)}
@@ -519,17 +541,7 @@ export function OperationScreen({
                   />
                 </div>
                 <div className="bx-date-note">
-                  <svg
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    strokeLinecap="round"
-                  >
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 11v6m0-10v.5" />
-                  </svg>
+                  <UiIcon name="info" />
                   <p>
                     Se creará una excepción de un solo día en hora de Lima. El
                     horario semanal se edita en el calendario superior.
@@ -643,15 +655,17 @@ export function OperationScreen({
             <div className="bx-services-tab" key={path}>
               <ShopSettingsIcon
                 name={
-                  path === 'payments-rules'
-                    ? 'layers'
-                    : path === 'barbershop-admin'
-                      ? 'shop'
-                      : path === 'staff'
-                        ? 'team'
-                        : path === 'services'
-                          ? 'scissors'
-                          : 'calendar'
+                  path === 'gallery'
+                    ? 'image'
+                    : path === 'payments-rules'
+                      ? 'layers'
+                      : path === 'barbershop-admin'
+                        ? 'shop'
+                        : path === 'staff'
+                          ? 'team'
+                          : path === 'services'
+                            ? 'scissors'
+                            : 'calendar'
                 }
               />
               <AppButton
@@ -750,15 +764,17 @@ export function OperationScreen({
             <div className="bx-team-tab" key={path}>
               <ShopSettingsIcon
                 name={
-                  path === 'payments-rules'
-                    ? 'layers'
-                    : path === 'barbershop-admin'
-                      ? 'shop'
-                      : path === 'staff'
-                        ? 'team'
-                        : path === 'services'
-                          ? 'scissors'
-                          : 'calendar'
+                  path === 'gallery'
+                    ? 'image'
+                    : path === 'payments-rules'
+                      ? 'layers'
+                      : path === 'barbershop-admin'
+                        ? 'shop'
+                        : path === 'staff'
+                          ? 'team'
+                          : path === 'services'
+                            ? 'scissors'
+                            : 'calendar'
                 }
               />
               <AppButton
@@ -806,6 +822,9 @@ export function OperationScreen({
     const renderSettings = (nameProps?: ShopNameContentProps) => (
       <ShopSettingsWeb
         title={title}
+        photoEditor={
+          scope?.barbershopId ? shopPhoto.editor?.(scope.barbershopId) : null
+        }
         contact={contact}
         address={address}
         policies={policies}
@@ -842,15 +861,17 @@ export function OperationScreen({
             <div className="bx-shop-settings-tab" key={path}>
               <ShopSettingsIcon
                 name={
-                  path === 'payments-rules'
-                    ? 'layers'
-                    : path === 'barbershop-admin'
-                      ? 'shop'
-                      : path === 'staff'
-                        ? 'team'
-                        : path === 'services'
-                          ? 'scissors'
-                          : 'calendar'
+                  path === 'gallery'
+                    ? 'image'
+                    : path === 'payments-rules'
+                      ? 'layers'
+                      : path === 'barbershop-admin'
+                        ? 'shop'
+                        : path === 'staff'
+                          ? 'team'
+                          : path === 'services'
+                            ? 'scissors'
+                            : 'calendar'
                 }
               />
               <AppButton
@@ -887,7 +908,7 @@ export function OperationScreen({
         )
       : renderSettings();
   }
-  if (page === 'payments-rules') {
+  if (page === 'payments-rules' || page === 'gallery' || page === 'location') {
     if (!admin || createOnly)
       return (
         <StatusMessage
@@ -914,15 +935,17 @@ export function OperationScreen({
           <div className="bx-shop-settings-tab" key={path}>
             <ShopSettingsIcon
               name={
-                path === 'payments-rules'
-                  ? 'layers'
-                  : path === 'barbershop-admin'
-                    ? 'shop'
-                    : path === 'staff'
-                      ? 'team'
-                      : path === 'services'
-                        ? 'scissors'
-                        : 'calendar'
+                path === 'gallery'
+                  ? 'image'
+                  : path === 'payments-rules'
+                    ? 'layers'
+                    : path === 'barbershop-admin'
+                      ? 'shop'
+                      : path === 'staff'
+                        ? 'team'
+                        : path === 'services'
+                          ? 'scissors'
+                          : 'calendar'
               }
             />
             {button}
@@ -955,7 +978,11 @@ export function OperationScreen({
           >
             {navigation}
           </nav>
-          {paymentsAndRules}
+          {page === 'location' && scope?.barbershopId
+            ? location.editor?.(scope.barbershopId)
+            : page === 'gallery' && scope?.barbershopId
+              ? gallery.editor?.(scope.barbershopId)
+              : paymentsAndRules}
         </div>
       );
     return (

@@ -34,9 +34,23 @@ export function workspaceAccess(
   const administrator =
     selected?.role === 'administrator' &&
     (!authority || (verified && authority.permissions.editServices));
+  // Discovering a destination is not permission to execute its operations.
+  const canOpenAdministration =
+    state.kind === 'ready' &&
+    (selected
+      ? selected.userId === state.identity.userId &&
+        selected.role === 'administrator'
+      : context?.kind === 'choosing' &&
+        context.memberships.some(
+          (m) =>
+            m.userId === state.identity.userId &&
+            m.status === 'active' &&
+            m.role === 'administrator',
+        ));
   return {
     hasWorkspaces,
     administrator: !!administrator,
+    canOpenAdministration: !!canOpenAdministration,
     manageTeam: authority
       ? !!(verified && authority.permissions.manageTeam)
       : !!administrator,

@@ -92,6 +92,7 @@ function fixture(
     }).outputText;
     const resolve = (n) => {
       if (n === 'react') return { ...require(n), ...hooks };
+      if (n === 'expo-router') return { Link: () => null };
       if (n === 'react-native')
         return {
           Platform: { OS: platform },
@@ -128,7 +129,7 @@ function fixture(
         },
       },
       window: {
-        location: { origin: 'http://localhost:8081', href },
+        location: { origin: new URL(href).origin, href },
         history: { replaceState: (_a, _b, url) => calls.replaced.push(url) },
       },
     })(resolve, module, module.exports);
@@ -489,12 +490,12 @@ test('production uses already released administrative features only after backen
   const environment = {
     EXPO_PUBLIC_SUPABASE_URL: 'https://vuoncrtkkkquvddunrxx.supabase.co',
     EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_production_fixture',
-    EXPO_PUBLIC_WEB_ORIGIN: 'https://barbexa.example',
+    EXPO_PUBLIC_WEB_ORIGIN: 'https://barbexastyle.online',
     EXPO_PUBLIC_CLOUD_BACKEND_REVISION: '20261115230134',
   };
   const f = fixture(
     'web',
-    'https://barbexa.example/sign-in',
+    'https://barbexastyle.online/sign-in',
     undefined,
     environment,
     {},
@@ -507,7 +508,7 @@ test('production uses already released administrative features only after backen
   assert.equal(f.calls.config.adminInvitationDelivery, 'in-app');
   const blocked = fixture(
     'web',
-    'https://barbexa.example/sign-in',
+    'https://barbexastyle.online/sign-in',
     undefined,
     { ...environment, EXPO_PUBLIC_CLOUD_BACKEND_REVISION: undefined },
     {},

@@ -8,8 +8,9 @@ export const accountProfileStyles = `
 .bx-account-identity { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; gap:26px; padding:28px 32px; min-height:162px; border:1px solid #e5d8c5; border-radius:20px; background:linear-gradient(110deg,#fffdfa,#f6ecdd); box-shadow:0 5px 18px #56381308; }
 .bx-account-identity::before { content:''; position:absolute; z-index:-1; right:-75px; top:-190px; width:470px; height:310px; border-radius:50%; transform:rotate(28deg); background:linear-gradient(135deg,#a7804b12,#9570444d); }
 .bx-account-identity::after { content:''; position:absolute; z-index:-1; right:-140px; bottom:-235px; width:530px; height:350px; border:1px solid #aa845030; border-radius:50%; transform:rotate(28deg); box-shadow:0 -25px 0 0 #fffdfa55; }
-.bx-account-silhouette { display:grid; place-items:center; flex:none; width:92px; height:92px; border-radius:50%; background:linear-gradient(145deg,#f0dfc4,#f8eddb); color:var(--bx-action); box-shadow:inset 0 1px 0 #ffffffbd; }
-.bx-account-silhouette svg { width:48px; height:48px; stroke-width:1.35; }
+.bx-account-silhouette { position:relative;overflow:hidden;aspect-ratio:1;display:grid; place-items:center; flex:none; width:92px; height:92px; border-radius:50%; background:linear-gradient(145deg,#f0dfc4,#f8eddb); color:var(--bx-action); box-shadow:inset 0 1px 0 #ffffffbd; }
+.bx-account-silhouette>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;}
+.bx-account-silhouette svg { width:48px; height:48px; stroke-width:1.8; }
 .bx-account-details { min-width:0; border-left:1px solid #d7bd96; padding-left:26px; }
 .bx-account-details h2 { margin:0 0 10px; font-size:clamp(22px,2vw,28px); font-weight:700; letter-spacing:-.025em; overflow-wrap:anywhere; }
 .bx-account-details p { display:flex; align-items:flex-start; gap:10px; margin:8px 0 0; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }

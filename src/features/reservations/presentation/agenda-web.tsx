@@ -1,3 +1,5 @@
+import { WebDateInput } from '../../../shared/ui/web-date-input';
+import { WebSelect } from '../../../shared/ui/web-select';
 import type { CareView } from '../domain/care';
 import {
   AdminAgendaIcon as Icon,
@@ -86,8 +88,7 @@ export function AgendaWeb(p: {
               <div className="bx-agenda-query">
                 <label htmlFor="agenda-date">
                   Fecha de las citas
-                  <input
-                    type="date"
+                  <WebDateInput
                     id="agenda-date"
                     value={p.date}
                     disabled={busy}
@@ -107,7 +108,7 @@ export function AgendaWeb(p: {
               <div className="bx-agenda-filters">
                 <label htmlFor="agenda-state">
                   Estado de la reserva
-                  <select
+                  <WebSelect
                     id="agenda-state"
                     disabled={busy}
                     value={p.state.filters.state ?? 'all'}
@@ -123,12 +124,12 @@ export function AgendaWeb(p: {
                     <option value="all">Todos los estados</option>
                     <option value="confirmed">Confirmadas</option>
                     <option value="cancelled">Canceladas</option>
-                  </select>
+                  </WebSelect>
                 </label>
                 {p.administrator && (
                   <label htmlFor="agenda-professional">
                     Profesional
-                    <select
+                    <WebSelect
                       id="agenda-professional"
                       disabled={busy}
                       value={p.state.filters.barberId ?? 'all'}
@@ -145,7 +146,7 @@ export function AgendaWeb(p: {
                           {name}
                         </option>
                       ))}
-                    </select>
+                    </WebSelect>
                   </label>
                 )}
               </div>
@@ -433,7 +434,7 @@ export function CareFilterSelects(p: {
       <div className="bx-agenda-filters">
         <label htmlFor="agenda-attendance">
           Atención
-          <select
+          <WebSelect
             id="agenda-attendance"
             value={p.attendance}
             disabled={p.busy}
@@ -452,11 +453,11 @@ export function CareFilterSelects(p: {
                 {label}
               </option>
             ))}
-          </select>
+          </WebSelect>
         </label>
         <label htmlFor="agenda-payment">
           Pago
-          <select
+          <WebSelect
             id="agenda-payment"
             value={p.payment}
             disabled={p.busy}
@@ -473,7 +474,7 @@ export function CareFilterSelects(p: {
                 {label}
               </option>
             ))}
-          </select>
+          </WebSelect>
         </label>
       </div>
       <AppButton

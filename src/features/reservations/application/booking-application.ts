@@ -407,6 +407,25 @@ export function createBookingApplication(deps: {
       confirmation = task;
       return task;
     },
+    resetCompleted() {
+      // Navigation must not discard an in-flight or uncertain transaction.
+      if (!snapshot.result || snapshot.uncertain || confirmation !== null)
+        return;
+      restoreTicket++;
+      offerTicket++;
+      slotsTicket++;
+      pending = null;
+      publish({
+        ...initial(),
+        shops: snapshot.shops,
+        shopsQueried: snapshot.shopsQueried,
+        hasMore: snapshot.hasMore,
+        own: snapshot.own,
+        ownPhase: snapshot.ownPhase,
+        ownError: snapshot.ownError,
+        paymentMethod: undefined,
+      });
+    },
     startAnother() {
       restoreTicket++;
       try {

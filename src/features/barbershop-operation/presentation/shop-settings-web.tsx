@@ -1,3 +1,4 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import type { ReactNode } from 'react';
 import { AppButton } from '../../../shared/ui/app-button';
 import type {
@@ -8,42 +9,28 @@ import type { PublicationState } from '../domain/types';
 import type { ShopNameContentProps } from './shop-name-editor.web';
 import { shopSettingsStyles } from './shop-settings-web.styles';
 
-// Local outline icons follow the existing 24px, round-stroke icon system.
+// Purpose-specific names reuse the shared Lucide family.
 const iconPaths = {
-  shop: 'M3 10h18l-2-7H5ZM5 10v11h14V10M9 21v-6h6v6M8 3l-1 7m9-7 1 7',
-  clock: 'M12 8v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
-  calendar: 'M4 5h16v16H4ZM8 2v6m8-6v6M4 11h16',
-  layers: 'm12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 17l10 5 10-5',
-  coffee:
-    'M4 8h12v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4ZM16 8h3a3 3 0 0 1 0 6h-3M7 2v3m5-3v3M2 22h17',
-  cancel: 'm8 8 8 8m0-8-8 8M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
-  phone:
-    'm7 3 3 5-3 3a16 16 0 0 0 6 6l3-3 5 3c0 3-2 5-5 4A24 24 0 0 1 3 8C2 5 4 3 7 3Z',
-  pin: 'M19 9c0 6-7 12-7 12S5 15 5 9a7 7 0 1 1 14 0M14 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
-  publish: 'm3 10 18-7v18L3 14Zm5 6 2 6h4l-2-7',
-  play: 'm8 4 12 8-12 8Z',
-  pause: 'M7 4h3v16H7Zm7 0h3v16h-3Z',
-  trash: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
-  save: 'M4 3h13l4 4v14H3V3Zm3 0v6h10V3M7 21v-8h10v8',
-  refresh: 'M20 8a9 9 0 0 0-15-3L2 8m0-6v6h6M4 16a9 9 0 0 0 15 3l3-3m0 6v-6h-6',
-  team: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M18 8a3 3 0 0 1 0 6m4 7v-2a4 4 0 0 0-3-4',
-  scissors:
-    'M7 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0m16 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6 9l14 13M18 9 4 22',
+  team: 'users',
+  scissors: 'scissors',
+  image: 'image',
+  shop: 'shop',
+  clock: 'clock',
+  calendar: 'calendar',
+  layers: 'layers',
+  coffee: 'coffee',
+  cancel: 'cancel',
+  phone: 'phone',
+  pin: 'pin',
+  publish: 'publish',
+  play: 'play',
+  pause: 'pause',
+  trash: 'trash',
+  save: 'save',
+  refresh: 'refresh',
 } as const;
 export function ShopSettingsIcon({ name }: { name: keyof typeof iconPaths }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={iconPaths[name]} />
-    </svg>
-  );
+  return <UiIcon name={iconPaths[name]} />;
 }
 const rules = [
   {
@@ -151,6 +138,7 @@ export function ShopSettingsWeb({
   navigation,
   feedback,
   extras,
+  photoEditor,
   name,
   nameEditor,
   onContact,
@@ -171,6 +159,7 @@ export function ShopSettingsWeb({
   navigation: ReactNode;
   feedback: ReactNode;
   extras?: ReactNode;
+  photoEditor?: ReactNode;
   name?: ShopNameContentProps;
   nameEditor?: ReactNode;
   onContact: (v: string) => void;
@@ -300,6 +289,11 @@ export function ShopSettingsWeb({
               </label>
             </div>
           </section>
+          {photoEditor && (
+            <section className="bx-shop-settings-card bx-shop-cover-editor">
+              {photoEditor}
+            </section>
+          )}
           <section className="bx-shop-settings-card bx-shop-settings-rules">
             <CardHeading
               icon="calendar"

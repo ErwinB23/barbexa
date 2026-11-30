@@ -276,6 +276,7 @@ function ui(data, role = 'barber') {
       if (n === 'react')
         return {
           useEffect() {},
+          useContext: () => ({ url: null }),
           useRef: (value) => ({ current: value }),
           useState: () => {
             const i = hook++;

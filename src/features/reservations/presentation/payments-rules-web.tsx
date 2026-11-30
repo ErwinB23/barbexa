@@ -1,41 +1,32 @@
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { CareSettingsParts } from './care-control';
 import type { ReschedulePolicyContent } from './reschedule-control';
 import { paymentsRulesStyles } from './payments-rules-web.styles';
 
 const paths = {
-  settings:
-    'M10 3h4l1 3 3 1 3 3-2 2 1 4-3 3-3-1-2 3-4-1-1-3-3-1-1-4 3-2 1-4 3-1ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
-  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
-  user: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a8 8 0 0 1 16 0v2Z',
-  phone: 'M7 3h10v18H7ZM11 18h2',
-  upload:
-    'M7 18H6a4 4 0 0 1-1-8 7 7 0 0 1 13-2 5 5 0 0 1 0 10h-1m-5 3V11m-4 4 4-4 4 4',
-  trash: 'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7',
-  close: 'm6 6 12 12M6 18 18 6',
-  qr: 'M3 3h6v6H3ZM15 3h6v6h-6ZM3 15h6v6H3Zm12 0h3v3h3v3h-6v-3m6-6v2m-9-2v2',
-  card: 'M3 5h18v14H3ZM3 10h18M6 15h4',
-  clock: 'M12 8v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
-  calendar: 'M4 5h16v16H4ZM8 2v6m8-6v6M4 11h16',
-  shield: 'm12 3 9 4v6c0 5-9 9-9 9s-9-4-9-9V7Zm-5 9 3 3 6-6',
-  save: 'M4 3h13l4 4v14H3V3Zm3 0v6h10V3M7 21v-8h10v8',
-  coins:
-    'M20 6c0 2-4 3-8 3S4 8 4 6s4-3 8-3 8 1 8 3ZM4 6v5c0 2 4 3 8 3s8-1 8-3V6M4 11v5c0 2 4 3 8 3s8-1 8-3v-5',
+  calendar: 'calendar',
+  save: 'save',
+  settings: 'settings',
+  user: 'user',
+  upload: 'upload',
+  trash: 'trash',
+  close: 'close',
+  eye: 'eye',
+  qr: 'qr',
+  card: 'card',
+  shield: 'shield',
+  cash: 'cash',
+  phone: 'phone',
+  info: 'info',
+  check: 'check',
+  coins: 'coins',
+  history: 'history',
+  clock: 'clock',
+  database: 'database',
 } as const;
 function Icon({ name }: { name: keyof typeof paths }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
-    </svg>
-  );
+  return <UiIcon name={paths[name]} />;
 }
 function Heading({
   icon,
@@ -144,9 +135,15 @@ export function ReservationRuleWeb(
 export function PaymentsRulesWeb({
   parts,
   reservations,
+  qrEditor,
+  qrPreview,
+  onQrDiscard,
 }: {
   parts: CareSettingsParts;
   reservations: ReactNode;
+  qrEditor?: (instructions: string) => ReactNode;
+  qrPreview?: string | null;
+  onQrDiscard?: () => void;
 }) {
   const e = parts.editor;
   const [editing, setEditing] = useState(false);
@@ -240,7 +237,10 @@ export function PaymentsRulesWeb({
             <button
               type="button"
               disabled={disabled}
-              onClick={() => setEditing((v) => !v)}
+              onClick={() => {
+                if (editing) onQrDiscard?.();
+                setEditing((v) => !v);
+              }}
               aria-expanded={editing}
               aria-controls="yape-editor"
             >
@@ -342,10 +342,15 @@ export function PaymentsRulesWeb({
         {editing && e.loaded && (
           <div className="bx-yape-region">
             <YapeEditor
+              qrEditor={qrEditor}
+              savedQr={qrPreview}
               editor={e}
               validTolerance={valid}
               feedback={parts.feedback}
-              onClose={() => setEditing(false)}
+              onClose={() => {
+                onQrDiscard?.();
+                setEditing(false);
+              }}
             />
           </div>
         )}
@@ -421,11 +426,15 @@ function YapeEditor({
   validTolerance,
   feedback,
   onClose,
+  qrEditor,
+  savedQr,
 }: {
   editor: CareSettingsParts['editor'];
   validTolerance: boolean;
   feedback: ReactNode;
   onClose: () => void;
+  qrEditor?: (instructions: string) => ReactNode;
+  savedQr?: string | null;
 }) {
   const saved =
     /^Titular de Yape: ([^\n]+)\nNúmero de Yape: (9\d{8})(?:\n\n([\s\S]*))?$/.exec(
@@ -435,6 +444,7 @@ function YapeEditor({
   const [phone, setPhone] = useState(saved?.[2] ?? '');
   const [notes] = useState(saved ? (saved[3] ?? '') : editor.instructions);
   const [qr, setQr] = useState<string | null>(null);
+  const displayedQr = qrEditor ? savedQr : qr;
   const [fileError, setFileError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const number = phone.replace(/\s/g, '');
@@ -534,67 +544,73 @@ function YapeEditor({
             : 'Celular asociado a la cuenta de Yape.'}
         </p>
         <h4>Código QR de Yape</h4>
-        <div className="bx-yape-upload-row">
-          <label
-            className="bx-yape-upload"
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => {
-              event.preventDefault();
-              selectFile(event.dataTransfer.files[0]);
-            }}
-          >
-            <Icon name="upload" />
-            <strong>Sube el código QR de tu Yape</strong>
-            <small>JPG, PNG o WEBP · Máx. 5 MB</small>
-            <span>{qr ? 'Reemplazar archivo' : 'Seleccionar archivo'}</span>
-            <input
-              type="file"
-              aria-label={
-                qr ? 'Reemplazar archivo QR' : 'Seleccionar archivo QR'
-              }
-              accept="image/jpeg,image/png,image/webp"
-              disabled={disabled}
-              onChange={(event) => {
-                selectFile(event.currentTarget.files?.[0]);
-                event.currentTarget.value = '';
-              }}
-            />
-          </label>
-          {qr && (
-            <div className="bx-yape-uploaded">
-              <img
-                src={qr}
-                alt="Código QR seleccionado"
-                onError={() => {
-                  setQr(null);
-                  setFileError(
-                    'No se pudo leer la imagen. Selecciona otro archivo.',
-                  );
-                }}
-              />
-              <button
-                type="button"
-                disabled={disabled}
-                aria-label="Retirar código QR"
-                onClick={() => {
-                  setQr(null);
-                  setFileError('');
+        {qrEditor ? (
+          qrEditor(instructions)
+        ) : (
+          <>
+            <div className="bx-yape-upload-row">
+              <label
+                className="bx-yape-upload"
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  selectFile(event.dataTransfer.files[0]);
                 }}
               >
-                <Icon name="trash" />
-              </button>
+                <Icon name="upload" />
+                <strong>Sube el código QR de tu Yape</strong>
+                <small>JPG, PNG o WEBP · Máx. 5 MB</small>
+                <span>{qr ? 'Reemplazar archivo' : 'Seleccionar archivo'}</span>
+                <input
+                  type="file"
+                  aria-label={
+                    qr ? 'Reemplazar archivo QR' : 'Seleccionar archivo QR'
+                  }
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={disabled}
+                  onChange={(event) => {
+                    selectFile(event.currentTarget.files?.[0]);
+                    event.currentTarget.value = '';
+                  }}
+                />
+              </label>
+              {qr && (
+                <div className="bx-yape-uploaded">
+                  <img
+                    src={qr}
+                    alt="Código QR seleccionado"
+                    onError={() => {
+                      setQr(null);
+                      setFileError(
+                        'No se pudo leer la imagen. Selecciona otro archivo.',
+                      );
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    aria-label="Retirar código QR"
+                    onClick={() => {
+                      setQr(null);
+                      setFileError('');
+                    }}
+                  >
+                    <Icon name="trash" />
+                  </button>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-        {fileError && (
-          <p className="bx-yape-error" role="alert">
-            {fileError}
-          </p>
+            {fileError && (
+              <p className="bx-yape-error" role="alert">
+                {fileError}
+              </p>
+            )}
+            <p className="bx-pr-hint">
+              El QR solo se muestra en esta vista previa. Todavía no se puede
+              guardar.
+            </p>
+          </>
         )}
-        <p className="bx-pr-hint">
-          El QR solo se muestra en esta vista previa. Todavía no se puede
-          guardar.
-        </p>
         {instructions.length > 2000 && (
           <p className="bx-yape-error" role="alert">
             Reduce las instrucciones a un máximo de 2000 caracteres, incluido el
@@ -663,10 +679,10 @@ function YapeEditor({
                 </dd>
               </div>
             </dl>
-            {qr ? (
+            {displayedQr ? (
               <img
                 className="bx-yape-qr"
-                src={qr}
+                src={displayedQr}
                 alt="Vista previa del código QR de Yape"
               />
             ) : (
