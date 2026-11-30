@@ -2,6 +2,7 @@
 /*
 !/src/
 !/scripts/
+!/workers/
 !/tsconfig.json
 !/tsconfig.core.json
 !/tsconfig.tests.json

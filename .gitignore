@@ -56,3 +56,7 @@ ci-artifacts/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Local Cloudflare state and Worker secrets never belong in Git.
+.wrangler/
+.dev.vars*

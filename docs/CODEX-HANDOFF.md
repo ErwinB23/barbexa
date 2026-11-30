@@ -7,14 +7,62 @@ para repetir operaciones sensibles. El bloque vigente distingue cambios de códi
 
 ## 1. Proyecto y prioridades
 
-30 nov —026 P008 preparación local autorizada, sin autorización de commits/push
-hasta revisar agrupación ni de cambios reales Cloud/DNS/despliegues. Selección
-exacta en specs/026-preparacion-produccion-web/publicacion-p008.json y P008.md.
-Dos commits propuestos: implementación/pruebas/configuración019–026 y documentos.
-Tres vistas PNG auxiliaresEQ05 preservadas fuera de selección. Código/lockfile/
-SQL/pruebas idénticos por hash aP006: no repetir validaciones. SupabaseFree y
-PagesFree/dominio canónico barbexastyle.online. P008 parcial; siguiente aprobación
-de selección/commits antes de publicar solo main en repositorio producto.
+30 nov —Decisión vigente: descartar invocación HTTP Supabase Cron/pg_net/Vault
+(ACL administradas no revocables individualmente). Worker Free autorizado
+barbexa-maintenance, scheduled5min sin rutas/workers.dev/previews, HTTPS fijo,
+Workers Secrets JWTservice_role existente+secreto, timeout100s, sin reintentos,
+logs sanitizados.9pruebas Worker offline y2controles de configuración aprobados;
+dry-run Wrangler4.169.1 aprobado; contrato
+y diagrama actualizados. image-command/36migraciones sin cambios. SQL operations
+retirado con guarda; no ejecutar ni intentar corregir propietario de extensiones.
+No hay credencial Cloudflare disponible. Único procedimiento Worker/Pages:
+scripts/cloudflare-auth.ps1 (AccountWorkersScriptsEdit,PagesEdit,SettingsRead,
+cuenta específica;DPAPI fueraGit). P008 NOcerrada: desplegar tras CI, cargar Secrets
+antes de cron, observar evento real y métricas/integridad. P009 Pages Free sin
+despliegue/DNSautorizado en este bloque. JWTservice_role conserva riesgo amplio
+fuera del endpoint si se filtra; no sustituir por PAT/clave moderna ni generar JWT.
+Autorizado commit independiente/pushmain/verificarCI solo del cambio scheduler.
+Los párrafos siguientes preservan antecedentes de P008, no la decisión actual.
+
+30 nov —026 P008 Git publicado:57bf08e/27386e9,334archivos exactos;main remoto
+27386e93c75a20fa270aaa001dc7a550f48732ce,CI46482023651 success6m56s/quality-evidence.
+Responsable autorizó backend Cloud (diezSQL,Edge,Auth/CORS y limpieza), no P009
+ni nuevas publicaciones Git. Token temporal DPAPI recibido y usado. DiezSQL
+aplicadas/36Cloud,integridad idéntica al ensayo salvo propietario bootstrap esperado.
+image-command desplegada(bundleDocker5MB;use-api413 conservado);WASM realJPEG→WebP,
+persistencia/lectura/idempotencia/aislamiento acreditados. AuthSiteURLdominio canónico,
+redirects existentes preservados y callback/reset-password productivos añadidos;
+CORS exacto dominio/local,Google/SMTP sin cambios. Dos usuarios y dos archivos
+sintéticos nuevos creados solo para validar; luego retiro por caso de uso y limpieza
+exclusiva terminada.65tablas originales idénticas,3usuarios/8reservas/0objetos.
+Correctivo autorizado146ec3171bbb383b4787475af15d31ceeb9c0444 publicado enmain;
+CI46501519047 success9m02s antes de desplegarimage-command corregida. JWT explícito
+BARBEXA_IMAGE_MAINTENANCE_JWT existente ya habilitado/no vencido, sin generar claves.
+Clave modernaRPC/Storage conservada,verify_jwt activo.7focalizadas/selectorconfig100%
+líneas/funciones/ramas;CloudrechazaJWT/secreto/origen/comandoincorrectos yusuario
+normalreal. Dos mantenimientos concurrentes completan0+3sin fallos;repetición0.
+Imagen activa conservada byteabyte,obsoleta retirada.1usuario/2uploads sintéticos
+de este turno retirados;67huellas de datos originales sin cambios.
+P008 parcial: bloqueo restante es propietario de extensiones. pg_net0.20.4 crea
+colas con PUBLIClectura/escritura;REVOKE como postgres no logra retirarlas,
+supabase_admin es propietario y postgres no puede SETROLE. REVOKEglobalfunciones
+Vault además falla encrypto interno;create_secret funciona antes de ese REVOKE.
+Toda activación y ensayos revertidos,sin Cron/pg_net instalados,Vault0entradas.
+No persistir JWTen cola insegura. Requiere procedimiento soportado de propietario
+para restringir net y limitar REVOKEVault a contratos delegados antes de activar.
+No pedir PATmás amplio suponiendo que concede privilegios PostgreSQL. No P009aún.
+Ver specs/026-preparacion-produccion-web/P008-CLOUD.md e informe privado
+.artifacts/026-production/p008-backend-result.json. No frontend/DNS/Gitnuevo.
+Token temporal de escritura ya puede revocarse:correctivo/despliegue/configuración
+finalizaron. Bloqueo restante es de rolesBD, no PAT. No revocar JWTservicio ni secreto
+runtime como si fueran elPAT. JWTlegacyrevocaciónglobal implica deshabilitar/rotar
+clavesheredadas;retirarconfigJWT+rotarsecreto solo detiene acceso a mantenimiento.
+CredencialesprivadasDPAPI separadas,sin valores enrepo. Pruebas/evidencia privada:
+.artifacts/026-production/maintenance-correction-result.json y logs saneados.
+Ocho alertas npm son minimatch+dependientes de herramientas, no ocho CVE distintos;
+sin ruta explotable observada en runtimeWeb/Edge, mantener deuda de herramientas.
+Informe privado p008-backend-preflight.md conserva antecedente de permisos.
+Tres vistas PNG excluidas preservadas. No repetir migraciones/validaciones yaaprobadas.
 
 30 nov —026 P007 completada. Credencial existente DPAPI, sin ampliar token.
 Conexión Docker directa sin rutaIPv6; Session pooler5432 con CA Supabase y TLS

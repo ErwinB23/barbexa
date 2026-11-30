@@ -1,5 +1,11 @@
 # 026 — Procedimiento seguro
 
+**Decisión vigente30/11:** limpieza mediante [Worker Free](../../workers/barbexa-maintenance/README.md),
+no Cron/pg_net/Vault de Supabase. No ejecutar `supabase/operations/026-image-cleanup.sql`:
+retirado con guarda. Acceso único Worker/Pages: `scripts/cloudflare-auth.ps1`.
+Activar trigger solo tras Secrets y CI; cerrar P008 únicamente con evento cron real.
+Las referencias a extensiones siguientes conservan el plan inicial, ya sustituido.
+
 Estos pasos mutantes no se ejecutaron en fase 1 y necesitan autorización posterior.
 
 1. Fijar candidato y hashes. Cotejar Cloud mediante API de solo lectura, exigir destino y columnas reales. Preservar las dos notas descriptivas del historial; no usar migration repair.

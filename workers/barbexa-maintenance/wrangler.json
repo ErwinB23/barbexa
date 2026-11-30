@@ -1,0 +1,10 @@
+{
+  "name": "barbexa-maintenance",
+  "main": "index.mjs",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
+}

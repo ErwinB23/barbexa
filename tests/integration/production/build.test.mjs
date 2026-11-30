@@ -29,16 +29,16 @@ test('release build accepts only explicit public configuration and verified capa
   ])
     assert.throws(() => validateProductionConfig({ ...input, ...patch }));
 });
-test('scheduled cleanup template has no embedded credentials and is outside migrations', () => {
+test('superseded Supabase scheduler cannot activate extensions or enqueue secrets', () => {
   const sql = fs.readFileSync(
     'supabase/operations/026-image-cleanup.sql',
     'utf8',
   );
-  assert.match(sql, /production_change_authorized/);
-  assert.match(sql, /vault\.decrypted_secrets/);
-  assert.match(sql, /scheduled-cleanup/);
-  assert.match(sql, /X-Image-Maintenance-Secret/);
-  assert.match(sql, /\*\/5 \* \* \* \*/);
-  assert.match(sql, /100000/);
+  assert.match(sql, /MAINTENANCE_MOVED_TO_CLOUDFLARE_WORKERS/);
+  assert.match(sql, /raise exception/i);
+  assert.doesNotMatch(
+    sql,
+    /create extension|cron\.schedule|net\.http_post|vault\.decrypted_secrets/i,
+  );
   assert.doesNotMatch(sql, /\bsbp_|\bsb_secret_|\beyJ[A-Za-z0-9_-]{20,}/);
 });

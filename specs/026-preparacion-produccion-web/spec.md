@@ -1,6 +1,6 @@
 # 026 — Preparación y despliegue de BARBEXA Web
 
-30/11/2026, Lima. Estado inicial: especificado y planificado; implementación/publicación no autorizadas en fase1. Estado vigente: P001–P007 completadas, preparación local de P008 autorizada; commits/push pendientes de revisar la agrupación. Rama real: main, sin crear otra rama.
+30/11/2026, Lima. Estado inicial: especificado y planificado; implementación/publicación no autorizadas en fase1. Estado vigente: P001–P007 completas, backend P008 publicado y corregido146ec31/CI aprobada; programación real pendiente. Autorizado sustituir invocación HTTP mediante Supabase Cron/pg_net/Vault por Worker Free independiente; código/publicación permitidos, acceso Cloudflare por configurar. Rama real: main.
 
 ## Alcance y escenarios
 
@@ -17,6 +17,7 @@
 - FR-005 Conservar datos Cloud. No importar fixtures, cuentas, sesiones ni archivos locales automáticamente. Respaldar BD y objetos por separado; ensayar restauración y migraciones antes de intervenir.
 - FR-006 Configurar producción HTTPS, callbacks/recovery exactos, CORS y capacidades verificadas; conservar Google, Resend, MapLibre/OpenFreeMap y caché existentes.
 - FR-007 Ejecutar limpieza limitada y autenticada fuera del frontend; usuario normal no puede invocarla ni elegir rutas arbitrarias. Preservar objetos referenciados, leases, reintentos y tombstones.
+  Implementación operativa aprobada: Worker Free scheduled cada5min, credenciales en Workers Secrets, sin rutas HTTP públicas; no activar Cron/pg_net/Vault en Supabase. Reintentos propios de cola019 conservados; el invocador no reintenta ni oculta fallos.
 - FR-008 CI comprueba el candidato completo; CD posterior requiere controles de publicación y secretos solo de servidor. Nunca incluir credenciales de gestión en EXPO_PUBLIC_*.
 - FR-009 Mantener repositorios independientes. Publicar código, migraciones, pruebas, licencias y evidencia sanitizada, nunca backups, tokens, sesiones ni datos Cloud.
 - FR-010 Reutilizar k6 hasta 1.000 VU y mezcla 25/50/100. No ejecutar nueva carga ni afirmar rendimiento equivalente en Cloud. EQ-05 conserva su límite de una hora local; sin inventar aceptación docente.

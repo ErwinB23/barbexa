@@ -1,9 +1,27 @@
 # Estado de desarrollo — App Barbería
 
-30 nov —026 P008 preparación local lista: selección exacta y dos commits propuestos,
-sin staging/commits/push ni cambios Cloud/DNS/despliegue. Código coincidente con
-P006; pruebas previas siguen vigentes. P008 parcial; propuesta en specs/026-
-preparacion-produccion-web/P008.md y publicacion-p008.json.
+30 nov —026: sustitución autorizada del scheduler por Cloudflare Worker Free
+`barbexa-maintenance`, sin rutas públicas, Secrets, timeout100s y cron5min.
+Pruebas focalizadas offline y bundle Wrangler aprobados; image-command no cambia.
+SQL operativo Supabase retirado con guarda;36migraciones/datos no intervenidos.
+P008 sigue abierta: falta acceso Cloudflare y ejecución programada real segura.
+Procedimiento único Worker/Pages en workers/barbexa-maintenance/README.md.
+P009 mantiene Pages Free; sin DNS ni frontend desplegado. Antecedentes debajo.
+
+30 nov —026 correctivo146ec31/CI46501519047 aprobado y desplegado. Mantenimiento
+autenticado probado con datos propios:rechazos,concurrencia,leases,idempotencia y
+protección de referencia activa aprobados.67huellas originales intactas. Bloqueo
+restante:Cron/pg_net no activados porquepostgres no puede retirar accesoPUBLIC
+a cola administrada porsupabase_admin;activación revertida/Vault0entradas.
+P008 permanece parcial. Token temporal ya puede revocarse. Ver P008-CLOUD.md.
+
+30 nov —026 P008 Git publicado57bf08e/27386e9,CI46482023651 aprobada. BackendCloud
+actualizado36migraciones,image-command/WASM real aprobados,buckets privados,
+Auth/CORS dominio canónico/local preservados. Datos originales intactos tras retirar
+los2usuarios/2archivos sintéticos. P008 parcial:mantenimiento403 por clave moderna
+runtime vsJWTesperado. Cron/pg_net/Vault no activados. Requiere ajusteinfra explícito
+del candidato antes de programar limpieza; sin frontend/DNS/commits/push nuevos.
+Detalle:specs/026-preparacion-produccion-web/P008-CLOUD.md.
 
 30 nov —026 P007 completada: bloqueo TLS/IPv6 resuelto sin modificar Cloud.
 Respaldo lógico privado67tablas/839604bytes y configuraciónDPAPI; restauración
