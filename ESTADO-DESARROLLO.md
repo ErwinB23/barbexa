@@ -1,5 +1,30 @@
 # Estado de desarrollo — App Barbería
 
+**Vigente — 028 aprobada y publicación autorizada; limpieza CANCELADA (01/12/2026).**
+Conservar TODOS los datos actuales: cuentas, perfiles, invitaciones, sesiones,
+registros y Storage, incluidos docente y cuenta personal. No invalidar enlaces,
+reenviar a docente ni ejecutar scripts de limpieza/ensayo que borren datos, incluso
+si antecedentes o tareas inferiores lo proponen. Las correcciones locales mantienen
+registro actual, correo obligatorio, PKCE/RLS, datos automáticos de perfil y
+confirmación estable. Autorizados commits/push de producto y documentación académica,
+CI/CD existente y SOLO nombre/asunto/plantilla de confirmación, conservando dirección
+y credenciales SMTP. Nada de migraciones, Worker, DNS, nueva infraestructura o
+informe final. Evidencia local existente vigente; cierre público/CI/SHA en
+https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-028.md.
+Los estados inferiores «pendiente/no publicar/limpieza posterior» son antecedentes
+superados. Nunca eliminarlos para ocultar el cambio de decisión.
+
+**Estado vigente — 028 local para aceptación, 01/12/2026.** 027 cerrada/publicada:
+producto b85c82d, CI/build/CD46582546190 y académico2444e82. 028 recupera datos
+personales verificados tras el correo, mantiene PKCE/confirmación y estabiliza la
+pantalla pendiente al reanudar. Web sin segundo formulario; fallback login seguro
+en otro navegador. Plantilla española BARBEXA preparada, no aplicada a SMTP/Cloud.
+Cuenta docente revisada sin escrituras: pendiente y sin dependencias de negocio
+por FK; no se confirmó, consumió enlace, reenviaron correos ni eliminó nada.
+Resultados/pruebas/límites/aceptación: [028](specs/028-registro-confirmacion-web/resultados.md).
+Publicación, recorrido real controlado y limpieza autorizada quedan pendientes.
+Sin migraciones, cambios Cloud/operativos, commits/push, Android ni informe final.
+
 **Actualización vigente 01/12/2026 — 027 aceptada y publicación autorizada.**
 El responsable confirmó su recorrido visual/funcional local; W10 aprobada. W06
 cierra optimización/investigación con límites: CLS de favoritos no reproducido,

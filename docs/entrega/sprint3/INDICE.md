@@ -1,6 +1,6 @@
 # Sprint 3 — índice de entrega
 
-**BARBEXA reabierta y datos de prueba eliminados.** Aceptación M01–M16 confirmada, limpieza e integridad verificadas y configuración original restaurada. [Informe P010](CIERRE-P010.md).
+**Antecedente P010: BARBEXA reabierta y datos de prueba eliminados en aquel corte.** Aceptación M01–M16 confirmada, limpieza e integridad verificadas y configuración original restaurada. [Informe P010](CIERRE-P010.md).
 
 P010/026 tienen cierre y publicación documental autorizados. Dashboard y observabilidad confirmados por el responsable; los límites de comprobación se conservan. Temporales revocados y copias retiradas. Las mejoras Web 027 tienen aceptación visual/funcional local y publicación autorizada; [resultados y límites](../../../specs/027-responsive-ux-rendimiento-web/resultados.md).
 Aplicación: https://barbexastyle.online.
@@ -62,3 +62,12 @@ nuevas funcionalidades, Android, cambios de seguridad indiscriminados ni costes.
 
 Los antecedentes 026, métricas RUM iniciales y campañas de laboratorio se conservan
 como evidencia fechada. 027 no repite k6 ni modifica las 36 migraciones o el Worker.
+
+## Continuidad 028 — confirmación segura
+
+[Resultados](../../../specs/028-registro-confirmacion-web/resultados.md) · [Autorización y cancelación de limpieza](../../../specs/028-registro-confirmacion-web/aceptacion.md) · [Publicación, SHA y CI/CD](https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-028.md).
+
+No ejecutar limpieza global/selectiva ni invalidar enlaces: conservar TODOS los
+datos actuales, incluida la cuenta docente y personal. P010 permanece histórico.
+Registro/negocio/infraestructura conservados; solo corrección de confirmación y
+plantilla española. No informe final.

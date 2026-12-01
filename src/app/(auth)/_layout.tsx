@@ -4,6 +4,7 @@ import { authenticationStackOptions } from '@/features/authentication/presentati
 import { signInHeaderOptions } from '@/features/authentication/presentation/sign-in-screen';
 import { signUpHeaderOptions } from '@/features/authentication/presentation/sign-up-screen';
 import { recoveryHeaderOptions } from '@/features/authentication/presentation/password-recovery-forms';
+import { confirmationHeaderOptions } from '@/features/authentication/presentation/confirm-email-screen';
 export default function RegistrationLayout() {
   const { state, callbackError } = useRegistration();
   if (state.kind === 'ready' && !callbackError)
@@ -24,7 +25,7 @@ export default function RegistrationLayout() {
       />
       <Stack.Screen
         name="confirm-email"
-        options={{ title: 'Confirmar correo' }}
+        options={{ title: 'Confirmar correo', ...confirmationHeaderOptions }}
       />
     </Stack>
   );

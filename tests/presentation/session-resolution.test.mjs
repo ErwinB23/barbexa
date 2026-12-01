@@ -146,3 +146,72 @@ test('Web pageshow/focus and Android AppState revalidate outside SDK callbacks a
   detach();
   assert.equal(removed, 1);
 });
+
+test('Web focus, tab visibility and page lifecycle retain one pending confirmation while still revalidating', async () => {
+  const f = fixture();
+  const { connectSessionLifecycle } = f.load(
+    path.resolve('src/features/authentication/presentation/use-auth.ts'),
+  );
+  const { createSessionCoordinator } = f.load(
+    path.resolve(
+      'src/features/authentication/application/session-coordinator.ts',
+    ),
+  );
+  let validations = 0;
+  const refresh = [];
+  const source = createSessionCoordinator({
+    auth: {
+      register: async () => ({ kind: 'confirmation-required' }),
+      subscribe: () => () => {},
+      completeCallback: async () => ({ kind: 'signed-out' }),
+      restoreAndVerify: async () => {
+        validations++;
+        return { kind: 'confirmation-required' };
+      },
+      invalidateSession() {},
+      setRefreshActive: (enabled) => refresh.push(enabled),
+    },
+    profiles: {
+      getOwnProfile: async () => null,
+      ensureOwnProfile: async () => {
+        throw Error('No identity, no profile write');
+      },
+    },
+  });
+  await source.register({
+    displayName: 'Synthetic',
+    phone: null,
+    email: 'local@example.invalid',
+    password: 'not-a-real-password',
+  });
+  const snapshot = source.getSnapshot(),
+    seen = [];
+  source.subscribe(() => seen.push(source.getSnapshot().kind));
+  const web = new EventTarget(),
+    doc = new EventTarget();
+  doc.visibilityState = 'visible';
+  const detach = connectSessionLifecycle(source, 'web', { web, document: doc });
+  const settle = async () => {
+    for (let i = 0; i < 8; i++) await Promise.resolve();
+  };
+  await settle();
+  for (let i = 0; i < 3; i++) {
+    doc.visibilityState = 'hidden';
+    doc.dispatchEvent(new Event('visibilitychange'));
+    web.dispatchEvent(new Event('focus'));
+    await settle();
+    doc.visibilityState = 'visible';
+    doc.dispatchEvent(new Event('visibilitychange'));
+    web.dispatchEvent(new Event('focus'));
+    await settle();
+    web.dispatchEvent(new Event('pagehide'));
+    web.dispatchEvent(new Event('pageshow'));
+    await settle();
+    assert.equal(source.getSnapshot(), snapshot);
+  }
+  assert.deepEqual(seen, []);
+  assert(validations >= 4);
+  assert(refresh.includes(false) && refresh.includes(true));
+  detach();
+  source.dispose();
+});

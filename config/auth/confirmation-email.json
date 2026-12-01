@@ -1,0 +1,9 @@
+{
+  "smtp_sender_name": "BARBEXA",
+  "smtp_admin_email": "no-reply@auth.barbexastyle.online",
+  "mailer_subjects_confirmation": "Confirma tu cuenta de BARBEXA",
+  "mailer_templates_confirmation_content_path": "supabase/templates/confirmation.html",
+  "mailer_autoconfirm": false,
+  "status": "prepared_local_only_not_applied_to_cloud",
+  "preserve": ["SMTP host, port, user and password", "recovery and invitation templates", "Google OAuth", "Site URL and redirect allowlist", "PKCE"]
+}

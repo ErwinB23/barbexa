@@ -40,6 +40,7 @@ export interface RegistrationInput {
 }
 export type AuthResolution =
   | { readonly kind: 'signed-out' }
+  | { readonly kind: 'confirmation-required' }
   | { readonly kind: 'authenticated'; readonly identity: Identity }
   | { readonly kind: 'recovery' };
 export type AuthEvent =

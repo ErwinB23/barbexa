@@ -29,6 +29,67 @@ const input = {
   displayName: 'Prueba técnica',
   phone: null,
 };
+
+test('confirmed email callback recovers personal signup details from verified getUser only', async () => {
+  const f = fixture();
+  const original = f.controls.user;
+  f.controls.user = async () => {
+    const result = await original();
+    result.data.user.user_metadata = {
+      display_name: '  Nombre del registro  ',
+      phone: '999111222',
+      role: 'administrator',
+      barbershop_id: 'untrusted',
+    };
+    return result;
+  };
+  try {
+    const result = await f.adapter.completeCallback({
+      code: 'signup-test-code',
+      purpose: 'confirmation',
+    });
+    assert.equal(result.kind, 'authenticated');
+    assert.equal(result.identity.suggestedDisplayName, 'Nombre del registro');
+    assert.equal(result.identity.suggestedPhone, '999111222');
+    assert.equal(result.identity.role, undefined);
+    assert.equal(result.identity.barbershop_id, undefined);
+  } finally {
+    f.adapter.dispose();
+  }
+});
+
+test('invalid personal metadata is ignored and an unconfirmed email never bootstraps a profile', async () => {
+  const f = fixture();
+  const original = f.controls.user;
+  f.controls.user = async () => {
+    const r = await original();
+    r.data.user.user_metadata = { display_name: '', phone: { role: 'owner' } };
+    return r;
+  };
+  try {
+    const result = await f.adapter.completeCallback({
+      code: 'malformed-display',
+      purpose: 'confirmation',
+    });
+    assert.equal(result.identity.suggestedDisplayName, undefined);
+    assert.equal(result.identity.suggestedPhone, undefined);
+    f.controls.user = async () => {
+      const r = await original();
+      r.data.user.email_confirmed_at = null;
+      r.data.user.user_metadata = { display_name: 'Not confirmed' };
+      return r;
+    };
+    await assert.rejects(() =>
+      f.adapter.completeCallback({
+        code: 'unconfirmed',
+        purpose: 'confirmation',
+      }),
+    );
+    assert.equal(await f.adapter.getAccessToken(), null);
+  } finally {
+    f.adapter.dispose();
+  }
+});
 function fixture() {
   const calls = { signUp: 0, exchange: 0, getUser: 0 };
   const controls = {

@@ -7,6 +7,7 @@ export interface Identity {
   readonly isAnonymous: false;
   // Optional display data, never a source of permissions or membership.
   readonly suggestedDisplayName?: string;
+  readonly suggestedPhone?: string | null;
 }
 
 // Valida forma; solo el adaptador Auth puede acreditar su procedencia verificada.
@@ -32,6 +33,10 @@ export function verifiedIdentity(input: unknown): Identity {
     ...(typeof value.suggestedDisplayName === 'string' &&
     value.suggestedDisplayName.trim()
       ? { suggestedDisplayName: value.suggestedDisplayName.trim() }
+      : {}),
+    ...(typeof value.suggestedPhone === 'string' ||
+    value.suggestedPhone === null
+      ? { suggestedPhone: value.suggestedPhone }
       : {}),
   });
 }

@@ -13,6 +13,7 @@ import {
   signInInput,
   recoveryEmail,
   recoveredPassword,
+  profileDetails,
 } from '../application/auth-actions';
 import { AuthError } from '../domain/auth-error';
 import { verifiedIdentity } from '../domain/identity';
@@ -166,7 +167,9 @@ export function createSupabaseAuthAdapter(options: AuthAdapterOptions) {
     if ((await options.storage.getItem(recoveryKey)) !== binding)
       throw new AuthError('link-invalid');
   }
-  async function setPurpose(value: 'pending' | 'normal' | 'recovery') {
+  async function setPurpose(
+    value: 'pending' | 'signup' | 'normal' | 'recovery',
+  ) {
     try {
       await options.storage.setItem(purposeKey, value);
     } catch {
@@ -279,12 +282,27 @@ export function createSupabaseAuthAdapter(options: AuthAdapterOptions) {
       google?.identity_data?.full_name,
       google?.identity_data?.name,
     ].find((name) => typeof name === 'string' && name.trim());
+    // getUser authenticates the owner, never the contents of editable metadata.
+    // These fields supply personal display data only, not permissions or tenants.
+    const metadata = user.user_metadata;
+    let personal: ReturnType<typeof profileDetails> | undefined;
+    if (typeof metadata?.display_name === 'string') {
+      try {
+        personal = profileDetails({
+          displayName: metadata.display_name,
+          phone: metadata.phone ?? null,
+        });
+      } catch {
+        // Malformed optional display data must not grant access or mutate a profile.
+      }
+    }
     return verifiedIdentity({
       userId: user.id,
       email: user.email,
       emailConfirmed: true,
       isAnonymous: false,
-      suggestedDisplayName: providerName,
+      suggestedDisplayName: personal?.displayName ?? providerName,
+      ...(personal ? { suggestedPhone: personal.phone } : {}),
     });
   }
   let lastCallback:
@@ -380,6 +398,7 @@ export function createSupabaseAuthAdapter(options: AuthAdapterOptions) {
           assertCredential(version);
           return { kind: 'recovery' };
         }
+        if (purpose === 'signup') return { kind: 'confirmation-required' };
         if (purpose !== 'normal') return { kind: 'signed-out' };
         const result = await client.auth.getSession();
         assertCredential(version);
@@ -517,7 +536,7 @@ export function createSupabaseAuthAdapter(options: AuthAdapterOptions) {
       validateAuthTargets({ callbackUrl: redirect, recoveryUrl }, platform);
       credentialResolutionBlocked = true;
       try {
-        await setPurpose('pending');
+        await setPurpose('signup');
         assertCredential(version);
         const result = await client.auth.signUp({
           email: value.email,

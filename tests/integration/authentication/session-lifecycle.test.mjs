@@ -202,6 +202,20 @@ test('pending recovery and missing purpose cannot restore ordinary account acces
     assert.equal(f.calls.users, 0);
   }
 });
+
+test('signup purpose survives a new adapter/focus without releasing an old session', async () => {
+  const f = fixture();
+  f.values.set('session-purpose', 'signup');
+  assert.equal(
+    (await f.adapter.restoreAndVerify()).kind,
+    'confirmation-required',
+  );
+  assert.equal(await f.adapter.getAccessToken(), null);
+  assert.equal(f.calls.users, 0);
+  f.values.set('session-purpose', 'normal');
+  assert.equal((await f.adapter.restoreAndVerify()).kind, 'authenticated');
+  f.adapter.dispose();
+});
 test('invalidation stops refresh and rejects a delayed verification; disposal cannot revive session', async () => {
   const f = fixture();
   let release;

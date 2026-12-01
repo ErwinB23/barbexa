@@ -109,7 +109,7 @@ export function createSessionCoordinator({
     if (!existing && !input && identity.suggestedDisplayName) {
       input = profileDetails({
         displayName: identity.suggestedDisplayName,
-        phone: null,
+        phone: identity.suggestedPhone ?? null,
       });
       details = input;
     }
@@ -175,6 +175,14 @@ export function createSessionCoordinator({
       (googlePending || snapshot.kind === 'oauth-pending' || callbackCount)
     )
       return;
+    if (reason === 'lifecycle' && snapshot.kind === 'confirmation-required') {
+      generation++;
+      cancelRestore?.();
+      restorePending = undefined;
+      auth.invalidateSession?.();
+      // Public pending information conveys no authority and need not be hidden.
+      return;
+    }
     generation++;
     cancelRestore?.();
     clearActor();
@@ -193,8 +201,9 @@ export function createSessionCoordinator({
     if (restorePending) return restorePending;
     const expectedUserId =
       snapshot.kind === 'ready' ? snapshot.identity.userId : undefined;
+    const pendingConfirmation = snapshot.kind === 'confirmation-required';
     const version = expectedUserId ? generation : ++generation;
-    if (!expectedUserId) {
+    if (!expectedUserId && !pendingConfirmation) {
       actor = undefined;
       details = undefined;
       context?.clear();
@@ -209,7 +218,13 @@ export function createSessionCoordinator({
             generation++;
             clearActor();
           }
-          publish({ kind: result.kind });
+          if (!(
+            pendingConfirmation &&
+            result.kind === 'confirmation-required' &&
+            snapshot.kind === 'confirmation-required' &&
+            !snapshot.error
+          ))
+            publish({ kind: result.kind });
           return;
         }
         const identity = verifiedIdentity(result.identity);
@@ -231,6 +246,8 @@ export function createSessionCoordinator({
         }
         if (failure.code === 'credentials-rejected')
           publish({ kind: 'signed-out' });
+        else if (pendingConfirmation)
+          publish({ kind: 'confirmation-required', error: failure.code });
         else publish({ kind: 'retryable-error', error: failure.code });
       }
     })();
@@ -243,7 +260,9 @@ export function createSessionCoordinator({
               clearActor();
               auth.invalidateSession?.();
               publish({
-                kind: 'retryable-error',
+                kind: pendingConfirmation
+                  ? 'confirmation-required'
+                  : 'retryable-error',
                 error: 'network-unavailable',
               });
             }

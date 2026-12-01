@@ -12,6 +12,9 @@ import { AuthError, type AuthFailure } from '../domain/auth-error';
 import { useRegistration } from './use-registration';
 import { authMessage } from './auth-messages';
 import { GoogleAccess } from './google-access';
+import { WebConfirmationContent } from './confirmation-content.web';
+export const confirmationHeaderOptions =
+  Platform.OS === 'web' ? { headerShown: false } : {};
 interface Details {
   displayName: string;
   phone: string;
@@ -37,6 +40,17 @@ export function ConfirmationContent({
 }) {
   if (Platform.OS === 'web' && state.kind === 'ready' && !error) {
     return <Redirect href="/account" />;
+  }
+  if (Platform.OS === 'web') {
+    return (
+      <WebConfirmationContent
+        state={state}
+        error={error}
+        canRetryProfile={canRetryProfile}
+        onRetry={onRetry}
+        onHome={onHome}
+      />
+    );
   }
   return (
     <Screen width="form">
@@ -146,13 +160,22 @@ export function ConfirmEmailScreen({
       setError(e instanceof AuthError ? e.code : 'provider-unavailable');
     }
   }
-  const code = callbackError ?? error;
+  const code =
+    callbackError ??
+    error ??
+    (state.kind === 'confirmation-required' ? state.error : undefined);
   return (
     <>
       {state.kind === 'oauth-pending' && <GoogleAccess />}
       <ConfirmationContent
         state={callbackError ? { kind: 'signed-out' } : state}
-        error={code ? authMessage(code) : null}
+        error={
+          code === 'link-invalid' && Platform.OS === 'web'
+            ? 'No pudimos completar el acceso con este enlace. Si ya confirmaste tu correo, inicia sesión con tu correo y contraseña; también puedes volver al navegador donde te registraste.'
+            : code
+              ? authMessage(code)
+              : null
+        }
         canRetryProfile={!callbackError && canRetryProfile}
         details={details}
         onDetails={(field, value) =>

@@ -30,6 +30,21 @@ Navegación móvil, controles/pestañas, calendario, cabecera de barbería y gal
 
 **87 pruebas focalizadas** aprobadas y **594 combinaciones de vista/anchura** comprobadas en 320, 360, 390, 430, 768, 1024, 1280, 1440 y 1920 px. [Aceptación](specs/027-responsive-ux-rendimiento-web/aceptacion.md) · [Resultados y límites](specs/027-responsive-ux-rendimiento-web/resultados.md) · [CI/CD y verificación pública](https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-027.md). CLS histórico de favoritos no reproducido; muestras LCP/CLS inválidas excluidas. No hay nuevas mejoras RUM acreditadas ni aceptación Android.
 
+## Registro y confirmación Web 028
+
+Correcciones locales aprobadas: confirmación BARBEXA sin segundo formulario,
+recuperación de nombre/teléfono después de verificar el correo y entrada al inicio.
+Estabilidad al recuperar foco/visibilidad, conservando PKCE, revalidación, RLS y
+verificación obligatoria. El formulario de registro mantiene su diseño.
+
+[Especificación y resultados](specs/028-registro-confirmacion-web/resultados.md) · [Aceptación](specs/028-registro-confirmacion-web/aceptacion.md) · [CI/CD y cierre público](https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-028.md).
+
+**Toda limpieza de producción posterior queda cancelada.** Conservar todos los
+datos actuales, también cuentas de prueba, invitaciones, sesiones y archivos.
+Los recuentos cero de P010 son un corte histórico, no el estado actual. Sin
+invalidar enlaces ni reenviar correos a la docente. Correo español preparado y
+autorizado; el cierre distingue su aplicación real de la evidencia local.
+
 ## Stack y arquitectura
 
 - **Cliente:** Expo 58, React Native, React, Expo Router y TypeScript.

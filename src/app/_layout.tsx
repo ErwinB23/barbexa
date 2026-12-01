@@ -11,6 +11,7 @@ import {
 import { SessionFeedback } from '@/features/authentication/presentation/account-screen';
 import { GoogleAuthCheckGate } from '@/composition/google-auth-check-gate';
 import { recoveryHeaderOptions } from '@/features/authentication/presentation/password-recovery-forms';
+import { confirmationHeaderOptions } from '@/features/authentication/presentation/confirm-email-screen';
 
 export const unstable_settings = { anchor: 'index' };
 
@@ -47,7 +48,7 @@ export function SessionNavigator() {
         </Stack.Protected>
         <Stack.Screen
           name="auth/callback"
-          options={{ title: 'Confirmación' }}
+          options={{ title: 'Confirmación', ...confirmationHeaderOptions }}
         />
         <Stack.Screen
           name="auth/reset-password"

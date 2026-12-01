@@ -1,0 +1,53 @@
+{
+  "status": "LOCAL_ACCEPTED_PUBLICATION_AUTHORIZED_DATA_CLEANUP_CANCELLED",
+  "tests": {
+    "authenticationUnit": 76,
+    "authenticationIntegrationAndPresentation": 139,
+    "allPresentation": 243,
+    "latestChangedControls": 22,
+    "overlappingRunsNotAdditive": true,
+    "realLocalScenarios": 8
+  },
+  "quality": {
+    "typecheck": true,
+    "lint": true,
+    "architecture": true,
+    "webExport": true
+  },
+  "confirmationRequiredPreserved": true,
+  "pkcePreserved": true,
+  "teacherReview": {
+    "exactMatch": true,
+    "emailConfirmed": false,
+    "hasSignedIn": false,
+    "activeSessions": 0,
+    "profileRows": 0,
+    "accountChanged": false,
+    "linkValidityNotTested": true,
+    "noEmailSent": true
+  },
+  "privateDetailsOutsideGit": true,
+  "localTestAccountsRemoved": 2,
+  "originalLocalDataNotSelected": true,
+  "templatePreparedNotApplied": true,
+  "protectedFilesUnchanged": true,
+  "manualAcceptancePending": false,
+  "googleRealNotTested": true,
+  "externalSmtpNotTested": true,
+  "relativeLinksChecked": 57,
+  "ownerDecision": {
+    "date": "2026-12-01",
+    "localCorrectionsApproved": true,
+    "publicationAuthorized": true,
+    "allCleanupCancelled": true,
+    "preserveAllExistingAccountsInvitationsSessionsRecordsAndStorage": true,
+    "noDeliberateLinkInvalidation": true,
+    "noTeacherEmail": true
+  },
+  "localPhaseEvidence": {
+    "stagingEmpty": true,
+    "commitsOrPush": false,
+    "cloudMutations": false
+  },
+  "publicationRecord": "https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-028.md"
+}

@@ -28,6 +28,8 @@ export const integration = [
     'profile-edit',
     'registration-runtime',
     'registration',
+    'confirmation-flow',
+    'confirmation-email',
     'recovery-links',
     'router-anchor',
     'runtime-environment',

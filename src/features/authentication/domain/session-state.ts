@@ -53,7 +53,7 @@ export type SessionView =
       readonly kind: 'signed-out';
       readonly logout?: 'confirmed' | 'local-only';
     }
-  | { readonly kind: 'confirmation-required' }
+  | { readonly kind: 'confirmation-required'; readonly error?: AuthFailure }
   | { readonly kind: 'oauth-pending' }
   | { readonly kind: 'recovery-sent' }
   | { readonly kind: 'profile-required'; readonly identity: Identity }

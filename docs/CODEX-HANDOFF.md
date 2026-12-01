@@ -7,6 +7,43 @@ para repetir operaciones sensibles. El bloque vigente distingue cambios de códi
 
 ## 1. Proyecto y prioridades
 
+**Vigente — 028 aprobada y publicación autorizada; limpieza CANCELADA (01/12/2026).**
+Conservar TODOS los datos actuales: cuentas, perfiles, invitaciones, sesiones,
+registros y Storage, incluidos docente y cuenta personal. No invalidar enlaces,
+reenviar a docente ni ejecutar scripts de limpieza/ensayo que borren datos, incluso
+si antecedentes o tareas inferiores lo proponen. Las correcciones locales mantienen
+registro actual, correo obligatorio, PKCE/RLS, datos automáticos de perfil y
+confirmación estable. Autorizados commits/push de producto y documentación académica,
+CI/CD existente y SOLO nombre/asunto/plantilla de confirmación, conservando dirección
+y credenciales SMTP. Nada de migraciones, Worker, DNS, nueva infraestructura o
+informe final. Evidencia local existente vigente; cierre público/CI/SHA en
+https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-028.md.
+Los estados inferiores «pendiente/no publicar/limpieza posterior» son antecedentes
+superados. Nunca eliminarlos para ocultar el cambio de decisión.
+
+**Vigente — 028 implementada en local, pendiente de aceptación del responsable.**
+027 publicada/cerrada: producto b85c82d, CI/build/CD46582546190; académico2444e82.
+028 conserva confirmación obligatoria/PKCE. Recupera display_name/phone de getUser
+verificado, completa solo perfil inexistente y entra a /account; nunca metadata
+para permisos. Propósito signup persistido y snapshot pública estable en foco/
+visibilidad/pagehide, con revalidación/fences/deadlines activos. Confirmación Web
+BARBEXA sin segundo formulario; login seguro si falta el verificador de otro navegador.
+Correo español preparado en supabase/templates/confirmation.html y config/auth;
+NO aplicado al servicio activo/Cloud ni enviado fuera del buzón local. Plantilla
+preview inerte en .artifacts/028-auth/correo-preview.html. Google real local no
+configurado: contratos probados, aceptación real posterior a publicación autorizada.
+Cuenta docente exacta revisada en solo lectura: pendiente, sin sesiones/perfil ni
+dependencias de negocio por FK; identidad/token pendientes. Sin confirmar, reenviar,
+invalidar o eliminar. Detalles privados DPAPI fuera de Git. PAT auditoría401;
+lectura PostgreSQL TLSverify-full/default_readonly válida, sin ampliar permisos.
+Pruebas/evidencia: specs/028-registro-confirmacion-web/resultados.md. Dos fixtures
+locales finales retirados; restricción FK de perfil respetada, originales conservados.
+No repetir integración si candidato intacto. Siguiente: aceptación visual local,
+luego publicación/prueba controlada real bajo autorización. Solo después inventario,
+respaldo y propuesta selectiva de limpieza; eliminación requiere aprobación expresa.
+Sin cambios Cloud, migraciones, RLS, servicios, Worker, DNS, credenciales, Android,
+repositorio académico, staging, commits/push ni informe final en este bloque.
+
 **Actualización vigente 01/12/2026 — 027 aceptada y publicación autorizada.**
 El responsable confirmó su recorrido visual/funcional local; W10 aprobada. W06
 cierra optimización/investigación con límites: CLS de favoritos no reproducido,

@@ -26,7 +26,7 @@ function fixture({ react = React, registration, platform = 'android' } = {}) {
     StyleSheet: { create: (s) => s },
   };
   function load(file) {
-    if (!path.extname(file))
+    if (!['.tsx', '.ts'].includes(path.extname(file)))
       file = ['.tsx', '.ts'].map((e) => file + e).find(fs.existsSync) ?? file;
     if (cache.has(file)) return cache.get(file).exports;
     const module = { exports: {} };
@@ -183,6 +183,38 @@ test('Web confirmation skips the success screen only for a ready profile without
   });
   assert.ok(!f.observed.some((x) => x.kind === 'Redirect'));
   assert.ok(errorHtml.includes('No se pudo completar el enlace.'));
+});
+
+test('Web confirmation uses the BARBEXA shell and never requests the signup profile twice', () => {
+  const f = fixture({ platform: 'web' });
+  const { ConfirmationContent } = f.load(
+    path.resolve(
+      'src/features/authentication/presentation/confirm-email-screen.tsx',
+    ),
+  );
+  for (const state of [
+    { kind: 'confirmation-required' },
+    { kind: 'profile-required' },
+    { kind: 'signed-out' },
+    { kind: 'retryable-error', error: 'link-invalid' },
+  ]) {
+    const html = f.render(ConfirmationContent, {
+      state,
+      error: null,
+      details: { displayName: '', phone: '' },
+      canRetryProfile: false,
+      onDetails() {},
+      onRetry() {},
+      onRegister() {},
+      onHome() {},
+    });
+    assert.match(html, /ab-confirmation/);
+    assert.doesNotMatch(
+      html,
+      /Nombre visible|Completar perfil|profile-name|profile-phone/,
+    );
+    assert.match(html, /href="\/sign-in"/);
+  }
 });
 
 test('shared registration and reset screens reject weak or mismatched input before dispatch', async () => {
