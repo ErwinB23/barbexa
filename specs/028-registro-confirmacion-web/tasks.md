@@ -13,7 +13,9 @@
 - [x] A08 Revisar cuenta docente sin escritura o documentar bloqueo de identificación.
 - [x] A09 Evidencias mínimas y recorrido de aceptación manual local.
 - [x] A10a Correcciones locales aprobadas; publicación autorizada el 01/12/2026.
-- [ ] A10b CI/build/CD, verificación pública y aplicación de plantilla/remitente.
+- [x] A10b CI/build/CD y verificación pública para 9aed3d1, run 46592161713.
+  Plantilla/remitente guardados por el responsable; límites explícitos del envío
+  real y pruebas anónimas en verificacion.json. No reenviar para comprobar.
 - **A11 CANCELADA íntegramente por el responsable el 01/12/2026.** No inventario
   para eliminar, limpieza global/selectiva, invalidación de enlaces ni reenvíos.
   Conservar todos los datos, cuentas, invitaciones, sesiones y Storage.

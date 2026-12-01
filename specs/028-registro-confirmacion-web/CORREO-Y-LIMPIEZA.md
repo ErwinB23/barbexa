@@ -1,5 +1,16 @@
 # 028 — Correo y conservación de datos
 
+**Cierre vigente 01/12/2026:** correcciones locales aceptadas y publicadas en
+9aed3d1414845a47ce6228308a49835322b521eb; [CI/build/CD 46592161713](https://github.com/ErwinB23/barbexa/actions/runs/46592161713) satisfactoria.
+Versión pública verificada sin crear usuarios, iniciar sesiones, enviar correos,
+consumir enlaces ni modificar datos existentes. Nombre/asunto/plantilla guardados
+por el responsable en Supabase Dashboard; declaración identificada, sin atribuir
+lectura administrativa independiente ni entrega SMTP real. Sin nuevo recorrido
+completo de alta/Google/email en producción. Los contratos/regresiones y ocho
+casos reales locales se conservan como evidencia diferente. Toda limpieza
+CANCELADA. El informe académico de cierre conserva SHA/CI y evidencia sanitizada;
+las secciones que siguen describen la etapa local/histórica.
+
 ## Decisión vigente — limpieza cancelada
 
 01/12/2026: el responsable CANCELÓ toda limpieza global/selectiva. Conservar

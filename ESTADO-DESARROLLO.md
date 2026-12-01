@@ -1,5 +1,15 @@
 # Estado de desarrollo — App Barbería
 
+**028 CERRADA en alcance Web aprobado; limpieza CANCELADA.** Correcciones
+publicadas en 9aed3d1, CI/build/CD 46592161713 aprobada; aplicación
+pública verificada anónimamente. Correo español/remitente BARBEXA guardados por el
+responsable, sin envío real nuevo ni login en cuentas existentes. No afirmar
+aceptación de un recorrido SMTP/Google real no repetido. No eliminar cuenta,
+perfil, invitación, sesión, registro o archivo, ni invalidar/reemitir enlaces.
+Docente y cuenta personal preservados. Registro/negocio/PKCE/RLS/36 migraciones y
+servicios intactos. El commit documental posterior no cambia el candidato; su
+SHA/CI final se registra en el cierre académico. No informe final ni Android.
+
 **Vigente — 028 aprobada y publicación autorizada; limpieza CANCELADA (01/12/2026).**
 Conservar TODOS los datos actuales: cuentas, perfiles, invitaciones, sesiones,
 registros y Storage, incluidos docente y cuenta personal. No invalidar enlaces,

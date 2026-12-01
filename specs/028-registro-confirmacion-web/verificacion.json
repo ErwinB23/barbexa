@@ -1,5 +1,5 @@
 {
-  "status": "LOCAL_ACCEPTED_PUBLICATION_AUTHORIZED_DATA_CLEANUP_CANCELLED",
+  "status": "CLOSED_APPROVED_WEB_SCOPE_WITH_VERIFICATION_LIMITS",
   "tests": {
     "authenticationUnit": 76,
     "authenticationIntegrationAndPresentation": 139,
@@ -29,7 +29,7 @@
   "privateDetailsOutsideGit": true,
   "localTestAccountsRemoved": 2,
   "originalLocalDataNotSelected": true,
-  "templatePreparedNotApplied": true,
+  "templatePreparedNotApplied": false,
   "protectedFilesUnchanged": true,
   "manualAcceptancePending": false,
   "googleRealNotTested": true,
@@ -49,5 +49,39 @@
     "commitsOrPush": false,
     "cloudMutations": false
   },
-  "publicationRecord": "https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-028.md"
+  "publicationRecord": "https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-028.md",
+  "publication": {
+    "implementationSha": "9aed3d1414845a47ce6228308a49835322b521eb",
+    "runId": 46592161713,
+    "runUrl": "https://github.com/ErwinB23/barbexa/actions/runs/46592161713",
+    "ciBuildCd": "success",
+    "publicShaMatched": true,
+    "anonymousPublicVerification": true,
+    "noExistingAccountSessionOrLinkModified": true,
+    "fullProductionRegistrationEmailGoogleNotRepeated": true
+  },
+  "emailConfiguration": {
+    "ownerConfirmedSaved": true,
+    "date": "2026-12-01",
+    "source": "Explicit project owner confirmation of Supabase Dashboard changes and UTF-8 Preview",
+    "projectRef": "vuoncrtkkkquvddunrxx",
+    "subject": "Confirma tu cuenta de BARBEXA",
+    "senderName": "BARBEXA",
+    "senderAddress": "no-reply@auth.barbexastyle.online",
+    "templatePath": "supabase/templates/confirmation.html",
+    "templateSha256": "27a2fa3e8a34e5ae4b1f6f659fd8b15aed7f76c1b6daae646442034a25eb8004",
+    "mandatoryConfirmationPreserved": true,
+    "smtpCredentialsAndProviderPreserved": true,
+    "noAdditionalEmailsSent": true,
+    "noDataDeletedOrLinksInvalidated": true,
+    "independentManagementRead": false,
+    "newEmailDeliveryTest": false
+  },
+  "localPhaseTemplatePreparedNotApplied": true,
+  "cleanup": {
+    "status": "CANCELLED_BY_OWNER",
+    "allDataRetained": true,
+    "noLinkInvalidation": true,
+    "noResend": true
+  }
 }
