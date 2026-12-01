@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "verifiedAtUtc": "2026-12-01T02:52:12.6305064Z",
+  "revocationCheckedAtUtc": "2026-12-01T02:51:47.4570846Z",
+  "cloudflareHttp": 401,
+  "supabaseHttp": 401,
+  "pagesCdHttp": 200,
+  "supabaseAuditHttp": 200,
+  "revocationVerified": true,
+  "localCopiesRemoved": [
+    "cloudflare-production.clixml",
+    "supabase-production-deploy.clixml"
+  ],
+  "otherCredentialFilesPreserved": true,
+  "otherCredentialFileCount": 5,
+  "noOperationalSecretRotated": true,
+  "backupsPreserved": true,
+  "ownerConfirmedNames": "BARBEXA-Sprint3-produccion",
+  "verificationTimeLima": "2026-11-30T21:51:47-05:00",
+  "retirementTimeLima": "2026-11-30T21:52:12-05:00"
+}

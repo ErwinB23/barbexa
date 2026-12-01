@@ -1,0 +1,19 @@
+{
+  "verifiedAtUtc": "2026-12-01T02:31:25.132Z",
+  "users": 0,
+  "profiles": 0,
+  "barbershops": 0,
+  "professionals": 0,
+  "memberships": 0,
+  "services": 0,
+  "reservations": 0,
+  "carePayments": 0,
+  "favorites": 0,
+  "reviews": 0,
+  "objects": 0,
+  "selectedUsersRemaining": 0,
+  "temporaryGuards": 0,
+  "temporaryFunction": false,
+  "migrations": 36,
+  "postOpeningNewUsersMustNotBeDeleted": true
+}

@@ -1,5 +1,100 @@
 # Estado de desarrollo — App Barbería
 
+30 nov — P010: limpieza de pruebas y reapertura verificadas. El responsable
+confirmó las seis cuentas como pruebas, incluida P01 de un amigo mediante Google.
+Respaldo privado estable de 83 tablas, 6 usuarios, 4 barberías, 11 reservas y
+18 objetos (5.797.970 bytes); restauración y ensayo aislados satisfactorios.
+Limpieza autorizada de 42 tablas de negocio y APIs de Auth/Storage completadas:
+cero usuarios, perfiles, barberías, reservas, pagos, referencias y objetos al corte.
+36 migraciones y dos buckets privados conservados. Tres triggers de autoridad
+restaurados antes del commit; retiradas solo las 44 guardas y función temporales,
+con igualdad exacta de estructura original verificada. Auth original completo,
+correo/Google/signup, Pages d4f9a48 y cron único cada cinco minutos restaurados.
+Reapertura HTTPS/rutas/SHA/caché comprobada sin crear datos persistentes. Evento
+programado real posterior: outcome ok, completed 0 / failed 0, cero excepciones.
+Los nuevos usuarios legítimos posteriores deben conservarse: NO repetir limpieza.
+Aceptación M01–M16 del responsable registrada; responsive/UX previo pendiente.
+CI/build/CD acreditada: d4f9a485c02f454aa002e36c2e218286d8f8e38a,
+run 46525077941. No nueva CI ni cambios de producto para reabrir.
+Revocación de los dos temporales BARBEXA-Sprint3-produccion comprobada el
+30/11 a las 21:51:47 Lima: Cloudflare HTTP 401 y Supabase HTTP 401. Retirados solo
+cloudflare-production.clixml y supabase-production-deploy.clixml. Las otras cinco
+credenciales locales conservan sus hashes; Pages CD y auditoría responden HTTP 200.
+Backups, JWT/secreto Worker, PostgreSQL, Google y correo preservados.
+Responsable confirmó configuración Free y observabilidad el 30/11; cierre P010 y
+026 autorizado, incluyendo publicación documental en ambos repositorios. RUM/
+Analytics, Workers Logs, Supabase Logs/Observability y UptimeRobot Free operativos
+según declaración; métricas iniciales en docs/entrega/sprint3/OBSERVABILIDAD.md.
+Sin trazabilidad distribuida completa. HTTP/3 Dashboard On, negociación limitada;
+TLS 1.2 conectado, mínimo de rechazo no probado. TTL Respect Existing Headers no
+leído directamente; headers efectivos verificados. HSTS Off Dashboard, cabecera
+Pages max-age=31536000 presente: no cambiar silenciosamente. Dos errores históricos
+Worker sin causa confirmada, diez consultas lentas sin diagnosticar en este cierre.
+No implementar mejoras LCP/login, CLS/favoritos, responsive ni informe final.
+Auditoría temporal de lectura ya no necesaria para 026, revocable por titular;
+no se ha revocado ni borrado. Pages CD y operativas conservar.
+Publicación documental autorizada en curso; CI/CD del nuevo SHA debe verificarse
+antes de informar cierre efectivo. No repetir pruebas locales ni campañas aprobadas.
+Selección exacta en .artifacts/026-production/publicacion-p010.json; excluir tres PNG
+EQ05 ajenos y todos los archivos privados. Respaldo y antecedentes preservados.
+Resultado: docs/entrega/sprint3/CIERRE-P010.md.
+
+Antecedentes siguientes conservados; no sustituyen el estado anterior.
+
+
+30 nov —P010: limpieza total de pruebas autorizada, incluido ensayo aislado y
+excepción transaccional de tres triggers. Nuevo respaldo83tablas/5usuarios/5perfiles/
+4barberías/11reservas/18archivos sin variaciones durante captura. Restauración exacta
+y ensayoSQL42tablas aprobados; permisos/estructura/RLS/triggers conservados.
+Reposición de propietarios/ACL de extensiones solo en clon; protecciónStorage
+rechazóDELETE directo y no se desactivó. Auth/StorageAPI no emulados en ese clon.
+IntentoCloud DETENIDO por NEW_OR_MISSING_AUTH_USER:sexta cuenta creada30/11
+20:49:30Lima (01:49:30UTC01/12), posterior al inventario y durante ensayo. ROLLBACK
+antes de cualquierDELETE o desactivartriggers; noAPIsdeborrado. Diagnóstico:
+6usuarios/6perfiles,4barberías,11reservas,estructura idéntica. Únicocambio deconteo
+de negocio:profiles5→6. Usuario pidió detener si datos nuevos no atribuibles:
+NOreintentar,NOextenderselección hasta confirmar esa cuenta. Identificación privada
+en respaldo026-p010-da9022a0-8bcf-4f2b-939a-248cea8063a4/CUENTA-NUEVA-PENDIENTE.md;
+localizador.artifacts/026-production/p010-backup-location.private.json. Despuésde
+confirmación renovarrespaldo/selección,ensayaractualización yreanudar autorización
+yaexistente. Clonesdeensayo detenidos;volumenexclusivo conservado. NoCloudAuth/
+Storage/Worker/DNS/configuración/costes alterados. No commits/push. P010 abierta.
+
+Antecedentes siguientes conservados en su fecha.
+
+
+30 nov —P010 abierta. Responsable confirmó aceptación funcional pública M01–M16;
+registrada como declaración, sin navegadores/resoluciones/métricas añadidos.
+Observaciones responsive/UX previas aplazadas; no resueltas ni implementadas.
+Inventario y respaldo privado actualizado completos:83tablas,4usuarios/4perfiles,
+4barberías,5profesionales,6membresías,11reservas (8 originales+3 posteriores),
+11registros atención/pago,1favorito,0reseñas,18objetos/5.797.970bytes. ArchivoSQL
+1.045.184bytes decodificado y hashes verificados; no nueva restauración. Solo
+private.image_cleanup_jobs varió:18not_before, resto de huellas intactas. Referencias
+yhashes de18imágenes correctos;36migraciones,0índicesinválidos/0solapamientos/RLS.
+Ninguna identidad/barbería es inequívocamente ficticia: selección privada U01–U04/
+B01–B04 requiere decisión expresa; conservar ambiguos. Propuesta enP010-LIMPIEZA.md.
+Tres triggers activos impiden DELETE de autoridad/propiedad/membresías; excepción
+transaccional y ensayo aislado propuestos, aún no autorizados ni ejecutados. No
+borrar ni desactivar nada hasta aprobación específica del inventario/procedimiento.
+HTTP3 anunciado, intento .NET agotóhandshake;HTTPS200/h2/SHA d4f9a48 correcto.
+Dashboard único enP010-CLOUDFLARE.md;settings/WAF/bots/rate403 ya documentados,
+sin ampliarpermisos ni repetirauditoría. Free;sin cambiosCloud/DNS/costes.
+P010-CREDENCIALES.md:CFadmin yPATSupabase revocables ahora,PagesCD/JWT/secretoWorker/
+BD/OAuth/SMTP conservar. No revocación ni retirada de copias sin confirmación.
+README/C4/índice yacadémico preparados locales;sin staging/commits/push. P010 no
+cerrada:Dashboard,selección/autorización/ensayo/limpieza e integridad,docs finales.
+
+Antecedentes siguientes conservados en su fecha.
+
+30 nov —P009 completada: https://barbexastyle.online en Pages Free, CI/build/CD
+46525077941 aprobados para d4f9a485c02f454aa002e36c2e218286d8f8e38a.
+DNS/HTTPS activos; www/pages.dev301 conservan ruta/query,SPA/callbacks200.
+HTML actualizado/no-cache,Authno-store,JSversionadoHIT/304/immutable;Map intacta.
+Sin cambios debackend/Worker/datos. Evidencia:docs/evaluacion/evidencias/
+026-produccion-web. SiguienteP010:aceptaciónmanual pública y documentación final.
+Cierre documental permanece local; anteriores pendientes son antecedentes.
+
 30 nov —P009primera publicaciónreal7c48c6d/CIbuildCD46521979145success.
 https://barbexastyle.online responde;ambosdominiosactivosHTTPS;SPA/callbacks200,
 HTMLactual,Authno-store,JSimmutable/CDNHIT/304. TokenPagesseparadoconfigurado.

@@ -1,16 +1,16 @@
 # BARBEXA
 
-Plataforma SaaS multitenant para gestionar barberías, reservar citas y coordinar atención y recepción manual de pagos. **Código público; no implica un servicio desplegado públicamente.**
+Plataforma SaaS multitenant para gestionar barberías, reservar citas y coordinar atención y recepción manual de pagos. **Web disponible en [barbexastyle.online](https://barbexastyle.online)**; aceptación funcional confirmada por el responsable y [limpieza/reapertura verificadas](docs/entrega/sprint3/CIERRE-P010.md).
 
-[Guía académica del Sprint 2](https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin#implementación-funcional--barbexa) · [Documentación y entregables](docs/entrega/sprint2/INDICE.md) · [CI aprobada: e139522](https://github.com/ErwinB23/barbexa/actions/runs/45903177680)
+[Guía académica del Sprint 2](https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin#implementación-funcional--barbexa) · [Sprint 2](docs/entrega/sprint2/INDICE.md) · [Sprint 3](docs/entrega/sprint3/INDICE.md) · [CI/CD de main](https://github.com/ErwinB23/barbexa/actions/workflows/quality.yml)
 
 ## Funcionalidades y perfiles
 
 | Perfil | Responsabilidades implementadas |
 |---|---|
-| Cliente | Explorar, reservar, consultar/reprogramar citas, gestionar perfil, notificaciones e invitaciones |
+| Cliente | Explorar, mapas, favoritos, reseñas, reservas/reprogramación, perfil/fotografía personal, notificaciones e invitaciones |
 | Barbero | Agenda propia, horarios/bloqueos, perfil profesional, atención y registro manual de pagos autorizados |
-| Administrador de barbería | Datos del negocio, equipo, servicios, horarios, políticas, invitaciones y agenda contextual |
+| Administrador de barbería | Datos del negocio, equipo, servicios, horarios, políticas, invitaciones, agenda, QR Yape, identidad visual y galería |
 
 Los roles se combinan por membresía: un propietario puede trabajar como barbero y un trabajador puede recibir administración de una barbería. No existe administrador global. Efectivo y Yape requieren confirmación manual autorizada; el código remitido por el cliente no verifica automáticamente el ingreso.
 
@@ -18,14 +18,18 @@ Los roles se combinan por membresía: un propietario puede trabajar como barbero
 
 Versión Web recorrida manualmente para cuatro perfiles operativos, con backend integrado y evidencia E2E. **Versión evaluada: `e139522`**, con CI aprobada en 9 min 36 s. El historial continúa evolucionando después de esa referencia.
 
-Seis EQ acreditados en sus escenarios; cuatro parciales: EQ-02/05/08/09. EQ-05 acredita una hora local, no disponibilidad mensual ni del servicio publicado; la adaptación requiere aceptación docente. Android nativo, mapas/imágenes/reseñas, CD, DNS/CDN y despliegue público conservan pendientes. Lecturas 1.000 VU y mezcla 100 VU no son equivalentes; **2.000 VU** siguen como requisito académico pendiente. [Estado y límites](docs/evaluacion/evidencias/eq05/SITUACION-SPRINT2.md).
+Versión funcional aceptada: **`d4f9a48`**; la documentación posterior conserva ese producto y actualiza el SHA mediante CI/CD. Publicada mediante CI/build/CD protegido; Pages Free, Supabase Cloud, dominio/HTTPS y CDN verificados en P009. Storage, imágenes, galería, favoritos, reseñas y mapas implementados; su recorrido público [P010](specs/026-preparacion-produccion-web/P010-ACEPTACION.md) fue aceptado funcionalmente por el responsable el 30/11/2026. Las observaciones responsive/UX anteriores permanecen pendientes para una futura especificación. Las seis cuentas y datos de prueba se eliminaron bajo mantenimiento; los recuentos quedaron en cero y producción se reabrió conservando configuración, controles y 36 migraciones. Las altas posteriores son datos nuevos que deben conservarse.
+
+En el cierre histórico del Sprint 2: seis EQ acreditados y EQ-02/05/08/09 parciales en sus alcances documentados. EQ-05 acredita una hora local, no disponibilidad mensual ni del servicio publicado; la adaptación requiere aceptación docente. Android nativo permanece aplazado. Las lecturas **1.000 VU** y mezcla **100 VU** son evidencias de laboratorio, no rendimiento de producción; **2.000 VU** siguen como objetivo académico adicional pospuesto. [Estado y límites históricos](docs/evaluacion/evidencias/eq05/SITUACION-SPRINT2.md).
+
+P010 y la especificación 026 tienen cierre autorizado: aceptación, limpieza, reapertura, seguridad y [observabilidad](docs/entrega/sprint3/OBSERVABILIDAD.md) documentadas. Cloudflare RUM/Analytics, Workers Logs, Supabase Observability/Logs y UptimeRobot Free están operativos según confirmación del responsable. No hay trazabilidad distribuida completa; métricas iniciales y sus límites se conservan. Dos tokens administrativos revocados y copias locales retiradas. [Cierre y límites](docs/entrega/sprint3/CIERRE-P010.md).
 
 ## Stack y arquitectura
 
 - **Cliente:** Expo 58, React Native, React, Expo Router y TypeScript.
-- **Backend:** Supabase Auth, Edge Functions/Deno, PostgREST y PostgreSQL. Storage pertenece al alcance previsto de archivos; no se declara cerrado.
+- **Backend:** Supabase Auth, Edge Functions/Deno, PostgREST, PostgreSQL y Storage privado; las referencias y lecturas de imágenes se autorizan por cuenta o contexto comercial.
 - **Organización:** cliente-servidor y Clean Architecture modular, con puertos/adaptadores y composición explícita. Node.js es herramienta de desarrollo/pruebas, no una API propia de negocio.
-- **SDD:** [Constitución](.specify/memory/constitution.md), [18 especificaciones](specs/), planes/tareas y decisiones trazables.
+- **SDD:** [Constitución](.specify/memory/constitution.md), [especificaciones](specs/), planes/tareas y decisiones trazables.
 
 ```text
 src/
@@ -37,7 +41,7 @@ supabase/
   functions/       Entradas Edge y módulos de servidor
   migrations/      Modelo, RLS, RPC, índices y restricciones versionadas
 tests/             Pruebas cliente/servidor, integración, arquitectura y evaluaciones
-specs/             18 especificaciones SDD
+specs/             Especificaciones SDD y trazabilidad
 docs/              OpenAPI, arquitectura, informes y entrega
 k6/                Laboratorio y supervisión de carga aislados
 scripts/           Comprobaciones, cobertura y herramientas de desarrollo
@@ -130,7 +134,7 @@ Verifica la política de evaluación y el tratamiento de datos ausentes. Los cas
 - **[CI de e139522 aprobada · 9 min 36 s](https://github.com/ErwinB23/barbexa/actions/runs/45903177680)**.
 - [Primera CI aprobada · 11 min 48 s](https://github.com/ErwinB23/barbexa/actions/runs/45696792837).
 
-CI está implementada; **CD y despliegue público siguen pendientes**. Las 8 alertas npm moderadas y avisos de runtime/deprecación son mantenimiento pendiente; un pipeline verde no significa ausencia de vulnerabilidades. No se cambiaron dependencias/workflow para redactar esta guía.
+CI y **CD protegido a Pages** están implementados: [workflow Quality de main](https://github.com/ErwinB23/barbexa/actions/workflows/quality.yml). Solo push de main aprobado pasa a build público sin secretos y despliegue con token exclusivo de Pages en entorno restringido a main; los PR no reciben credenciales productivas. [Despliegue, caché y rollback](specs/026-preparacion-produccion-web/P009.md). Las alertas npm y avisos de runtime conservan su clasificación documentada; un pipeline verde no significa ausencia de vulnerabilidades.
 
 ## Evaluaciones: consultar y reproducir
 
@@ -155,6 +159,10 @@ node tests/availability/eq05-terminal-demo.mjs
 Es una **demostración simulada** breve: no Auth, HTTP, SQL ni nueva evaluación real.
 
 ## Documentación técnica y entrega académica
+
+- [Sprint 3: estado y cierre mínimo](docs/entrega/sprint3/INDICE.md).
+- [Vistas C4 y despliegue Web; In-Memory Cache y CDN Cache](docs/arquitectura/DESPLIEGUE-WEB.md).
+- [Aceptación pública del responsable](specs/026-preparacion-produccion-web/P010-ACEPTACION.md) · [Cloudflare Free y revisión focalizada](specs/026-preparacion-produccion-web/P010-CLOUDFLARE.md).
 
 - [Índice de cinco entregables](docs/entrega/sprint2/INDICE.md).
 - [Matriz EQ-01–EQ-10](docs/evaluacion/evidencias/004-reservas/k6-final/REQUISITOS-CALIDAD.md).

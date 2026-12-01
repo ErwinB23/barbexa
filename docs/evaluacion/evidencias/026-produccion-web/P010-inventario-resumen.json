@@ -1,0 +1,232 @@
+{
+  "recordedDate": "2026-11-30",
+  "projectRef": "vuoncrtkkkquvddunrxx",
+  "acceptance": "M01–M16 confirmados por el responsable; observaciones visuales anteriores pendientes",
+  "inventoryObservedAtUtc": "2026-12-01T01:09:43.25334+00:00",
+  "counts": {
+    "users": 4,
+    "profiles": 4,
+    "barbershops": 4,
+    "memberships": 6,
+    "professionalProfiles": 5,
+    "services": 4,
+    "reservations": 11,
+    "originalUsersPresent": 3,
+    "originalReservationsPresent": 8,
+    "carePaymentRecords": 11,
+    "yapeReports": 3,
+    "favorites": 1,
+    "reviews": 0,
+    "rescheduleEvents": 0,
+    "storageObjects": 18,
+    "storageBytes": 5797970,
+    "privateBuckets": 2
+  },
+  "paymentStatuses": {
+    "paid": 4,
+    "refunded": 1,
+    "pending": 6
+  },
+  "tableCounts": [
+    {
+      "table": "private.admin_invitation_mail",
+      "rows": 1
+    },
+    {
+      "table": "private.authority_invitation_stamp",
+      "rows": 1
+    },
+    {
+      "table": "private.barbershop_ownership",
+      "rows": 4
+    },
+    {
+      "table": "private.booking_care",
+      "rows": 11
+    },
+    {
+      "table": "private.care_events",
+      "rows": 40
+    },
+    {
+      "table": "private.care_settings",
+      "rows": 3
+    },
+    {
+      "table": "private.favorite_operations",
+      "rows": 1
+    },
+    {
+      "table": "private.image_assets",
+      "rows": 25
+    },
+    {
+      "table": "private.image_cleanup_jobs",
+      "rows": 50
+    },
+    {
+      "table": "private.image_operations",
+      "rows": 34
+    },
+    {
+      "table": "private.image_uploads",
+      "rows": 25
+    },
+    {
+      "table": "private.location_operations",
+      "rows": 2
+    },
+    {
+      "table": "private.ownership_transfers",
+      "rows": 0
+    },
+    {
+      "table": "private.personal_profile_image",
+      "rows": 2
+    },
+    {
+      "table": "private.reschedule_events",
+      "rows": 0
+    },
+    {
+      "table": "private.reschedule_settings",
+      "rows": 0
+    },
+    {
+      "table": "private.shop_gallery",
+      "rows": 2
+    },
+    {
+      "table": "private.shop_gallery_image",
+      "rows": 10
+    },
+    {
+      "table": "private.shop_locations",
+      "rows": 2
+    },
+    {
+      "table": "private.shop_main_image",
+      "rows": 2
+    },
+    {
+      "table": "private.shop_profile_image",
+      "rows": 2
+    },
+    {
+      "table": "private.shop_review_operations",
+      "rows": 0
+    },
+    {
+      "table": "private.shop_reviews",
+      "rows": 0
+    },
+    {
+      "table": "private.shop_yape_qr",
+      "rows": 2
+    },
+    {
+      "table": "private.team_authority_events",
+      "rows": 5
+    },
+    {
+      "table": "private.web_notifications",
+      "rows": 65
+    },
+    {
+      "table": "private.yape_payment_reports",
+      "rows": 3
+    },
+    {
+      "table": "public.barber_profiles",
+      "rows": 5
+    },
+    {
+      "table": "public.barber_schedules",
+      "rows": 56
+    },
+    {
+      "table": "public.barber_services",
+      "rows": 5
+    },
+    {
+      "table": "public.barbershop_booking_settings",
+      "rows": 4
+    },
+    {
+      "table": "public.barbershop_hours",
+      "rows": 42
+    },
+    {
+      "table": "public.barbershop_memberships",
+      "rows": 6
+    },
+    {
+      "table": "public.barbershops",
+      "rows": 4
+    },
+    {
+      "table": "public.profiles",
+      "rows": 4
+    },
+    {
+      "table": "public.reservation_events",
+      "rows": 12
+    },
+    {
+      "table": "public.reservation_items",
+      "rows": 11
+    },
+    {
+      "table": "public.reservations",
+      "rows": 11
+    },
+    {
+      "table": "public.schedule_exceptions",
+      "rows": 0
+    },
+    {
+      "table": "public.services",
+      "rows": 4
+    },
+    {
+      "table": "public.shop_favorites",
+      "rows": 1
+    },
+    {
+      "table": "public.staff_invitations",
+      "rows": 3
+    }
+  ],
+  "backup": {
+    "createdAtUtc": "2026-12-01T01:11:21.831Z",
+    "archiveBytes": 1045184,
+    "tables": 83,
+    "allTableDataEntriesVerified": true,
+    "archiveFullyDecoded": true,
+    "hashManifestVerified": true,
+    "rolePasswordsIncluded": false,
+    "configurationDpapi": true,
+    "restoreExecuted": false,
+    "changedTable": "private.image_cleanup_jobs",
+    "changedField": "not_before",
+    "changedJobRows": 18
+  },
+  "integrity": {
+    "migrations": 36,
+    "invalidIndexes": 0,
+    "publicTablesWithoutRls": 0,
+    "overlaps": 0,
+    "referencedImages": 18,
+    "missingReferenceAssets": 0,
+    "missingReferencedObjectBytes": 0,
+    "assetOutputHashMismatches": 0,
+    "unexpectedJobChanges": 0
+  },
+  "cleanup": {
+    "authorized": false,
+    "executed": false,
+    "allUsersAndShopsPurposeUncertain": true,
+    "privateSelection": "U01–U04/B01–B04",
+    "authorityTriggersRequireExceptionalRehearsedProcedure": true
+  }
+}

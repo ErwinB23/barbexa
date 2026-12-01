@@ -1,0 +1,15 @@
+{
+  "verifiedAtUtc": "2026-12-01T02:17:34.7495745Z",
+  "signupDisabled": true,
+  "googleDisabled": true,
+  "emailDisabled": true,
+  "publicGoogleProviderEnabled": false,
+  "publicEmailProviderEnabled": false,
+  "authConfigurationOtherFieldsIdentical": true,
+  "smtpAndGoogleSecretsPreserved": true,
+  "workerCronCount": 0,
+  "maintenancePage": true,
+  "pageHttpStatus": 200,
+  "cacheControl": "no-store, must-revalidate, no-cache",
+  "newPersistentSyntheticData": false
+}

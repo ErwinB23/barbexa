@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "verifiedAtUtc": "2026-12-01T02:32:56.3435188Z",
+  "url": "https://barbexastyle.online",
+  "sha": "d4f9a485c02f454aa002e36c2e218286d8f8e38a",
+  "deploymentId": "22b1882b-f407-4a1c-9229-5e287426312d",
+  "originalAuthConfigurationExact": true,
+  "signupEnabled": true,
+  "emailEnabled": true,
+  "googleEnabled": true,
+  "smtpAndGoogleSecretsPreserved": true,
+  "workerCronCount": 1,
+  "workerCron": "*/5 * * * *",
+  "routes": [
+    {
+      "cacheControl": "no-cache",
+      "maintenancePageAbsent": true,
+      "path": "/",
+      "status": 200
+    },
+    {
+      "cacheControl": "no-cache",
+      "maintenancePageAbsent": true,
+      "path": "/sign-in",
+      "status": 200
+    },
+    {
+      "cacheControl": "no-cache",
+      "maintenancePageAbsent": true,
+      "path": "/booking",
+      "status": 200
+    },
+    {
+      "cacheControl": "no-store",
+      "maintenancePageAbsent": true,
+      "path": "/auth/callback",
+      "status": 200
+    }
+  ],
+  "versionedAsset": {
+    "cacheControl": "public, max-age=31536000, immutable",
+    "cfCacheStatus": "HIT",
+    "status": 200
+  },
+  "canonical": {
+    "status": 301,
+    "location": "https://barbexastyle.online/"
+  },
+  "certificateValidation": "Normal system TLS validation, no bypass",
+  "newAccountsCreatedByAgent": 0,
+  "newBusinessRecordsCreatedByAgent": 0,
+  "fullFunctionalAcceptanceNotRepeated": true
+}

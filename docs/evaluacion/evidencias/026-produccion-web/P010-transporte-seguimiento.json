@@ -1,0 +1,15 @@
+{
+  "checkedAtUtc": "2026-12-01T01:10:22.4103444Z",
+  "scope": "HTTPS and HTTP/3 transport only; no functional retest",
+  "http3": {
+    "diagnostic": "Connection handshake was canceled due to the configured timeout of 00:00:10 seconds elapsing.",
+    "result": "Not accredited through this client/network",
+    "negotiated": false
+  },
+  "https": {
+    "status": 200,
+    "httpVersion": "2.0",
+    "certificateValidation": "Default system verification, not bypassed",
+    "sha": "d4f9a485c02f454aa002e36c2e218286d8f8e38a"
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "closed": "P009",
+  "verifiedAt": "2026-11-30T22:24:25.814Z",
+  "canonicalUrl": "https://barbexastyle.online",
+  "sha": "d4f9a485c02f454aa002e36c2e218286d8f8e38a",
+  "ci": {
+    "run": {
+      "id": 46525077941,
+      "head_sha": "d4f9a485c02f454aa002e36c2e218286d8f8e38a",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/ErwinB23/barbexa/actions/runs/46525077941"
+    },
+    "jobs": [
+      {
+        "name": "quality",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T22:14:42Z",
+        "completed_at": "2026-11-30T22:21:28Z",
+        "html_url": "https://github.com/ErwinB23/barbexa/actions/runs/46525077941/job/142223833186"
+      },
+      {
+        "name": "Build public production artifact after CI",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T22:21:30Z",
+        "completed_at": "2026-11-30T22:23:15Z",
+        "html_url": "https://github.com/ErwinB23/barbexa/actions/runs/46525077941/job/142227939830"
+      },
+      {
+        "name": "Deploy CI-approved main to Pages",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-30T22:23:20Z",
+        "completed_at": "2026-11-30T22:23:51Z",
+        "html_url": "https://github.com/ErwinB23/barbexa/actions/runs/46525077941/job/142229001328"
+      }
+    ]
+  },
+  "deployment": {
+    "project": "barbexa",
+    "subdomain": "barbexa.pages.dev",
+    "productionBranch": "main",
+    "deploymentId": "22b1882b-f407-4a1c-9229-5e287426312d",
+    "deploymentUrl": "https://22b1882b.barbexa.pages.dev",
+    "environment": "production",
+    "stage": {
+      "name": "deploy",
+      "started_on": null,
+      "ended_on": "2026-11-30T22:23:49.083597Z",
+      "status": "success"
+    },
+    "sha": "d4f9a485c02f454aa002e36c2e218286d8f8e38a",
+    "domains": [
+      "barbexa.pages.dev",
+      "barbexastyle.online",
+      "www.barbexastyle.online"
+    ]
+  },
+  "http": {
+    "checkedAt": "2026-11-30T22:24:25.814Z",
+    "sha": "d4f9a485c02f454aa002e36c2e218286d8f8e38a",
+    "origin": "https://barbexastyle.online",
+    "passed": true,
+    "checks": [
+      {
+        "url": "https://barbexastyle.online/build-info.json",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "cfCacheStatus": "DYNAMIC",
+        "etag": "W/\"677d9edd3a569e7d8cb0fa2e0284237f\"",
+        "location": null,
+        "server": "cloudflare",
+        "contentType": "application/json",
+        "bytes": 6004
+      },
+      {
+        "url": "https://barbexastyle.online/",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "cfCacheStatus": "DYNAMIC",
+        "etag": null,
+        "location": null,
+        "server": "cloudflare",
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 1519
+      },
+      {
+        "url": "https://barbexastyle.online/sign-in",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "cfCacheStatus": "DYNAMIC",
+        "etag": null,
+        "location": null,
+        "server": "cloudflare",
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 1519
+      },
+      {
+        "url": "https://barbexastyle.online/booking",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "cfCacheStatus": "DYNAMIC",
+        "etag": null,
+        "location": null,
+        "server": "cloudflare",
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 1519
+      },
+      {
+        "url": "https://barbexastyle.online/my-reservations",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "cfCacheStatus": "DYNAMIC",
+        "etag": null,
+        "location": null,
+        "server": "cloudflare",
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 1519
+      },
+      {
+        "url": "https://barbexastyle.online/account",
+        "status": 200,
+        "cacheControl": "no-cache",
+        "cfCacheStatus": "DYNAMIC",
+        "etag": null,
+        "location": null,
+        "server": "cloudflare",
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 1519
+      },
+      {
+        "url": "https://barbexastyle.online/auth/callback",
+        "status": 200,
+        "cacheControl": "no-store",
+        "cfCacheStatus": "DYNAMIC",
+        "etag": null,
+        "location": null,
+        "server": "cloudflare",
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 1519
+      },
+      {
+        "url": "https://barbexastyle.online/auth/reset-password",
+        "status": 200,
+        "cacheControl": "no-store",
+        "cfCacheStatus": "DYNAMIC",
+        "etag": null,
+        "location": null,
+        "server": "cloudflare",
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 1519
+      },
+      {
+        "url": "https://barbexastyle.online/_expo/static/js/web/__expo-metro-runtime-97703ae02682710149335928b974f18d.js",
+        "status": 200,
+        "cacheControl": "public, max-age=31536000, immutable",
+        "cfCacheStatus": "HIT",
+        "etag": "W/\"7e0d5198a41bb13c1d3917c415640515\"",
+        "location": null,
+        "server": "cloudflare",
+        "contentType": "application/javascript",
+        "bytes": 10098
+      },
+      {
+        "url": "https://barbexastyle.online/_expo/static/js/web/__expo-metro-runtime-97703ae02682710149335928b974f18d.js",
+        "status": 200,
+        "cacheControl": "public, max-age=31536000, immutable",
+        "cfCacheStatus": "HIT",
+        "etag": "W/\"7e0d5198a41bb13c1d3917c415640515\"",
+        "location": null,
+        "server": "cloudflare",
+        "contentType": "application/javascript",
+        "bytes": 10098
+      },
+      {
+        "url": "https://barbexastyle.online/_expo/static/js/web/__expo-metro-runtime-97703ae02682710149335928b974f18d.js",
+        "status": 304,
+        "cacheControl": "public, max-age=31536000, immutable",
+        "cfCacheStatus": "HIT",
+        "etag": "W/\"7e0d5198a41bb13c1d3917c415640515\"",
+        "location": null,
+        "server": "cloudflare",
+        "contentType": null,
+        "bytes": 0
+      },
+      {
+        "url": "https://www.barbexastyle.online/auth/callback?probe=p009",
+        "status": 301,
+        "cacheControl": null,
+        "cfCacheStatus": null,
+        "etag": null,
+        "location": "https://barbexastyle.online/auth/callback?probe=p009",
+        "server": "cloudflare",
+        "contentType": "text/html; charset=UTF-8",
+        "bytes": 167
+      },
+      {
+        "url": "http://www.barbexastyle.online/auth/callback?probe=p009",
+        "status": 301,
+        "cacheControl": null,
+        "cfCacheStatus": null,
+        "etag": null,
+        "location": "https://barbexastyle.online/auth/callback?probe=p009",
+        "server": "cloudflare",
+        "contentType": "text/html; charset=UTF-8",
+        "bytes": 167
+      },
+      {
+        "url": "https://barbexa.pages.dev/auth/callback?probe=p009",
+        "status": 301,
+        "cacheControl": null,
+        "cfCacheStatus": null,
+        "etag": null,
+        "location": "https://barbexastyle.online/auth/callback?probe=p009",
+        "server": "cloudflare",
+        "contentType": "text/html; charset=UTF-8",
+        "bytes": 167
+      }
+    ],
+    "cdnHitObserved": true,
+    "conditional304Observed": true,
+    "scope": "HTTP/TLS/SPA transport/cache/provenance only; no login, email, reservation, browser journey or Supabase write."
+  },
+  "releaseUpdate": {
+    "previousSha": "7c48c6daaa457131a30681650b3d6780ca88edc8",
+    "currentSha": "d4f9a485c02f454aa002e36c2e218286d8f8e38a",
+    "shaChanged": true,
+    "htmlSha256Before": "4e72de5d8c0010d4220521c0ebb990baa392bca9b93fcbc5a0142a8e9fea415b",
+    "htmlSha256After": "1eec0ab1765c1027e4bde8e4e83cc5049edc2644865bba3a8aefba3f972e56b6",
+    "oldShaAbsentFromCurrentHtml": true,
+    "immutableAssetCount": 32,
+    "immutableAssetsUnchanged": true,
+    "strategy": "HTML revalidates; unchanged hashed JS safely reused across releases; no global cache-everything rule configured by this deployment.",
+    "comparisonMethod": "Compared path AND SHA-256 in before/after manifests. Prior hosted 32-asset byte hashes verified against the first manifest."
+  },
+  "knownPrivateSecretsInCandidate": 0,
+  "localCandidateFilesInspected": 66,
+  "productionBundlesHashVerified": 32,
+  "inMemoryMapUnchanged": true,
+  "databaseOrWorkerChanges": false,
+  "manualAcceptance": "P010 pending; no login, recovery email, reservation or visual journey executed",
+  "plans": "Pages Free as authorized; no paid service or billing change performed",
+  "dnsChanges": "Two proxied CNAME and Bulk Redirects confirmed by owner; agent did not change mail records",
+  "rollback": "Documented, not executed. Previous successful production 7c48c6d available."
+}

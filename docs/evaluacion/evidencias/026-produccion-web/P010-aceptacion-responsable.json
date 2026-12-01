@@ -1,0 +1,18 @@
+{
+  "source": "Confirmación expresa del responsable en la conversación",
+  "confirmationRecordedDate": "2026-11-30",
+  "timezone": "America/Lima",
+  "url": "https://barbexastyle.online",
+  "scope": "Aceptación funcional pública de BARBEXA Web",
+  "cases": ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10", "M11", "M12", "M13", "M14", "M15", "M16"],
+  "result": "Aprobado por declaración del responsable",
+  "statement": "Todas las funcionalidades probadas funcionan correctamente. Acepto funcionalmente el sistema Web desplegado.",
+  "executedByAgent": false,
+  "individualExecutionDates": null,
+  "browsers": null,
+  "resolutions": null,
+  "performanceMetrics": null,
+  "priorVisualObservations": "Pendientes para futura especificación responsive/UX; no resueltas",
+  "authorizesDeletion": false,
+  "p010Closed": false
+}

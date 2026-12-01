@@ -1,10 +1,15 @@
 # Plan 026 — Producción Web
 
-Fecha: 30/11/2026. [Especificación](spec.md). Rama de trabajo real main; no se creó rama. Estado: preparación, no ejecución de despliegue.
-
-Estado vigente: P008 aceptada/cerrada; P009 autorizada y en ejecución. Proyecto
-Pagesbarbexa creado, dominios asociados; flujoCI→buildpúblico→CDmain protegido y
-contrato de caché/rollback en [P009](P009.md). No modificar backend niWorker.
+Fecha: 30/11/2026. [Especificación](spec.md). Rama real main.
+P008 y P009 cerradas: backend compatible, Worker y Pages Free, dominio HTTPS,
+CD protegido y caché acreditados. SHA d4f9a48 / CI 46525077941.
+P010: aceptación M01–M16 del responsable, respaldo/restauración/ensayo y limpieza
+autorizada completados; reapertura y controles originales verificados. P01 confirmada
+como prueba. Cron único cinco minutos y ejecución real posterior satisfactorios.
+Temporales revocados (HTTP 401), dos copias DPAPI retiradas y credenciales
+operativas conservadas. Dashboard/observabilidad confirmados; cierre de P010/026 y publicación documental
+autorizados. Verificar main, CI/CD y URL para los SHA finales. No informe final
+ni nuevas funcionalidades en este bloque. [Resultado](../../docs/entrega/sprint3/CIERRE-P010.md).
 
 ## Contexto técnico
 
@@ -12,7 +17,7 @@ Expo58/React19/TypeScript, SPA con rutas asíncronas; Supabase Auth/Edge/PostgRE
 
 ## Constitución y controles
 
-Clean Architecture y contratos existentes se conservan; infraestructura/composición asume configuración de entorno, nunca el dominio. Web exclusivamente por decisión expresa del responsable. Buckets privados y servidor como autoridad. No reescribir migraciones ni historia; cambios Cloud requieren autorización separada. Sin gasto adicional. Gates revisados antes/después del diseño: compatibles; los gates de ejecución siguen pendientes.
+Clean Architecture y contratos existentes se conservan; infraestructura/composición asume configuración de entorno, nunca el dominio. Web exclusivamente por decisión expresa del responsable. Buckets privados y servidor como autoridad. No reescribir migraciones ni historia; cambios Cloud requieren autorización separada. Sin gasto adicional. Gates revisados antes/después del diseño: compatibles; los resultados de ejecución se registran en P007–P010; los pendientes actuales son administrativos/documentales.
 
 ## Cambios mínimos propuestos
 

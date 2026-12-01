@@ -1,0 +1,7 @@
+{
+  "checkedAtUtc": "2026-12-01T03:54:44.1797368Z",
+  "forcedTls12Http": 200,
+  "validation": "System certificate validation; TLS 1.2 only client",
+  "minimumTlsEnforcementProven": false,
+  "note": "A successful TLS 1.2 connection does not prove rejection of TLS 1.0 or 1.1; local HTTPS inspection limits attribution."
+}

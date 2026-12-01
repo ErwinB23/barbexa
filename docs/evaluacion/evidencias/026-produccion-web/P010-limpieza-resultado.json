@@ -1,0 +1,55 @@
+{
+  "status": "DETENIDA_POR_CUENTA_POSTERIOR_AL_INVENTARIO",
+  "projectRef": "vuoncrtkkkquvddunrxx",
+  "ownerAuthorizedAllExistingTestData": true,
+  "refreshedBackup": {
+    "createdAtUtc": "2026-12-01T01:43:58.547Z",
+    "tables": 83,
+    "users": 5,
+    "profiles": 5,
+    "barbershops": 4,
+    "reservations": 11,
+    "storageObjects": 18,
+    "archiveBytes": 1046102,
+    "allBackupTableFingerprintsUnchangedDuringCapture": true,
+    "hashManifestVerified": true
+  },
+  "isolatedRehearsal": {
+    "status": "PASS",
+    "restoredTables": 83,
+    "dataValuesMatchBackup": true,
+    "structureSecurityPermissionsMatchCloud": true,
+    "businessTablesEmptied": 42,
+    "threeAuthorityTriggersRestoredBeforeCommit": true,
+    "structureUnchangedAfterCleanup": true,
+    "managedExtensionAclRestorationOnlyInClone": true,
+    "storageDirectSqlProtectionPreserved": true,
+    "authAndStorageApisNotEmulatedInPostgresOnlyClone": true,
+    "network": "none",
+    "publishedPorts": 0,
+    "containersStopped": true
+  },
+  "productionAttempt": {
+    "result": "NEW_OR_MISSING_AUTH_USER",
+    "transactionRolledBackBeforeDeletion": true,
+    "authorityTriggersNotDisabledInCloud": true,
+    "storageDeletionNotStarted": true,
+    "authDeletionNotStarted": true,
+    "structureAndSecurityStillMatchBefore": true
+  },
+  "readOnlyDiagnosis": {
+    "users": 6,
+    "profiles": 6,
+    "barbershops": 4,
+    "reservations": 11,
+    "addedUsersSinceBackup": 1,
+    "removedUsers": 0,
+    "newAccountCreatedAtUtc": "2026-12-01T01:49:30.922262+00:00",
+    "newAccountCreatedAtLima": "2026-11-30 20:49:30",
+    "onlyChangedBusinessCount": "public.profiles: 5 a 6"
+  },
+  "requiredBeforeResume": "Confirmación del responsable de que la sexta cuenta también corresponde a pruebas. Después renovar inventario/respaldo y ensayar la selección actualizada; no borrar escrituras posteriores desconocidas.",
+  "p010Closed": false,
+  "cleanupCompleted": false,
+  "productionSyntheticDataCreatedByAgent": false
+}

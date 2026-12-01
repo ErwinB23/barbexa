@@ -1,0 +1,18 @@
+{
+  "scriptName": "barbexa-maintenance",
+  "outcome": "ok",
+  "cron": "*/5 * * * *",
+  "scheduledTime": 1796093113000,
+  "eventTimestamp": 1796093113929,
+  "exceptionCount": 0,
+  "logs": [
+    {
+      "event": "maintenance_ok",
+      "completed": 0,
+      "failed": 0,
+      "elapsed_ms": 918
+    }
+  ],
+  "cpuTime": 1,
+  "wallTime": 918
+}

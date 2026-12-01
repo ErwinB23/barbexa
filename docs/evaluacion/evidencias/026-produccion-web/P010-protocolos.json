@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-11-30T22:38:00.117Z",
+  "sha": "d4f9a485c02f454aa002e36c2e218286d8f8e38a",
+  "origin": "https://barbexastyle.online",
+  "scope": "No sessions, business operations, load or attack traffic",
+  "http2": {
+    "negotiated": true,
+    "alpn": "h2",
+    "status": 200
+  },
+  "http3": {
+    "advertised": true,
+    "altSvc": "h3=\":443\"; ma=86400",
+    "negotiated": false,
+    "note": "HTTP/3 negotiation not tested; installed curl lacks HTTP/3/QUIC. Advertisement is not negotiation."
+  },
+  "compression": [
+    {
+      "requested": "br",
+      "received": "br",
+      "status": 200,
+      "transportBytes": 4036,
+      "decodedBytes": 10098,
+      "contentHashMatches": true,
+      "vary": "accept-encoding",
+      "cfCacheStatus": "HIT"
+    },
+    {
+      "requested": "gzip",
+      "received": "gzip",
+      "status": 200,
+      "transportBytes": 3889,
+      "decodedBytes": 10098,
+      "contentHashMatches": true,
+      "vary": "accept-encoding",
+      "cfCacheStatus": "HIT"
+    }
+  ]
+}

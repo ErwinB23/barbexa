@@ -1,0 +1,10 @@
+{
+  "checkedAtUtc": "2026-12-01T02:45:50.3966191Z",
+  "cloudflareHttp": 200,
+  "cloudflareTokenStatus": "active",
+  "supabaseHttp": 200,
+  "localCopiesPreserved": true,
+  "ownerConfirmedRevocation": true,
+  "revocationVerified": false,
+  "operationalCredentialsPreserved": true
+}

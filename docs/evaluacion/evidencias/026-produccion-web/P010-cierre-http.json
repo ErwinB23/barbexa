@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "checkedAtUtc": "2026-12-01T03:55:39.9989035Z",
+  "url": "https://barbexastyle.online",
+  "sha": "d4f9a485c02f454aa002e36c2e218286d8f8e38a",
+  "routes": [
+    {
+      "path": "/",
+      "httpVersion": "1.1",
+      "http": 200,
+      "hsts": "max-age=31536000",
+      "cacheControl": "no-cache"
+    },
+    {
+      "path": "/auth/callback",
+      "httpVersion": "1.1",
+      "http": 200,
+      "hsts": "max-age=31536000",
+      "cacheControl": "no-store"
+    },
+    {
+      "path": "/sign-in",
+      "httpVersion": "1.1",
+      "http": 200,
+      "hsts": "max-age=31536000",
+      "cacheControl": "no-cache"
+    },
+    {
+      "path": "/booking",
+      "httpVersion": "1.1",
+      "http": 200,
+      "hsts": "max-age=31536000",
+      "cacheControl": "no-cache"
+    }
+  ],
+  "asset": {
+    "path": "/_expo/static/js/web/__expo-metro-runtime-97703ae02682710149335928b974f18d.js",
+    "cacheControl": "public, max-age=31536000, immutable",
+    "http": 200,
+    "cfCacheStatus": "HIT"
+  },
+  "canonicalRedirects": [
+    {
+      "location": "https://barbexastyle.online/auth/callback?check=canonical",
+      "host": "www.barbexastyle.online",
+      "http": 301
+    },
+    {
+      "location": "https://barbexastyle.online/auth/callback?check=canonical",
+      "host": "barbexa.pages.dev",
+      "http": 301
+    }
+  ],
+  "newPersistentTestData": 0,
+  "tlsValidation": "Normal system certificate validation; local HTTPS inspection limits public issuer attribution",
+  "minimumTls12Dashboard": "Reported by owner; lower-version rejection not independently proven",
+  "browserCacheTtlDashboard": "Respect Existing Headers not independently read; response policies above verified"
+}

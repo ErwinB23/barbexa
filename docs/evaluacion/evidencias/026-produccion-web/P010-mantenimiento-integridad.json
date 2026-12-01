@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "verifiedAtUtc": "2026-12-01T02:21:39.329Z",
+  "temporaryGuardsActive": 44,
+  "originalSchemaFunctionsTriggersIndexesConstraintsPoliciesPermissionsEnumsUnchanged": true,
+  "migrations": 36
+}

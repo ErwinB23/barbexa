@@ -1,0 +1,43 @@
+{
+  "status": "MAINTENANCE_ACTIVE_AWAITING_EXTERNAL_ACCOUNT_DECISION",
+  "projectRef": "vuoncrtkkkquvddunrxx",
+  "observedAtUtc": "2026-12-01T02:11:04.663923+00:00",
+  "publicMaintenancePage": true,
+  "authEmailAndGoogleSuspended": true,
+  "workerCronSuspended": true,
+  "databaseGuardTargets": 44,
+  "existingUserBusinessWritesDenied": true,
+  "counts": {
+    "users": 6,
+    "profiles": 6,
+    "barbershops": 4,
+    "reservations": 11,
+    "storageObjects": 18
+  },
+  "confirmedTestAccounts": 5,
+  "unconfirmedPotentialExternalAccounts": 1,
+  "unconfirmedBusinessDependencies": [
+    {
+      "code": "P01",
+      "businessDependencies": [
+        {
+          "table": "public.profiles",
+          "rows": 1
+        }
+      ]
+    }
+  ],
+  "newBackup": {
+    "tables": 83,
+    "archiveBytes": 1067374,
+    "storageBytes": 5797970,
+    "changedTablesDuringBackup": [],
+    "includesTemporaryMaintenanceGuards": true,
+    "originalRecoveryConfigurationHeldSeparately": true
+  },
+  "noBusinessDataOrAccountsDeleted": true,
+  "noNotificationSent": true,
+  "reopened": false,
+  "migrations": 36,
+  "paidServicesEnabled": false
+}
