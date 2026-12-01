@@ -159,3 +159,57 @@ test('calendar bounds, date selection, original change handler and Escape remain
     false,
   );
 });
+
+test('calendar uses the available space on its chosen side of a scrolled field', () => {
+  for (const [width, height, top, bottom] of [
+    [768, 900, 470, 514],
+    [320, 568, 380, 424],
+    [390, 568, 100, 144],
+  ]) {
+    let state = 0,
+      ref = 0,
+      position;
+    const effects = [];
+    const trigger = {
+      getBoundingClientRect: () => ({ top, bottom, left: 100 }),
+    };
+    const Control = load(
+      {
+        ...React,
+        useRef: () => ({ current: [{}, trigger, {}, null][ref++] }),
+        useState: () => {
+          const i = state++;
+          return [
+            i === 0 ? true : i === 1 ? '2026-11' : null,
+            i === 2
+              ? (value) => {
+                  position = value;
+                }
+              : () => {},
+          ];
+        },
+        useEffect: (callback) => effects.push(callback),
+        useId: () => 'position-test',
+      },
+      {
+        window: {
+          innerWidth: width,
+          innerHeight: height,
+          addEventListener() {},
+          removeEventListener() {},
+        },
+        document: { addEventListener() {}, removeEventListener() {} },
+        getComputedStyle: () => ({ fontFamily: 'Outfit' }),
+      },
+    );
+    Control({ value: '2026-11-29' });
+    const cleanup = effects[0]();
+    const offset = position.top ?? position.bottom;
+    assert.ok(offset >= 0);
+    assert.ok(
+      offset + position.maxHeight <= height - 10,
+      'The popup must not allocate height from the opposite side of the field',
+    );
+    cleanup();
+  }
+});

@@ -114,4 +114,9 @@ export const shopSettingsStyles = `
 @media (max-width:1000px) { .bx-shop-settings-grid { grid-template-columns:minmax(0,1fr); } .bx-shop-settings-right { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; } .bx-shop-settings-rules-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (max-width:650px) { .bx-shop-settings-page { padding:22px 16px 28px; } .bx-shop-settings-tabs { gap:8px; } .bx-shop-settings-tabs > div { flex:1 1 45%; } .bx-private .bx-shop-settings-tabs [data-bx-part='button'] { padding-right:8px !important; } .bx-shop-settings-contact-grid, .bx-shop-settings-right { grid-template-columns:minmax(0,1fr); } .bx-shop-settings-rules-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .bx-shop-settings-bottom { flex-direction:column; padding:12px; } .bx-shop-settings-card-heading { gap:12px; } .bx-shop-settings-left .bx-shop-settings-card-heading > div { padding-left:12px; } }
 @media (max-width:400px) { .bx-shop-settings-rules-grid { grid-template-columns:minmax(0,1fr); } .bx-shop-settings-rule label { min-height:0; } .bx-shop-settings-card-heading > span { width:40px; height:40px; } .bx-shop-settings-card-heading > span svg { width:25px; height:25px; } }
+/* Keep the icon centered on its actual control, even when a neighbour wraps. */
+.bx-shop-settings-tab{display:flex;align-items:stretch;}
+.bx-shop-settings-tab>[data-bx-part='button']{width:100%;height:100%;}
+.bx-private .bx-shop-settings-tab [data-bx-part='button']{min-height:44px;}
+@media(max-width:650px){.bx-shop-settings-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;}.bx-shop-settings-tabs>div{min-width:0;}}
 `;

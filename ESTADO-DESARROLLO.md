@@ -1,5 +1,35 @@
 # Estado de desarrollo — App Barbería
 
+**Actualización vigente 01/12/2026 — 027 aceptada y publicación autorizada.**
+El responsable confirmó su recorrido visual/funcional local; W10 aprobada. W06
+cierra optimización/investigación con límites: CLS de favoritos no reproducido,
+LCP/CLS del export inválidos excluidos; no mejoras RUM acreditadas. Se conservan
+87 pruebas y 594 comprobaciones a nueve anchuras. Publicar solo los cambios 027
+seleccionados, mediante CI/CD existente; verificación final y SHA en
+https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-027.md.
+Autorizados commits/push de ambos repositorios para este cierre; no Supabase/36
+migraciones, Worker, secretos, DNS/configuración Cloudflare, datos reales ni informe
+final. Los estados «pendiente/no publicar» inferiores son antecedentes superados
+por esta aceptación, no una nueva restricción. Preservar evidencia y tres PNG EQ05
+ajenos. Resultados: specs/027-responsive-ux-rendimiento-web/resultados.md.
+
+**Vigente: especificación 027 local, pendiente de aceptación visual.** P010/026
+cerradas: producto 474d648, CI/build/CD 46572529154 aprobada; académico e07725d.
+La autorización posterior permite mejoras responsive/UX e imágenes y Playwright
+exclusivamente locales. Menú móvil, pestañas/controles, calendario, galería/cabecera
+y diagnóstico productivo ajustados. Cuatro derivados WebP, -78,01 % de sus bytes,
+con originales/dimensiones conservados. 87 pruebas focalizadas aprobadas;
+tipos/lint/arquitectura/formato/export local y nueve anchuras comprobados.
+W06 parcial: CLS histórico de favoritos no reproducido; ensayo LCP/CLS del export
+excluido por rechazo del perfil local en runtime productivo. Sin métricas RUM nuevas.
+W10 pendiente del responsable; no publicar ni cerrar 027 todavía. Detalle:
+[resultados 027](specs/027-responsive-ux-rendimiento-web/resultados.md).
+Sin cambios Cloud/operativos, migraciones, datos de negocio, dependencias, Android,
+repositorio académico, staging, commits ni push. No elaborar informe final.
+
+**Antecedentes históricos:** el cierre/publicación 026 que sigue figurando en curso
+en el registro de trabajo inferior concluyó en los SHA acreditados arriba.
+
 30 nov — P010: limpieza de pruebas y reapertura verificadas. El responsable
 confirmó las seis cuentas como pruebas, incluida P01 de un amigo mediante Google.
 Respaldo privado estable de 83 tablas, 6 usuarios, 4 barberías, 11 reservas y

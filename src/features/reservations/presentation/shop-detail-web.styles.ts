@@ -690,4 +690,10 @@ export const shopDetailStyles = `
     align-items: flex-start;
   }
 }
+/* Long establishment names must not push status/actions beyond the cover. */
+@media(max-width:650px){
+ .bx-sd-banner{display:grid;grid-template-columns:70px minmax(0,1fr);flex-shrink:0;}
+ .bx-sd-banner .bx-detail-actions{grid-column:1 / -1;min-width:0;width:100%;}
+ .bx-sd-banner-copy{width:100%;}
+}
 `;

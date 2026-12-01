@@ -112,6 +112,49 @@ test('workspace renders semantic links and contextual destinations only while au
   assert.doesNotMatch(render({ kind: 'resolving' }), /<nav|Barbería de prueba/);
 });
 
+test('Web welcome keeps technical diagnostics out of the user navigation', () => {
+  const { WelcomeScreen } = load(
+    path.resolve('src/features/foundation/presentation/welcome-screen'),
+  );
+  const html = renderToStaticMarkup(React.createElement(WelcomeScreen, {}));
+  assert.doesNotMatch(html, /Ver base técnica|href="\/technical"/);
+  assert.match(html, /<source[^>]*type="image\/webp"/);
+  assert.match(html, /login-barbershop-1920x1080.generated.jpg/);
+});
+
+test('private Web navigation exposes a labelled mobile disclosure without losing destinations', () => {
+  const { AccountShell } = load(
+    path.resolve('src/features/authentication/presentation/account-shell'),
+  );
+  const html = renderToStaticMarkup(
+    React.createElement(
+      AccountShell,
+      {
+        state: {
+          kind: 'ready',
+          profile: { displayName: 'Prueba' },
+          context: { kind: 'client' },
+        },
+        path: '/account',
+      },
+      'Contenido',
+    ),
+  );
+  assert.match(html, /aria-label="Menú principal"/);
+  assert.match(
+    html,
+    /aria-expanded="false" aria-controls="bx-private-navigation"/,
+  );
+  assert.match(html, /id="bx-private-navigation"/);
+  for (const label of [
+    'Inicio',
+    'Explorar barberías',
+    'Mis reservas',
+    'Notificaciones',
+  ])
+    assert.ok(html.includes(label));
+});
+
 test('marked shared Web controls retain labels, heading levels and interactive states', () => {
   const { PageHeader, Section } = load(
     path.resolve('src/shared/ui/page-header'),

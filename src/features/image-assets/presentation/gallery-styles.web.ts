@@ -47,4 +47,6 @@ export const galleryStyles = `
 @keyframes bx-gallery-exit{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.97)}}
 @media(max-width:750px){.bx-gallery-lightbox{width:92vw;}.bx-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.bx-gallery-panel{padding:18px;}.bx-gallery-head{align-items:flex-start;}.bx-gallery-item-footer{flex-wrap:wrap;}}
 @media(prefers-reduced-motion:reduce){.bx-gallery-lightbox,.bx-gallery-lightbox.is-closing,.bx-gallery-lightbox img{animation:none;}.bx-gallery-item{transition:none;}}
+.bx-gallery-head>span{flex-shrink:0;white-space:nowrap;}
+@media(max-width:480px){.bx-gallery-head{flex-wrap:wrap;}.bx-gallery-head>div{flex:1 1 180px;}.bx-gallery-head>span{align-self:flex-start;}}
 `;

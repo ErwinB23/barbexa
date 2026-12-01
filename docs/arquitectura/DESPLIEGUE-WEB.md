@@ -134,3 +134,15 @@ distribuida completa acreditada. [Valores iniciales y límites](../entrega/sprin
 UptimeRobot no se integra en el código y no sondea todos los casos de negocio.
 HSTS Off en Dashboard coexiste con la cabecera de Pages existente. TTL de navegador
 y mínimo TLS distinguen declaración del panel de comprobación HTTP efectiva.
+
+## Revisión Web 027
+
+La revisión 027 cambia únicamente presentación/recursos estáticos del cliente:
+menú responsive, controles, calendario y derivados WebP con fallback original.
+C1/C2 y despliegue mantienen los mismos servicios, conexiones y fronteras; C3 sigue
+con componentes de presentación dependientes del núcleo, sin nuevos puertos de
+negocio. No cambia C4 de confirmación, las 36 migraciones, Auth/RLS, Worker ni las
+dos estrategias de caché. Las imágenes conservan dimensiones y encuadre salvo la
+adaptación responsive necesaria; sin cambios de proveedores o recursos originales.
+
+CD sigue Quality → build público → Pages protegido. [Aceptación y resultados](../../specs/027-responsive-ux-rendimiento-web/resultados.md) y [trazabilidad de publicación](https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-027.md). Web Analytics/RUM siguen siendo observabilidad, no una medición nueva de LCP/CLS.

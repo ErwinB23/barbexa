@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ImageGateway } from '../application/image-gateway';
 import { SiteIcon } from '../../../shared/ui/site-icon.web';
 import { frameShopProfile } from './profile-framing.web';
+import { StaticImageWeb } from '../../../shared/ui/static-image.web';
 export function ShopPhotoWeb({
   gateway,
   shopId,
@@ -56,10 +57,13 @@ export function ShopPhotoWeb({
     );
   return (
     <>
-      <img
+      <StaticImageWeb
         src={url || '/images/login-barbershop-1920x1080.generated.jpg'}
         alt={url ? `Fotografía de ${name}` : `Imagen alternativa de ${name}`}
         loading="lazy"
+        decoding="async"
+        width={1920}
+        height={1080}
         onError={() => setUrl(null)}
         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
       />

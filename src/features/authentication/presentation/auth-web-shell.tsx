@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from 'react';
 import { BarberEmblem, LoginIcon } from './login-icons.web';
 import { loginWebStyles } from './sign-in-web.styles';
 import { authReferenceStyles } from './auth-reference.styles';
+import { StaticImageWeb } from '../../../shared/ui/static-image.web';
 
 export function navigate(
   event: MouseEvent<HTMLAnchorElement>,
@@ -48,7 +49,7 @@ export function AuthWebShell({
       <style>{loginWebStyles}</style>
       {styles && <style>{styles}</style>}
       {variant && <style>{authReferenceStyles}</style>}
-      <img
+      <StaticImageWeb
         className="ab-login__photograph"
         src="/images/login-barbershop-1920x1080.generated.jpg"
         alt=""

@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { Link } from 'expo-router';
 import { WebSurface } from '../../../shared/ui/web-surface';
 import type { AccountShell as SharedAccountShell } from './account-shell';
@@ -11,6 +11,7 @@ import {
 import { UserMenu } from './user-menu.web';
 import { workspaceAccess, type WorkspaceAuthority } from './workspace-access';
 import { UnreadBadge } from '../../../shared/ui/unread-badge.web';
+import { UiIcon } from '../../../shared/ui/ui-icon.web';
 
 export { authenticationStackOptions } from './account-stack-options';
 export const accountStackOptions = {
@@ -43,6 +44,28 @@ export function AccountShell({
   authority?: WorkspaceAuthority;
   unreadNotifications?: number;
 }) {
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const rail = useRef<HTMLElement>(null);
+  const navigationTrigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!navigationOpen) return;
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !rail.current?.contains(event.target))
+        setNavigationOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setNavigationOpen(false);
+        navigationTrigger.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [navigationOpen]);
   const selected =
     state.kind === 'ready' && state.context.kind === 'selected'
       ? state.context
@@ -72,7 +95,7 @@ export function AccountShell({
         className={`bx-workspace bx-private${path !== '/account' ? ' bx-private--inner' : ''}`}
       >
         {state.kind === 'ready' && (
-          <aside className="bx-rail">
+          <aside className="bx-rail" ref={rail}>
             <Link
               href="/account"
               className="bx-brand"
@@ -80,54 +103,81 @@ export function AccountShell({
             >
               <BarbexaBrand />
             </Link>
-            <nav aria-label="Mi cuenta y reservas">
-              {links.map(({ href, label, icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={active(href)}
-                  onPress={
-                    active(href) === 'page'
-                      ? (event) => event.preventDefault()
-                      : undefined
-                  }
-                >
-                  <WorkspaceIcon name={icon as WorkspaceIconName} />
-                  <span>{label}</span>
-                  {icon === 'bell' && (
-                    <UnreadBadge count={unreadNotifications} />
+            <button
+              ref={navigationTrigger}
+              type="button"
+              className="bx-mobile-navigation-trigger"
+              aria-label="Menú principal"
+              aria-expanded={navigationOpen}
+              aria-controls="bx-private-navigation"
+              onClick={() => setNavigationOpen(!navigationOpen)}
+            >
+              <UiIcon name={navigationOpen ? 'close' : 'menu'} />
+            </button>
+            <div
+              id="bx-private-navigation"
+              className="bx-rail-navigation"
+              data-open={navigationOpen}
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest('a')) {
+                  setNavigationOpen(false);
+                  if (window.matchMedia('(max-width: 52rem)').matches)
+                    navigationTrigger.current?.focus({ preventScroll: true });
+                }
+              }}
+            >
+              <nav
+                aria-label="Mi cuenta y reservas"
+                onClick={() => setNavigationOpen(false)}
+              >
+                {links.map(({ href, label, icon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    aria-current={active(href)}
+                    onPress={
+                      active(href) === 'page'
+                        ? (event) => event.preventDefault()
+                        : undefined
+                    }
+                  >
+                    <WorkspaceIcon name={icon as WorkspaceIconName} />
+                    <span>{label}</span>
+                    {icon === 'bell' && (
+                      <UnreadBadge count={unreadNotifications} />
+                    )}
+                  </Link>
+                ))}
+              </nav>
+              {selected && (
+                <div className="bx-rail-context">
+                  <span>Barbería actual</span>
+                  <strong>
+                    {selected?.barbershop?.name ??
+                      (selected
+                        ? 'Barbería seleccionada'
+                        : 'Sin barbería seleccionada')}
+                  </strong>
+                  {selected && (
+                    <span>
+                      {authority
+                        ? {
+                            owner: 'Administrador principal',
+                            secondary: 'Administrador secundario',
+                            barber: 'Barbero',
+                            unregularized:
+                              'Propiedad pendiente de regularización',
+                            unavailable: 'Verificando facultades',
+                          }[access.capacity ?? 'unavailable']
+                        : administrator
+                          ? 'Administrador'
+                          : 'Barbero'}
+                    </span>
                   )}
-                </Link>
-              ))}
-            </nav>
-            {selected && (
-              <div className="bx-rail-context">
-                <span>Barbería actual</span>
-                <strong>
-                  {selected?.barbershop?.name ??
-                    (selected
-                      ? 'Barbería seleccionada'
-                      : 'Sin barbería seleccionada')}
-                </strong>
-                {selected && (
-                  <span>
-                    {authority
-                      ? {
-                          owner: 'Administrador principal',
-                          secondary: 'Administrador secundario',
-                          barber: 'Barbero',
-                          unregularized:
-                            'Propiedad pendiente de regularización',
-                          unavailable: 'Verificando facultades',
-                        }[access.capacity ?? 'unavailable']
-                      : administrator
-                        ? 'Administrador'
-                        : 'Barbero'}
-                  </span>
-                )}
-                <Link href="/context">Cambiar barbería</Link>
-              </div>
-            )}
+                  <Link href="/context">Cambiar barbería</Link>
+                </div>
+              )}
+            </div>
           </aside>
         )}
         {state.kind === 'ready' && (

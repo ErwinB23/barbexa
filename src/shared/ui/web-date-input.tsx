@@ -74,12 +74,14 @@ export function WebDateInput({
     const place = () => {
       const rect = trigger.current?.getBoundingClientRect();
       if (!rect) return;
-      const below = window.innerHeight - rect.bottom;
+      const below = Math.max(0, window.innerHeight - rect.bottom - 16);
+      const above = Math.max(0, rect.top - 16);
+      const up = below < 420 && above > below;
       setPosition({
         fontFamily: getComputedStyle(trigger.current!).fontFamily,
         left: Math.max(10, Math.min(rect.left, window.innerWidth - 310)),
-        maxHeight: Math.max(80, Math.max(below, rect.top) - 16),
-        ...(below < 360 && rect.top > below
+        maxHeight: up ? above : below,
+        ...(up
           ? { bottom: window.innerHeight - rect.top + 6 }
           : { top: rect.bottom + 6 }),
       });
@@ -115,7 +117,7 @@ export function WebDateInput({
         popup.current?.querySelector<HTMLButtonElement>(
           '.bx-date-grid>button:not(:disabled)',
         )
-      )?.focus();
+      )?.focus({ preventScroll: true });
       focusDay.current = null;
     }
   }, [visible, month, positioned]);

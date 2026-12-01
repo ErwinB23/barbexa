@@ -7,6 +7,7 @@ import { SiteIcon as LoginIcon } from '@/shared/ui/site-icon.web';
 import { welcomeWebStyles } from './welcome-web.styles';
 import { StepFlipCard } from './step-flip-card.web';
 import type { WelcomeScreen as SharedWelcomeScreen } from './welcome-screen';
+import { StaticImageWeb } from '../../../shared/ui/static-image.web';
 
 const sections = [
   { id: 'inicio', label: 'Inicio' },
@@ -199,7 +200,7 @@ export function WelcomeScreen({
             className="bx-landing-hero"
             aria-labelledby="welcome-title"
           >
-            <img
+            <StaticImageWeb
               className="bx-landing-photo"
               src="/images/login-barbershop-1920x1080.generated.jpg"
               alt=""
@@ -279,7 +280,6 @@ export function WelcomeScreen({
         </main>
         <footer className="bx-landing-footer">
           <span>Barbexa</span>
-          <Link href="/technical">Ver base técnica</Link>
         </footer>
       </div>
     </WebSurface>

@@ -280,4 +280,9 @@ export const webSurfaceStyles = `
   .bx-web [data-bx-part='actions'] > *, .bx-home-actions > * { flex: 1 1 auto; }
   .bx-rail nav > a { flex: 1 0 40%; }
 }
+/* Shared containment and keyboard feedback; horizontal regions remain scrollable. */
+.bx-web :where(button,input,select,textarea,fieldset){box-sizing:border-box;max-width:100%;min-width:0;}
+.bx-web :where(button,a) svg{flex-shrink:0;}
+.bx-web :where(input,textarea,select):focus-visible{outline:2px solid var(--bx-focus)!important;outline-offset:2px!important;}
+@media(max-width:30rem){.bx-web [data-bx-part='actions']{flex-wrap:wrap;}.bx-web [data-bx-part='actions']>*{max-width:100%;}}
 `;

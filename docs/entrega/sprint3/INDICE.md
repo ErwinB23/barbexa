@@ -2,7 +2,7 @@
 
 **BARBEXA reabierta y datos de prueba eliminados.** Aceptación M01–M16 confirmada, limpieza e integridad verificadas y configuración original restaurada. [Informe P010](CIERRE-P010.md).
 
-P010/026 tienen cierre y publicación documental autorizados. Dashboard y observabilidad confirmados por el responsable; los límites de comprobación se conservan. Temporales revocados y copias retiradas. Las mejoras responsive/UX anteriores siguen aplazadas.
+P010/026 tienen cierre y publicación documental autorizados. Dashboard y observabilidad confirmados por el responsable; los límites de comprobación se conservan. Temporales revocados y copias retiradas. Las mejoras Web 027 tienen aceptación visual/funcional local y publicación autorizada; [resultados y límites](../../../specs/027-responsive-ux-rendimiento-web/resultados.md).
 Aplicación: https://barbexastyle.online.
 
 - [Recorrido manual M01–M16](../../../specs/026-preparacion-produccion-web/P010-ACEPTACION.md).
@@ -22,7 +22,7 @@ de cumplimiento integral. [Definiciones originales](../../evaluacion/RUBRICA.md)
 | --- | --- | --- |
 | 1–4 Problema, análisis, arquitectura ySDD | Propuesta académica histórica, Constitución, specs001–026, vistasC4 actualizadas | Enlaces consolidados en el cierre, conservando antecedentes. |
 | 5 Pruebas unitarias/integración | Suites y cobertura existentes; CI46525077941 aprobada | Ninguna repetición general por documentación; evaluar solo defectos que aparezcan. |
-| 6–7 E2E e interfaz | EQ09local y recorridos históricos; lista pública M01–M16 | Aceptación M01–M16 declarada por el responsable; sin navegadores/resoluciones especificados. Responsive/UX previo pendiente; no acredita Android. |
+| 6–7 E2E e interfaz | EQ09local y recorridos históricos; lista pública M01–M16 | Aceptación M01–M16 declarada por el responsable; sin navegadores/resoluciones especificados. Responsive/UX 027 aceptado por el responsable; [evidencia](../../../specs/027-responsive-ux-rendimiento-web/aceptacion.md). No acredita Android. |
 | 8–9 Escalabilidad cliente/backend/BD | k6local y sus informes; transacciones/aislamiento existentes | No extrapolar aSupabaseFree ni aproducción;2.000VU no acreditados. |
 | 10 Dominio,DNS,CDN | P009:dominios activos,HTTPS,redirecciones ySHA real | Responsable confirmó Dashboard; mínimo TLS/TTL/h3 con límites explícitos. |
 | 11 Caché | MapTTL30s yCDN/browser policies conHIT/304 | Observación de caché del navegador durante el recorrido, si se quiere evidencia visual. |
@@ -36,7 +36,7 @@ de cumplimiento integral. [Definiciones originales](../../evaluacion/RUBRICA.md)
 
 1. Credenciales resueltas: ambos temporales HTTP 401, dos copias DPAPI retiradas; Pages CD y auditoría HTTP 200. [Evidencia](../../evaluacion/evidencias/026-produccion-web/P010-credenciales-retiradas.json).
 2. Dashboard y observabilidad confirmados; [límites y métricas](OBSERVABILIDAD.md) registrados, sin trazabilidad distribuida completa.
-3. Publicación documental expresamente autorizada; comprobar SHA, CI/CD y URL al finalizar. Informe final y mejoras visuales fuera de este cierre.
+3. Publicación documental expresamente autorizada; comprobar SHA, CI/CD y URL al finalizar. Informe final fuera de este cierre; 027 documenta las mejoras visuales posteriores sin alterar la evidencia 026.
 4. No repetir la limpieza tras nuevas altas: el estado cero corresponde al corte de verificación registrado.
 
 [Resultado de limpieza/reapertura](CIERRE-P010.md) · [Credenciales](../../../specs/026-preparacion-produccion-web/P010-CREDENCIALES.md).
@@ -53,3 +53,12 @@ de cumplimiento integral. [Definiciones originales](../../evaluacion/RUBRICA.md)
 
 Ambos temporales rechazados y sus dos copias retiradas; las demás credenciales permanecen intactas. P010 no incorpora
 nuevas funcionalidades, Android, cambios de seguridad indiscriminados ni costes.
+
+## Continuidad 027 — Web
+
+- [Especificación, tareas y aceptación](../../../specs/027-responsive-ux-rendimiento-web/tasks.md).
+- [87 pruebas, 594 comprobaciones, imágenes y límites](../../../specs/027-responsive-ux-rendimiento-web/resultados.md).
+- [SHA, CI/CD y comprobación pública de la publicación](https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-027.md).
+
+Los antecedentes 026, métricas RUM iniciales y campañas de laboratorio se conservan
+como evidencia fechada. 027 no repite k6 ni modifica las 36 migraciones o el Worker.

@@ -7,6 +7,43 @@ para repetir operaciones sensibles. El bloque vigente distingue cambios de códi
 
 ## 1. Proyecto y prioridades
 
+**Actualización vigente 01/12/2026 — 027 aceptada y publicación autorizada.**
+El responsable confirmó su recorrido visual/funcional local; W10 aprobada. W06
+cierra optimización/investigación con límites: CLS de favoritos no reproducido,
+LCP/CLS del export inválidos excluidos; no mejoras RUM acreditadas. Se conservan
+87 pruebas y 594 comprobaciones a nueve anchuras. Publicar solo los cambios 027
+seleccionados, mediante CI/CD existente; verificación final y SHA en
+https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-027.md.
+Autorizados commits/push de ambos repositorios para este cierre; no Supabase/36
+migraciones, Worker, secretos, DNS/configuración Cloudflare, datos reales ni informe
+final. Los estados «pendiente/no publicar» inferiores son antecedentes superados
+por esta aceptación, no una nueva restricción. Preservar evidencia y tres PNG EQ05
+ajenos. Resultados: specs/027-responsive-ux-rendimiento-web/resultados.md.
+
+**Estado vigente — 027, bloque local preparado para aceptación visual.** P010 y
+026 cerradas: producto 474d648da4caf57a2358736473d2658a64580929, CI/build/CD
+46572529154 satisfactoria; académico e07725d3f0a7f692e3ef4bb1cd28ce78966de96b.
+La nueva autorización de 027 permite responsive/UX/imágenes y Playwright local;
+sustituye el aplazamiento visual de los antecedentes, no autoriza publicar.
+Implementados menú móvil, ajustes compartidos de pestañas/controles, calendario,
+cabecera de barbería y galería, retirada de diagnóstico productivo y cuatro WebP.
+Originales idénticos, dimensiones conservadas; conjunto de cuatro recursos -78,01 %.
+87 pruebas focalizadas aprobadas, tipos/lint/arquitectura/formato y export local.
+594 combinaciones de vista/anchura a nueve anchos sin overflow detectado, más
+interacciones y overlays locales; no certifican todos los estados/navegadores.
+W06 parcial: CLS histórico de favoritos no reproducido; LCP/CLS del export excluidos
+porque las guardas productivas rechazan el perfil local. No cambiar Auth para medir.
+W10 pendiente: responsable debe aceptar visualmente antes de cualquier publicación.
+Resumen/límites/inicio: specs/027-responsive-ux-rendimiento-web/resultados.md.
+Evidencia original privada local: .artifacts/027-web; compilador temporal localhost:8081.
+Sin cambios Cloud, migraciones, datos de negocio, Worker, DNS, caché operativa,
+dependencias, repositorio académico, staging, commits ni push durante 027.
+Preservar los tres PNG EQ05 preexistentes y toda evidencia histórica. No informe
+final ni Android. Conservar usuarios reales y no repetir la limpieza de producción.
+
+**Antecedente de cierre 026**, conservado con su contexto original; la publicación
+documental que figura «en curso» abajo ya concluyó en los SHA indicados arriba.
+
 30 nov — P010: limpieza de pruebas y reapertura verificadas. El responsable
 confirmó las seis cuentas como pruebas, incluida P01 de un amigo mediante Google.
 Respaldo privado estable de 83 tablas, 6 usuarios, 4 barberías, 11 reservas y

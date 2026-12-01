@@ -1,0 +1,325 @@
+{
+  "scope": "WEB_IMPLEMENTATION_ACCEPTED_PUBLICATION_AUTHORIZED",
+  "baseProductSha": "474d648da4caf57a2358736473d2658a64580929",
+  "viewports": [
+    320,
+    360,
+    390,
+    430,
+    768,
+    1024,
+    1280,
+    1440,
+    1920
+  ],
+  "inventory": {
+    "routeFiles": 28,
+    "cssFamilies": 34
+  },
+  "baseline": {
+    "checks": 225,
+    "overflowCases": 84
+  },
+  "layouts": [
+    {
+      "phase": "after",
+      "views": [
+        "landing",
+        "login",
+        "register",
+        "recovery",
+        "home",
+        "explore",
+        "profile",
+        "context",
+        "barbershop-admin",
+        "staff",
+        "services",
+        "schedules",
+        "payments-rules",
+        "gallery",
+        "location",
+        "agenda",
+        "my-reservations",
+        "shop",
+        "booking",
+        "create-shop",
+        "team",
+        "professional-profile",
+        "professional-schedule",
+        "professional-agenda",
+        "notices"
+      ],
+      "checks": 225,
+      "overflowCases": 0,
+      "pageErrors": 0
+    },
+    {
+      "phase": "after-client",
+      "views": [
+        "landing",
+        "login",
+        "register",
+        "recovery",
+        "home",
+        "explore",
+        "profile",
+        "my-reservations",
+        "staff",
+        "shop",
+        "booking",
+        "notices"
+      ],
+      "checks": 108,
+      "overflowCases": 0,
+      "pageErrors": 0
+    },
+    {
+      "phase": "after-professional",
+      "views": [
+        "landing",
+        "login",
+        "register",
+        "recovery",
+        "home",
+        "explore",
+        "profile",
+        "context",
+        "staff",
+        "agenda",
+        "schedules",
+        "shop",
+        "booking",
+        "professional-profile",
+        "professional-schedule",
+        "professional-agenda",
+        "notices"
+      ],
+      "checks": 153,
+      "overflowCases": 0,
+      "pageErrors": 0
+    },
+    {
+      "phase": "after-public-final",
+      "views": [
+        "landing",
+        "login",
+        "register",
+        "recovery",
+        "confirm-email",
+        "reset-password-without-token",
+        "callback-without-code",
+        "not-found"
+      ],
+      "checks": 72,
+      "overflowCases": 0,
+      "pageErrors": 0
+    },
+    {
+      "phase": "after-extra",
+      "views": [
+        "team-correct-route",
+        "professional-summary"
+      ],
+      "checks": 18,
+      "overflowCases": 0,
+      "pageErrors": 0
+    },
+    {
+      "phase": "after-shop-final",
+      "views": [
+        "shop-final",
+        "booking-final"
+      ],
+      "checks": 18,
+      "overflowCases": 0,
+      "pageErrors": 0
+    }
+  ],
+  "overlays": 36,
+  "navigation": 11,
+  "additional": [
+    {
+      "view": "existing reservation and care read",
+      "width": 320,
+      "overflow": 0
+    },
+    {
+      "view": "existing reservation and care read",
+      "width": 360,
+      "overflow": 0
+    },
+    {
+      "view": "existing reservation and care read",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "view": "existing reservation and care read",
+      "width": 430,
+      "overflow": 0
+    },
+    {
+      "view": "existing reservation and care read",
+      "width": 768,
+      "overflow": 0
+    },
+    {
+      "view": "existing reservation and care read",
+      "width": 1024,
+      "overflow": 0
+    },
+    {
+      "view": "existing reservation and care read",
+      "width": 1280,
+      "overflow": 0
+    },
+    {
+      "view": "existing reservation and care read",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "view": "existing reservation and care read",
+      "width": 1920,
+      "overflow": 0
+    },
+    {
+      "view": "favorites collapsed after delayed actual local read",
+      "heightBefore": 62,
+      "heightAfter": 62,
+      "collapsed": "false"
+    }
+  ],
+  "images": [
+    {
+      "source": "barbexa-logo.png",
+      "derived": "barbexa-logo.webp",
+      "width": 1254,
+      "height": 1254,
+      "originalBytes": 2076015,
+      "derivedBytes": 337638,
+      "savingPercent": 83.74,
+      "alphaChanged": false,
+      "ssim": 0.9761521284185314,
+      "originalPreserved": true
+    },
+    {
+      "source": "login-barbershop-1920x1080.generated.jpg",
+      "derived": "login-barbershop-1920x1080.generated.webp",
+      "width": 1920,
+      "height": 1080,
+      "originalBytes": 299752,
+      "derivedBytes": 254732,
+      "savingPercent": 15.02,
+      "alphaChanged": false,
+      "ssim": 0.9908006935413215,
+      "originalPreserved": true
+    },
+    {
+      "source": "private-home-banner.png",
+      "derived": "private-home-banner.webp",
+      "width": 1405,
+      "height": 321,
+      "originalBytes": 437389,
+      "derivedBytes": 36668,
+      "savingPercent": 91.62,
+      "alphaChanged": false,
+      "ssim": 0.9923771762387992,
+      "originalPreserved": true
+    },
+    {
+      "source": "private-sidebar-tools.png",
+      "derived": "private-sidebar-tools.webp",
+      "width": 273,
+      "height": 591,
+      "originalBytes": 194203,
+      "derivedBytes": 32260,
+      "savingPercent": 83.39,
+      "alphaChanged": false,
+      "ssim": 0.9942386506796549,
+      "originalPreserved": true
+    }
+  ],
+  "totalOriginalBytes": 3007359,
+  "totalDerivedBytes": 661298,
+  "performance": null,
+  "performanceLimitations": [
+    "Production runtime forces production environment and rejects the development-only local profile. Hidden UI means these LCP/CLS samples do not measure the functioning application.",
+    "No new RUM, production latency, or SLA claim",
+    "Byte reduction and visible development-mode geometry verified separately"
+  ],
+  "historicalRum": {
+    "lcpP75Ms": 992,
+    "lcpP90Ms": 3444,
+    "lcpP99Ms": 8588,
+    "loginLcpMs": 4584,
+    "loginObservations": 4,
+    "favoritesCls": 0.131,
+    "favoritesObservations": 1,
+    "unchanged": true
+  },
+  "manualAcceptancePending": false,
+  "protectedBusinessContractsUnchanged": true,
+  "noMigrations": true,
+  "noDependenciesInstalled": true,
+  "noCloudOrOperationalConfigurationChanges": true,
+  "productionModeRuntime": {
+    "compiled": true,
+    "diagnosticUiExcluded": true,
+    "localProfileRejected": true,
+    "backendCloudAccessed": false,
+    "authGuardUnchanged": true
+  },
+  "quality": {
+    "focusedTests": 87,
+    "failures": 0,
+    "latestChangedControlsRetest": 10,
+    "typecheck": true,
+    "lint": true,
+    "format": true,
+    "architecture": true,
+    "localExport": {
+      "localExport": true,
+      "bundles": 32,
+      "diagnosticUiTextAbsent": true,
+      "productionDeployment": false,
+      "backendLocalOnly": true
+    },
+    "latestMobileLinkFocus": true
+  },
+  "taskState": {
+    "completed": [
+      "W01",
+      "W02",
+      "W03",
+      "W04",
+      "W05",
+      "W06",
+      "W07",
+      "W08",
+      "W09",
+      "W10"
+    ],
+    "limitations": [
+      "Historical favorites CLS not reproduced or claimed fixed",
+      "Invalid production-export/local-profile LCP/CLS excluded",
+      "No new RUM or native Android acceptance"
+    ]
+  },
+  "manualAcceptance": {
+    "date": "2026-12-01",
+    "source": "Explicit statement by project owner in Codex",
+    "visualAndFunctionalLocalWalkthroughAccepted": true,
+    "browserAndDeviceNotSpecified": true,
+    "permissionToPublish": true
+  },
+  "localPhaseNoCommitsOrPush": true,
+  "publication": {
+    "repository": "ErwinB23/barbexa",
+    "branch": "main",
+    "method": "Existing Quality -> public build -> protected Pages CD",
+    "verificationRecord": "https://github.com/ErwinB23/barberia_app-arquitSoft-02-Erwin/blob/main/docs/sprint3/CIERRE-027.md",
+    "noBackendOrOperationalConfigChanges": true
+  }
+}
